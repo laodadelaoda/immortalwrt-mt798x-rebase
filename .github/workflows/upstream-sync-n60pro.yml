@@ -17,7 +17,7 @@ concurrency:
 jobs:
   prepare-upgrade:
     name: Map upstream commits and prepare validated merge candidate
-    if: github.ref == 'refs/heads/n60pro-25.12-upstream-base'
+    if: github.ref == 'refs/heads/n60pro-25.12'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -45,9 +45,9 @@ jobs:
           git remote add mtk-base https://github.com/chasey-dev/immortalwrt-mt798x-rebase.git
           git fetch --no-tags mtk-base +refs/heads/25.12:refs/remotes/mtk-base/25.12
           MTK_BASE_SHA="$(git rev-parse refs/remotes/mtk-base/25.12)"
-          git fetch --no-tags origin n60pro-25.12-upstream-base
+          git fetch --no-tags origin n60pro-25.12
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse origin/n60pro-25.12-upstream-base)" = "$GITHUB_SHA"
+          test "$(git rev-parse origin/n60pro-25.12)" = "$GITHUB_SHA"
           git merge-base --is-ancestor "$MTK_BASE_SHA" HEAD
           BASE_SHA="$(git merge-base HEAD "$UPSTREAM_SHA")"
           UPSTREAM_AHEAD_COUNT="$(git rev-list --count "HEAD..$UPSTREAM_SHA")"
@@ -63,7 +63,7 @@ jobs:
           {
             echo "# N60 Pro upstream 25.12 evaluation"
             echo
-            echo "- Target branch: n60pro-25.12-upstream-base"
+            echo "- Target branch: n60pro-25.12"
             echo "- Target HEAD: $GITHUB_SHA"
             echo "- Primary upstream: immortalwrt/immortalwrt:openwrt-25.12"
             echo "- Primary upstream HEAD: $UPSTREAM_SHA"
@@ -574,7 +574,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          TARGET_BRANCH="n60pro-25.12-upstream-base"
+          TARGET_BRANCH="n60pro-25.12"
           CANDIDATE_BRANCH="automation/upstream-25.12-candidate"
 
           git fetch origin "$TARGET_BRANCH"
