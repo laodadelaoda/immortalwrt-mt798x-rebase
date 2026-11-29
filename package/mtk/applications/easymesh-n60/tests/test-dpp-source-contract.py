@@ -95,7 +95,7 @@ require("map_msg->length >= ETH_ALEN" in controller_event and
 # map_msg->body is a zero-length trailing array, not a nullable pointer.
 # The event length is the validity/bounds check for the inline AL-MAC bytes.
 require("map_msg->body &&" not in controller_event and
-        re.search(r"map_msg->body\\s*(?:==|!=)\\s*NULL", controller_event) is None,
+        re.search(r"map_msg->body\s*(?:==|!=)\s*NULL", controller_event) is None,
         "Controller-found handler must not NULL-check the zero-length body array")
 length_check = controller_event.find("map_msg->length >= ETH_ALEN")
 body_copy = controller_event.find("os_memcpy(wapp->dpp->almac_cont, map_msg->body, ETH_ALEN);")
