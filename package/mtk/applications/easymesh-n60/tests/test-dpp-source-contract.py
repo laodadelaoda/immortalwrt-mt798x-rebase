@@ -70,10 +70,11 @@ no_config_guard = re.search(
     r"if\s*\(\s*get_dpp_parameters\(wapp->map, param, value, sizeof\(value\)\)\s*<\s*0\s*\)\s*\{\s*no_config\s*=\s*1\s*;\s*goto\s+config_cleanup\s*;\s*\}",
     parser)
 cleanup_label = parser.find("config_cleanup:")
-success_skip = parser.find("if (no_config) goto success_return;")
+success_skip = re.search(r"if\s*\(\s*no_config\s*\)\s*goto\s+success_return\s*;", parser)
 qr_parse = parser.find("dpp_read_qr_count(wapp, &qr_count)")
 require(no_config_guard is not None and cleanup_label >= 0 and
-        success_skip > cleanup_label and qr_parse > success_skip,
+        success_skip is not None and success_skip.start() > cleanup_label and
+        qr_parse > success_skip.start(),
         "missing optional _valid marker must release temporary credentials before skipping QR parsing")
 
 # A Controller-found event carries its AL MAC. The Enrollee must retain that
