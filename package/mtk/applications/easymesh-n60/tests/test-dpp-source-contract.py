@@ -92,6 +92,17 @@ require("map_msg->length >= ETH_ALEN" in controller_event and
         "ChirpMsg_1905_send(wapp, bi->chirp_hash, NULL, 0, 1," in controller_event,
         "Enrollee must publish its DPP Chirp Notification to the discovered Controller AL MAC")
 
+# map_msg->body is a zero-length trailing array, not a nullable pointer.
+# The event length is the validity/bounds check for the inline AL-MAC bytes.
+require("map_msg->body &&" not in controller_event and
+        re.search(r"map_msg->body\\s*(?:==|!=)\\s*NULL", controller_event) is None,
+        "Controller-found handler must not NULL-check the zero-length body array")
+length_check = controller_event.find("map_msg->length >= ETH_ALEN")
+body_copy = controller_event.find("os_memcpy(wapp->dpp->almac_cont, map_msg->body, ETH_ALEN);")
+chirp_send = controller_event.find("ChirpMsg_1905_send(wapp, bi->chirp_hash, NULL, 0, 1,")
+require(length_check >= 0 and body_copy > length_check and chirp_send > length_check,
+        "Controller AL-MAC length must be validated before copying or publishing")
+
 
 get_start = main.find("int get_dpp_parameters(")
 require(get_start >= 0, "DPP parameter accessor is missing")
