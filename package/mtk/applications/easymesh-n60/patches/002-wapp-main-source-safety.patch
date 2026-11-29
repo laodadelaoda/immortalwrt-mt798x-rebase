@@ -557,7 +557,7 @@
  #endif
  }
  int dpp_read_config_file_for_connection(struct wifi_app *wapp)
-@@ -798,14 +859,12 @@
+@@ -798,14 +859,13 @@
  	struct wapp_dev *wdev = NULL, *wdev_temp = NULL;
  	struct dpp_config config[3];
  	int ret = 0;
@@ -577,7 +577,7 @@
  #endif
  
  	DBGPRINT(RT_DEBUG_OFF, DPP_MAP_PREX"%s\n", __func__);
-@@ -815,13 +874,17 @@
+@@ -815,13 +874,19 @@
  		return WAPP_INVALID_ARG;
  	}
  
@@ -918,7 +918,7 @@
  					os_memcpy(wdev->config->dpp_connector, config[k].dpp_connector,os_strlen(config[k].dpp_connector));
  					wdev->config->dpp_connector[os_strlen(config[k].dpp_connector)] = '\0';
  
-@@ -1094,101 +1135,139 @@
+@@ -1094,101 +1135,144 @@
  #ifdef MAP_R3_RECONFIG
  				if (config[k].dpp_ppkey_len > 0) {
  					wdev->config->dpp_ppkey = os_zalloc(config[k].dpp_ppkey_len);
