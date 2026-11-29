@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/wappd/dpp/dpp_debug.h
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +#ifndef WAPP_DPP_DEBUG_H
 +#define WAPP_DPP_DEBUG_H
 +
