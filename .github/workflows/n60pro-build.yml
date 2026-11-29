@@ -3,7 +3,7 @@ name: N60 Pro Full Build
 on:
   push:
     branches:
-      - n60pro-25.12-upstream-base
+      - n60pro-25.12
     paths-ignore:
       - '.github/workflows/**'
       - 'docs/**'
@@ -11,7 +11,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
-      - n60pro-25.12-upstream-base
+      - n60pro-25.12
   workflow_dispatch:
 
 permissions:
