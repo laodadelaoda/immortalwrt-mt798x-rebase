@@ -67,7 +67,7 @@ require("ret = MAP_ERROR" in src["map"],
         "MAP event handler does not propagate DPP parser failure")
 
 no_config_guard = re.search(
-    r"if\\s*\\(\\s*get_dpp_parameters\\(wapp->map, param, value, sizeof\\(value\\)\\)\\s*<\\s*0\\s*\\)\\s*\\{\\s*no_config\\s*=\\s*1\\s*;\\s*goto\\s+config_cleanup\\s*;\\s*\\}",
+    r"if\s*\(\s*get_dpp_parameters\(wapp->map, param, value, sizeof\(value\)\)\s*<\s*0\s*\)\s*\{\s*no_config\s*=\s*1\s*;\s*goto\s+config_cleanup\s*;\s*\}",
     parser)
 cleanup_label = parser.find("config_cleanup:")
 success_skip = parser.find("if (no_config) goto success_return;")
