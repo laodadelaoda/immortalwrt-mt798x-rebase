@@ -1,6 +1,12 @@
 name: N60 Pro Upstream Upgrade
 
 on:
+  push:
+    branches:
+      - n60pro-25.12
+    paths:
+      - '.github/workflows/upstream-sync-n60pro.yml'
+      - 'target/linux/generic/hack-6.12/750-net-pcs-mtk-lynxi-workaround-2500BaseX-no-an.patch'
   schedule:
     - cron: "41 3 * * *"
   workflow_dispatch:
