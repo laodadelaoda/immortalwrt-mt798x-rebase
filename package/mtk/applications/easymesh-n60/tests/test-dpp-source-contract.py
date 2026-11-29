@@ -505,11 +505,11 @@ require(error_label >= 0 and rollback_pos > error_label and
 
 config_loader = extract_c_function(main, "int dpp_read_config_file_for_connection(")
 no_config_guard = re.search(
-    r"if\\s*\\(\\s*get_dpp_parameters\\(wapp->map, param, value, sizeof\\(value\\)\\)\\s*<\\s*0\\s*\\)\\s*\\{\\s*no_config\\s*=\\s*1\\s*;\\s*goto\\s+config_cleanup\\s*;\\s*\\}",
+    r"if\s*\(\s*get_dpp_parameters\(wapp->map, param, value, sizeof\(value\)\)\s*<\s*0\s*\)\s*\{\s*no_config\s*=\s*1\s*;\s*goto\s+config_cleanup\s*;\s*\}",
     config_loader)
 require(no_config_guard is not None and
-        re.search(r"config_cleanup\\s*:", config_loader) is not None and
-        re.search(r"if\\s*\\(\\s*no_config\\s*\\)\\s*goto\\s+success_return\\s*;", config_loader) is not None,
+        re.search(r"config_cleanup\s*:", config_loader) is not None and
+        re.search(r"if\s*\(\s*no_config\s*\)\s*goto\s+success_return\s*;", config_loader) is not None,
         "missing DPP no-config cleanup path: absent _valid must skip QR parsing only after common credential cleanup")
 for token in (
     "forced_memzero(config[k].dpp_connector, os_strlen(config[k].dpp_connector) + 1)",
