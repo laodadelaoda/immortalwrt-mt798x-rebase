@@ -561,6 +561,7 @@
  	struct wapp_dev *wdev = NULL, *wdev_temp = NULL;
  	struct dpp_config config[3];
  	int ret = 0;
++	int no_config = 0;
 +#ifdef MAP_R3_RECONFIG
 +	int dpp_csign_updated = 0;
 +#endif
@@ -590,8 +591,10 @@
  		return -1;
  	}
 -	get_dpp_parameters(wapp->map, param, value, sizeof(value));
-+	if (get_dpp_parameters(wapp->map, param, value, sizeof(value)) < 0)
-+		return WAPP_SUCCESS;
++	if (get_dpp_parameters(wapp->map, param, value, sizeof(value)) < 0) {
++		no_config = 1;
++		goto config_cleanup;
++	}
  	if (os_strcmp(value, "1"))
  		is_normal = 0;
  	else
@@ -935,6 +938,7 @@
 +			}
 +		}
 +	}
++config_cleanup:
 +	if (config[k].dpp_csign) {
 +		forced_memzero(config[k].dpp_csign, config[k].dpp_csign_len);
  		os_free(config[k].dpp_csign);
@@ -1023,6 +1027,9 @@
 +	}
 +#endif
 +
++	if (no_config)
++		goto success_return;
++
 +	if (wapp->dpp) {
 +		unsigned int qr_count = 0;
 +
@@ -1035,6 +1042,7 @@
 +	}
 +
 +	//fail:
++success_return:
 +	forced_memzero(value, sizeof(value));
 +	forced_memzero(buf_temp, sizeof(buf_temp));
 +	forced_memzero(config[k].psk, sizeof(config[k].psk));
