@@ -66,8 +66,15 @@ require("dpp_read_config_file_for_connection(wapp) < 0" in src["map"],
 require("ret = MAP_ERROR" in src["map"],
         "MAP event handler does not propagate DPP parser failure")
 
-require(re.search(r"if \(get_dpp_parameters\(wapp->map, param, value, sizeof\(value\)\) < 0\)\s*return WAPP_SUCCESS;", parser) is not None,
-        "missing optional _valid marker must be treated as an unconfigured DPP enrollee, not a parser failure")
+no_config_guard = re.search(
+    r"if\\s*\\(\\s*get_dpp_parameters\\(wapp->map, param, value, sizeof\\(value\\)\\)\\s*<\\s*0\\s*\\)\\s*\\{\\s*no_config\\s*=\\s*1\\s*;\\s*goto\\s+config_cleanup\\s*;\\s*\\}",
+    parser)
+cleanup_label = parser.find("config_cleanup:")
+success_skip = parser.find("if (no_config) goto success_return;")
+qr_parse = parser.find("dpp_read_qr_count(wapp, &qr_count)")
+require(no_config_guard is not None and cleanup_label >= 0 and
+        success_skip > cleanup_label and qr_parse > success_skip,
+        "missing optional _valid marker must release temporary credentials before skipping QR parsing")
 
 # A Controller-found event carries its AL MAC. The Enrollee must retain that
 # address and publish its own bootstrap hash as a 1905 Chirp Notification;
