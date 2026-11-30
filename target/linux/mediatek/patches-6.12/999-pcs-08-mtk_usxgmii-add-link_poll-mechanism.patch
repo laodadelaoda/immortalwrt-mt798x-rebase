@@ -337,10 +337,14 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
  	if (IS_ERR(mpcs->clk))
 --- a/include/linux/pcs/pcs-mtk-usxgmii.h
 +++ b/include/linux/pcs/pcs-mtk-usxgmii.h
-@@ -4,6 +4,35 @@
+@@ -4,6 +4,40 @@
  
++#include <linux/io.h>
++#include <linux/list.h>
++#include <linux/mutex.h>
  #include <linux/phylink.h>
- 
++#include <linux/workqueue.h>
++
 +/* struct mtk_usxgmii_pcs - This structure holds each usxgmii PCS
 + * @pcs:		Phylink PCS structure
 + * @dev:		Pointer to device structure
@@ -375,11 +379,15 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
   * @np:		Pointer to device node indentifying a MediaTek USXGMII PCS
 --- /dev/null
 +++ b/include/linux/phy/phy-mtk-xfi-tphy.h
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,32 @@
 +/* SPDX-License-Identifier: GPL-2.0 */
 +/*
 + * Copyright (C) 2025 MediaTek Inc.
 + */
++
++#include <linux/clk.h>
++#include <linux/io.h>
++#include <linux/reset.h>
 +
 +#ifndef __LINUX_PHY_MTK_XFI_TPHY_H
 +#define __LINUX_PHY_MTK_XFI_TPHY_H
