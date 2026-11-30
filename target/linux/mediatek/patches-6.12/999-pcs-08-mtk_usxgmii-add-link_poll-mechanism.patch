@@ -335,6 +335,29 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
  
  	mpcs->clk = devm_clk_get_enabled(mpcs->dev, NULL);
  	if (IS_ERR(mpcs->clk))
+@@ -413,13 +519,21 @@ static void mtk_usxgmii_remove(struct platform_device *pdev)
+ {
+ 	struct device *dev = &pdev->dev;
+-	struct mtk_usxgmii_pcs *cur, *tmp;
++	struct mtk_usxgmii_pcs *cur, *tmp, *mpcs = NULL;
+ 
+ 	mutex_lock(&instance_mutex);
+ 	list_for_each_entry_safe(cur, tmp, &mtk_usxgmii_pcs_instances, node)
+ 		if (cur->dev == dev) {
+ 			list_del(&cur->node);
++			mpcs = cur;
+ 			break;
+ 		}
+ 	mutex_unlock(&instance_mutex);
++
++	if (mpcs) {
++		mutex_lock(&mpcs->regmap_lock);
++		mpcs->poll = false;
++		mutex_unlock(&mpcs->regmap_lock);
++		cancel_delayed_work_sync(&mpcs->link_poll);
++	}
+ }
+ 
 --- a/include/linux/pcs/pcs-mtk-usxgmii.h
 +++ b/include/linux/pcs/pcs-mtk-usxgmii.h
 @@ -4,6 +4,40 @@
