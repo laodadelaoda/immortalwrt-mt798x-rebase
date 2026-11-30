@@ -85,7 +85,7 @@ diff --git a/include/linux/pcs/pcs-mtk-lynxi.h b/include/linux/pcs/pcs-mtk-lynxi
 index 745b90d..4ab8a32 100644
 --- a/include/linux/pcs/pcs-mtk-lynxi.h
 +++ b/include/linux/pcs/pcs-mtk-lynxi.h
-@@ -5,8 +5,8 @@
+@@ -5,9 +5,10 @@
  #include <linux/phylink.h>
  #include <linux/regmap.h>
  
