@@ -8,7 +8,7 @@
 include $(TOPDIR)/rules.mk
 
 # Keep native OpenWrt package patching as strict as Vendor Audit.
-export PATCH := patch --fuzz=0
+export PATCH := /bin/sh $(TOPDIR)/scripts/strict-patch.sh
 
 PKG_NAME:=datconf
 PKG_REVISION:=757f9679
