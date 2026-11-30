@@ -58,4 +58,4 @@ Eight legacy ELF files are retained as audit references. They include OpenSSL 1.
 
 ## Verification boundary
 
-The vendor audit verifies archive SHA256 values, complete extracted-source inventories, locked patch order, zero-fuzz patch application, shared transforms, package dependency edges, WTS/DPP static contracts, MAC policy, radio profile, and startup ordering. Native Build/Prepare is not a compile or link test. Do not claim complete Linux 6.12.112 / OpenSSL 3 compatibility until the full Quick compile/link and required Full integration checks pass using the same immutable lock and attestation.
+The vendor audit verifies archive SHA256 values, complete extracted-source inventories, locked patch order, zero-fuzz patch application, shared transforms, package dependency edges, WTS/DPP static contracts, MAC policy, radio profile, and startup ordering. Native Build/Prepare is not a compile or link test. Do not claim complete Linux 6.12.116 / OpenSSL 3 compatibility until the full Quick compile/link and required Full integration checks pass using the same immutable lock and attestation.
