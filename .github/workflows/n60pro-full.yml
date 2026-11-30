@@ -40,6 +40,8 @@ jobs:
         run: |
           set -euo pipefail
           test -s config/n60pro-1001.config
+          grep -Fqx 'LINUX_VERSION-6.12 = .116' target/linux/generic/kernel-6.12
+          grep -Fqx 'PKG_VERSION:=3.5.9' package/libs/openssl/Makefile
           cat > .config <<'EOF'
           CONFIG_TARGET_mediatek=y
           CONFIG_TARGET_mediatek_filogic=y
