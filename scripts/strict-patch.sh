@@ -1,5 +1,6 @@
 #!/bin/sh
 # Apply patches without fuzz or offset; reject every non-exact hunk result.
+# Full-build failure artifacts preserve the exact post-replay source and .rej files.
 set -u
 
 PATCH_BIN="$(command -v patch 2>/dev/null || true)"
