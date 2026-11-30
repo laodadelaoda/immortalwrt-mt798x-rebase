@@ -1,10 +1,13 @@
 ---
-[v1] net: pcs: mtk-lynxi: add individual polarity control
+[v2] net: pcs: mtk-lynxi: add individual polarity control
 
-Implement parsing of device tree properties for individual TX/RX PN
-polarity control on SGMII interfaces to allow fine-grained polarity
-configuration for hardware compatibility.
+Implement independent TX/RX PN polarity controls for SGMII. The legacy
+mediatek,pnswap property continues to enable both directions. The
+individual mediatek,pnswap-tx and mediatek,pnswap-rx properties can also
+be combined; neither takes precedence over the other.
 ---
+v2: Rebased against the exact Linux 6.12.118 PCS-05 source state.
+    Parse TX and RX properties independently so both can be enabled.
 v1: Add individual SGMII TX/RX PN polarity control.
 ---
 
@@ -19,14 +22,11 @@ to control the SGMII PN polarity.
   - mediatek,pnswap-tx: Swap TX PN polarity
   - mediatek,pnswap-rx: Swap RX PN polarity
 
-Without this patch, the TX/RX polarity of the SGMII cannot be controlled
-individually.
-
 Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 ---
- drivers/net/pcs/pcs-mtk-lynxi.c   | 22 ++++++++++++++++------
+ drivers/net/pcs/pcs-mtk-lynxi.c   | 24 ++++++++++++++++++------
  include/linux/pcs/pcs-mtk-lynxi.h |  3 ++-
- 2 files changed, 18 insertions(+), 7 deletions(-)
+ 2 files changed, 20 insertions(+), 7 deletions(-)
 
 diff --git a/drivers/net/pcs/pcs-mtk-lynxi.c b/drivers/net/pcs/pcs-mtk-lynxi.c
 index d36cd52..9ca4447 100644
@@ -42,7 +42,7 @@ index d36cd52..9ca4447 100644
  
  #define MTK_NETSYS_V3_AMA_RGC3		0x128
  
-@@ -202,6 +203,7 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -210,6 +210,7 @@
  	struct mtk_pcs_lynxi *mpcs = pcs_to_mtk_pcs_lynxi(pcs);
  	bool mode_changed = false, changed;
  	unsigned int rgc3, sgm_mode, bmcr = 0, trxbuf_thr = 0x3112;
@@ -50,7 +50,7 @@ index d36cd52..9ca4447 100644
  	int advertise, link_timer;
  
  	advertise = phylink_mii_c22_pcs_encode_advertisement(interface,
-@@ -251,10 +253,14 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -257,10 +258,14 @@
  		regmap_set_bits(mpcs->regmap, SGMSYS_RESERVED_0,
  				SGMII_SW_RESET);
  
@@ -58,7 +58,7 @@ index d36cd52..9ca4447 100644
 -			regmap_update_bits(mpcs->regmap, SGMSYS_QPHY_WRAP_CTRL,
 -					   SGMII_PN_SWAP_MASK,
 -					   SGMII_PN_SWAP_TX_RX);
-+		/* Configure the interface polarity */
++		/* Configure TX and RX polarity independently. */
 +		pnswap_tx = (mpcs->flags & MTK_SGMII_FLAG_PN_SWAP_TX) ?
 +			    SGMII_PN_SWAP_TX : 0;
 +		pnswap_rx = (mpcs->flags & MTK_SGMII_FLAG_PN_SWAP_RX) ?
@@ -69,15 +69,14 @@ index d36cd52..9ca4447 100644
  
  		if (interface == PHY_INTERFACE_MODE_2500BASEX)
  			rgc3 = SGMII_PHY_SPEED_3_125G;
-@@ -469,7 +475,11 @@ static int mtk_pcs_lynxi_probe(struct platform_device *pdev)
- 		return PTR_ERR(regmap);
+@@ -467,9 +472,11 @@
  
  	if (of_property_read_bool(np->parent, "mediatek,pnswap"))
 -		flags |= MTK_SGMII_FLAG_PN_SWAP;
 +		flags |= MTK_SGMII_FLAG_PN_SWAP_TX | MTK_SGMII_FLAG_PN_SWAP_RX;
-+	else if (of_property_read_bool(np->parent, "mediatek,pnswap-tx"))
++	if (of_property_read_bool(np->parent, "mediatek,pnswap-tx"))
 +		flags |= MTK_SGMII_FLAG_PN_SWAP_TX;
-+	else if (of_property_read_bool(np->parent, "mediatek,pnswap-rx"))
++	if (of_property_read_bool(np->parent, "mediatek,pnswap-rx"))
 +		flags |= MTK_SGMII_FLAG_PN_SWAP_RX;
  
  	if (of_property_read_bool(np->parent, "mediatek,phya_trx_ck"))
@@ -98,4 +97,3 @@ index 745b90d..4ab8a32 100644
  					 struct regmap *regmap,
 -- 
 2.45.2
-
