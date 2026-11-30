@@ -63,6 +63,36 @@ jobs:
           echo "GOPROXY=https://goproxy.cn,direct" >> "$GITHUB_ENV"
           echo "GOSUMDB=off" >> "$GITHUB_ENV"
 
+      - name: Verify zero-fuzz zero-offset patch wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir -p "$tmp/exact" "$tmp/offset" "$tmp/fuzz"
+          printf 'alpha\nbeta\n' > "$tmp/exact/sample.txt"
+          printf 'prefix\nalpha\nbeta\n' > "$tmp/offset/sample.txt"
+          printf 'alpha\nwrong\n' > "$tmp/fuzz/sample.txt"
+          cat > "$tmp/change.patch" <<'PATCH'
+          --- a/sample.txt
+          +++ b/sample.txt
+          @@ -1,2 +1,2 @@
+           alpha
+          -beta
+          +gamma
+          PATCH
+          /bin/sh scripts/strict-patch.sh --batch --forward -d "$tmp/exact" -p1 < "$tmp/change.patch"
+          grep -Fxq gamma "$tmp/exact/sample.txt"
+          if /bin/sh scripts/strict-patch.sh --batch --forward -d "$tmp/offset" -p1 < "$tmp/change.patch"; then
+            echo "ERROR: strict patch wrapper accepted an offset hunk" >&2
+            exit 1
+          fi
+          if /bin/sh scripts/strict-patch.sh --batch --forward -d "$tmp/fuzz" -p1 < "$tmp/change.patch"; then
+            echo "ERROR: strict patch wrapper accepted a fuzzed hunk" >&2
+            exit 1
+          fi
+          echo "PASS: exact hunk accepted; offset and fuzz rejected."
+
       - name: Restore Full-only build cache
         id: full-cache
         uses: actions/cache@v5
