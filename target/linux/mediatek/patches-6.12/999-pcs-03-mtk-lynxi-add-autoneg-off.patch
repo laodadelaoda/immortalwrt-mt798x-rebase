@@ -45,7 +45,7 @@ index cc71a33..0d2c0c0 100644
  
  	/* Read the BMSR and LPA */
  	if (regmap_read(mpcs->regmap, SGMSYS_PCS_CONTROL_1, &bm) ||
-@@ -161,4 +161,30 @@
+@@ -161,7 +161,33 @@
  		return;
  	}
  
@@ -77,18 +77,18 @@ index cc71a33..0d2c0c0 100644
 +		else
 +			state->duplex = DUPLEX_FULL;
 +	}
-
-@@ -284,8 +310,8 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+ }
+ 
+ static void mtk_sgmii_reset(struct mtk_pcs_lynxi *mpcs)
+@@ -258,7 +284,7 @@
  	/* Update the sgmsys mode register */
  	regmap_update_bits(mpcs->regmap, SGMSYS_SGMII_MODE,
  			   SGMII_TRXBUF_THR_MASK |
 -			   SGMII_REMOTE_FAULT_DIS | SGMII_SPEED_DUPLEX_AN |
--			   SGMII_IF_MODE_SGMII,
 +			   SGMII_REMOTE_FAULT_DIS | SGMII_DUPLEX_HALF |
-+			   SGMII_SPEED_DUPLEX_AN | SGMII_IF_MODE_SGMII,
+ 			   SGMII_IF_MODE_SGMII,
  			   SGMII_TRXBUF_THR(trxbuf_thr) | sgm_mode);
  
- 	/* Update the BMCR */
 -- 
 2.45.2
 
