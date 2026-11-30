@@ -99,7 +99,7 @@ Subject: [PATCH] net: pcs: mtk-lynxi: add pextp reset
  	regmap_write(mpcs->regmap, SGMSYS_QPHY_PWR_STATE_CTRL, 0);
  
 +	/* Setup PMA/PMD */
-+	if (mode_changed)
++	if (mode_changed && mpcs->xfi_tphy)
 +		phy_set_mode_ext(mpcs->xfi_tphy, PHY_MODE_ETHERNET, interface);
 +
  	return changed || mode_changed;
