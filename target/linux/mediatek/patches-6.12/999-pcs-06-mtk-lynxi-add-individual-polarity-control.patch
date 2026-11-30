@@ -69,7 +69,7 @@ index d36cd52..9ca4447 100644
  
  		if (interface == PHY_INTERFACE_MODE_2500BASEX)
  			rgc3 = SGMII_PHY_SPEED_3_125G;
-@@ -461,7 +467,9 @@
+@@ -461,6 +467,10 @@
  
  	if (of_property_read_bool(np->parent, "mediatek,pnswap"))
 -		flags |= MTK_SGMII_FLAG_PN_SWAP;
@@ -85,7 +85,7 @@ diff --git a/include/linux/pcs/pcs-mtk-lynxi.h b/include/linux/pcs/pcs-mtk-lynxi
 index 745b90d..4ab8a32 100644
 --- a/include/linux/pcs/pcs-mtk-lynxi.h
 +++ b/include/linux/pcs/pcs-mtk-lynxi.h
-@@ -5,7 +5,8 @@
+@@ -5,8 +5,8 @@
  #include <linux/phylink.h>
  #include <linux/regmap.h>
  
