@@ -69,7 +69,7 @@ index d36cd52..9ca4447 100644
  
  		if (interface == PHY_INTERFACE_MODE_2500BASEX)
  			rgc3 = SGMII_PHY_SPEED_3_125G;
-@@ -461,7 +467,11 @@
+@@ -461,7 +467,9 @@
  
  	if (of_property_read_bool(np->parent, "mediatek,pnswap"))
 -		flags |= MTK_SGMII_FLAG_PN_SWAP;
