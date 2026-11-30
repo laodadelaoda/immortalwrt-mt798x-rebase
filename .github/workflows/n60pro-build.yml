@@ -166,6 +166,8 @@ jobs:
             mv "$PATCH_DIR/$patch" "$RUNNER_TEMP/$patch"
           done
           trap restore_patches EXIT
+          # Never reuse a possibly half-patched kernel tree from the Full cache.
+          rm -rf "$KERNEL_DIR"
           LOG="$RUNNER_TEMP/pcs06-baseline-prepare.log"
           if make target/linux/prepare -j1 V=s >"$LOG" 2>&1; then
             tail -n 100 "$LOG"
