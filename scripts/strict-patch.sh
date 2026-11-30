@@ -15,7 +15,7 @@ trap 'rm -f "$TMP_OUTPUT"' 0 HUP INT TERM
 PATCH_STATUS=$?
 cat "$TMP_OUTPUT"
 
-if grep -Eiq 'offset|fuzz|Hunk #[0-9]+ FAILED|malformed patch|Only garbage|Reversed|previously applied|can.t find file to patch|Skipping patch|unexpectedly ends in middle of line' "$TMP_OUTPUT"; then
+if grep -Eiq '[(]offset [+-]?[0-9]+ lines?[)]|offset [+-]?[0-9]+ lines?|with fuzz [1-9]|Hunk #[0-9]+ FAILED|Hunk FAILED|Patch failed!|malformed patch|Only garbage|Reversed [(]or previously applied[)]|previously applied|can.t find file to patch|Skipping patch|unexpectedly ends in middle of line' "$TMP_OUTPUT"; then
 	echo "strict-patch: rejected non-exact patch application" >&2
 	exit 1
 fi
