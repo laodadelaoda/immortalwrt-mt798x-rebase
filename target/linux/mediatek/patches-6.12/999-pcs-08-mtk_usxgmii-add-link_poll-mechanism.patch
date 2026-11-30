@@ -408,12 +408,12 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 + * Copyright (C) 2025 MediaTek Inc.
 + */
 +
++#ifndef __LINUX_PHY_MTK_XFI_TPHY_H
++#define __LINUX_PHY_MTK_XFI_TPHY_H
++
 +#include <linux/clk.h>
 +#include <linux/io.h>
 +#include <linux/reset.h>
-+
-+#ifndef __LINUX_PHY_MTK_XFI_TPHY_H
-+#define __LINUX_PHY_MTK_XFI_TPHY_H
 +
 +#define MTK_XFI_TPHY_NUM_CLOCKS		2
 +
