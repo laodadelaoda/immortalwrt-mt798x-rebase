@@ -379,7 +379,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
   * @np:		Pointer to device node indentifying a MediaTek USXGMII PCS
 --- /dev/null
 +++ b/include/linux/phy/phy-mtk-xfi-tphy.h
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +/* SPDX-License-Identifier: GPL-2.0 */
 +/*
 + * Copyright (C) 2025 MediaTek Inc.
