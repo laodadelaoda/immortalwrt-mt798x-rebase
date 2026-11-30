@@ -137,6 +137,7 @@ jobs:
           make download -j8
 
       - name: Capture exact PCS-06 kernel baseline
+        id: pcs06-baseline
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -165,7 +166,15 @@ jobs:
             mv "$PATCH_DIR/$patch" "$RUNNER_TEMP/$patch"
           done
           trap restore_patches EXIT
-          make target/linux/prepare -j1 V=s
+          LOG="$RUNNER_TEMP/pcs06-baseline-prepare.log"
+          if make target/linux/prepare -j1 V=s >"$LOG" 2>&1; then
+            tail -n 100 "$LOG"
+          else
+            rc=$?
+            tail -n 240 "$LOG"
+            find "$KERNEL_DIR" -type f \( -name "*.rej" -o -name "*.orig" \) -print 2>/dev/null || true
+            exit "$rc"
+          fi
           for source in \
             drivers/net/pcs/pcs-mtk-lynxi.c \
             drivers/net/pcs/pcs-mtk-usxgmii.c \
@@ -262,11 +271,12 @@ jobs:
           fi
 
       - name: Upload Full failure diagnostics
-        if: failure() && (steps.strict-kernel-replay.outcome == 'failure' || steps.full-compile.outcome == 'failure')
+        if: failure() && (steps.pcs06-baseline.outcome == 'failure' || steps.strict-kernel-replay.outcome == 'failure' || steps.full-compile.outcome == 'failure')
         uses: actions/upload-artifact@v6
         with:
           name: n60pro-full-build-failure-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/pcs06-baseline-prepare.log
             ${{ runner.temp }}/n60pro-full-build.log
             ${{ runner.temp }}/n60pro-full-build-diagnostics.txt
             ${{ runner.temp }}/n60pro-kernel-patch-strict-replay.log
@@ -276,6 +286,8 @@ jobs:
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/dsa/mt7530.c
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/dsa/mt7530.c.rej
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/dsa/mt7530.h
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/ppp/pppoe.c
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/ppp/pppoe.c.rej
           if-no-files-found: warn
           retention-days: 30
 
