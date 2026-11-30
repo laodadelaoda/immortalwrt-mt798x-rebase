@@ -106,6 +106,48 @@ jobs:
           set -euo pipefail
           make download -j8
 
+      - name: Capture exact PCS-06 kernel baseline
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          PATCH_DIR="target/linux/mediatek/patches-6.12"
+          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118"
+          CAPTURE="$RUNNER_TEMP/pcs06-baseline"
+          mkdir -p "$CAPTURE"
+          SKIP_PATCHES=(
+            "999-pcs-07-mtk-lynxi-add-link_poll-mechanism.patch"
+            "999-pcs-08-mtk_usxgmii-add-link_poll-mechanism.patch"
+            "999-pcs-90-backport-02-v6.14--net-phylink-pass-neg_mode-into-.pcs_get_state-method.patch"
+            "999-pcs-91-backport-03-v6.14-net-phylink-pass-neg_mode-into-c22-state-decoder.patch"
+            "999-pcs-92-backport-04-v6.14--net-phylink-use-neg_mode-in-phylink_mii_c22_pcs_decode_state.patch"
+            "999-pcs-93-backport-05-v6.14--net-phylink-provide-fixed-state-for-1000base-X-and-2500base-X.patch"
+            "999-phy-02-phylink-handle-stale-USXGMII-codeword-when-line-side.patch"
+          )
+          restore_patches() {
+            for patch in "${SKIP_PATCHES[@]}"; do
+              if [ -f "$RUNNER_TEMP/$patch" ]; then
+                mv "$RUNNER_TEMP/$patch" "$PATCH_DIR/$patch"
+              fi
+            done
+          }
+          for patch in "${SKIP_PATCHES[@]}"; do
+            test -f "$PATCH_DIR/$patch"
+            mv "$PATCH_DIR/$patch" "$RUNNER_TEMP/$patch"
+          done
+          trap restore_patches EXIT
+          make target/linux/prepare -j1 V=s
+          for source in \
+            drivers/net/pcs/pcs-mtk-lynxi.c \
+            drivers/net/pcs/pcs-mtk-usxgmii.c \
+            include/linux/pcs/pcs-mtk-lynxi.h \
+            include/linux/pcs/pcs-mtk-usxgmii.h; do
+            mkdir -p "$CAPTURE/$(dirname "$source")"
+            cp "$KERNEL_DIR/$source" "$CAPTURE/$source"
+          done
+          tar -czf "$RUNNER_TEMP/pcs06-baseline.tar.gz" -C "$CAPTURE" .
+          restore_patches
+          trap - EXIT
+          make target/linux/clean
       - name: Compile complete firmware
         id: full-compile
         shell: bash
@@ -162,6 +204,7 @@ jobs:
           path: |
             ${{ runner.temp }}/n60pro-full-build.log
             ${{ runner.temp }}/n60pro-full-build-diagnostics.txt
+            ${{ runner.temp }}/pcs06-baseline.tar.gz
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c.rej
           if-no-files-found: warn
