@@ -1,9 +1,10 @@
 ---
-[v1] net: pcs: mtk-lynxi: add 1000BaseX autoneg mode
+[v2] net: pcs: mtk-lynxi: add 1000BaseX autoneg mode
 
 Some SFP optical 1000BaseX modules need to use autoneg mode to link
 with their link partners.
 ---
+v2: Rebased against the exact Linux 6.12.118 PCS-03 source state.
 v1: Add 1000BaseX autoneg mode.
 ---
 
@@ -20,7 +21,7 @@ diff --git a/drivers/net/pcs/pcs-mtk-lynxi.c b/drivers/net/pcs/pcs-mtk-lynxi.c
 index 0d2c0c0..7bab65d 100644
 --- a/drivers/net/pcs/pcs-mtk-lynxi.c
 +++ b/drivers/net/pcs/pcs-mtk-lynxi.c
-@@ -222,10 +222,10 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -229,10 +229,10 @@
  		sgm_mode |= SGMII_REMOTE_FAULT_DIS;
  
  	if (neg_mode == PHYLINK_PCS_NEG_INBAND_ENABLED) {
@@ -35,4 +36,3 @@ index 0d2c0c0..7bab65d 100644
  	/* Configure SGMII PCS clock source */
 -- 
 2.45.2
-
