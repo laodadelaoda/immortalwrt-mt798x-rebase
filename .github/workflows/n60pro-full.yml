@@ -45,9 +45,9 @@ jobs:
           cat > .config <<'EOF'
           CONFIG_TARGET_mediatek=y
           CONFIG_TARGET_mediatek_filogic=y
-          CONFIG_TARGET_mediatek_filogic_DEVICE_netcore_n60-pro=y
+          CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_netcore_n60-pro=y
           EOF
-          cat config/n60pro-1001.config >> .config
+          grep -Ev '^(CONFIG_TARGET_mediatek=|CONFIG_TARGET_mediatek_filogic=|CONFIG_DEFAULT_TARGET_mediatek_filogic=)' config/n60pro-1001.config >> .config
           make defconfig
 
           require_config() {
@@ -57,7 +57,7 @@ jobs:
             }
           }
 
-          require_config CONFIG_TARGET_mediatek_filogic_DEVICE_netcore_n60-pro
+          require_config CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_netcore_n60-pro
           require_config CONFIG_PACKAGE_kmod-mt_wifi
           require_config CONFIG_PACKAGE_kmod-conninfra
           require_config CONFIG_PACKAGE_kmod-warp
