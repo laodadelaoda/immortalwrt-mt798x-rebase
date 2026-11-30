@@ -360,7 +360,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
  
 --- a/include/linux/pcs/pcs-mtk-usxgmii.h
 +++ b/include/linux/pcs/pcs-mtk-usxgmii.h
-@@ -4,6 +4,40 @@
+@@ -4,5 +4,39 @@
  
 +#include <linux/io.h>
 +#include <linux/list.h>
