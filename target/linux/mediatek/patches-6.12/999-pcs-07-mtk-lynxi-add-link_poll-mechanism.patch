@@ -1,5 +1,5 @@
 ---
-[v3] net: pcs: mtk-lynxi: rebuild link_poll against PCS-06 baseline
+[v4] net: pcs: mtk-lynxi: rebuild link_poll against PCS-06 baseline
 
 Reconstruct the LynxI link-poll implementation against the exact source
 state after PCS-01 through PCS-06 on Linux 6.12.118. Keep the hardware
@@ -18,9 +18,9 @@ Subject: [PATCH] net: pcs: mtk-lynxi: add link_poll mechanism
 
 Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 ---
- drivers/net/pcs/pcs-mtk-lynxi.c   | 218 ++++++++++++++++++++++++++++----------
+ drivers/net/pcs/pcs-mtk-lynxi.c   | 224 ++++++++++++++++++++++++++++----------
  include/linux/pcs/pcs-mtk-lynxi.h |  31 +++++
- 2 files changed, 194 insertions(+), 55 deletions(-)
+ 2 files changed, 200 insertions(+), 55 deletions(-)
 
 diff --git a/drivers/net/pcs/pcs-mtk-lynxi.c b/drivers/net/pcs/pcs-mtk-lynxi.c
 index 6453958..fbf45c9 100644
