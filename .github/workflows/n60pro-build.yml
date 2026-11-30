@@ -178,6 +178,41 @@ jobs:
           restore_patches
           trap - EXIT
           make target/linux/clean
+      - name: Strict replay complete Linux 6.12 patch stack
+        id: strict-kernel-replay
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          LOG="$RUNNER_TEMP/n60pro-kernel-patch-strict-replay.log"
+          if make PATCH='patch --fuzz=0' target/linux/prepare -j1 V=s >"$LOG" 2>&1; then
+            echo "Strict native Linux patch replay completed."
+          else
+            rc=$?
+            tail -n 240 "$LOG"
+            exit "$rc"
+          fi
+          if grep -Ein 'with fuzz [1-9]|offset [+-]?[1-9][0-9]* lines?|Hunk #[0-9]+ FAILED|Hunk FAILED|Patch failed!' "$LOG"; then
+            echo "Strict kernel replay reported fuzz, non-zero offset, or a rejected hunk." >&2
+            tail -n 240 "$LOG"
+            exit 1
+          fi
+          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118"
+          test -d "$KERNEL_DIR"
+          for patch in \
+            999-pcs-04-mtk-lynxi-add-1000BASEX-autoneg-mode.patch \
+            999-pcs-06-mtk-lynxi-add-individual-polarity-control.patch \
+            999-pcs-07-mtk-lynxi-add-link_poll-mechanism.patch \
+            999-pcs-08-mtk_usxgmii-add-link_poll-mechanism.patch; do
+            grep -Fq "$patch" "$LOG" || { echo "Missing native application record for $patch" >&2; exit 1; }
+          done
+          if find "$KERNEL_DIR" -type f \( -name '*.rej' -o -name '*.orig' \) -print -quit | grep -q .; then
+            find "$KERNEL_DIR" -type f \( -name '*.rej' -o -name '*.orig' \) -print
+            exit 1
+          fi
+          APPLIED_COUNT="$(grep -Ec '^Applying .* using ' "$LOG" || true)"
+          test "$APPLIED_COUNT" -gt 0
+          echo "Strict replay passed: $APPLIED_COUNT native patches, zero fuzz, zero offset, zero rejects."
+
       - name: Compile complete firmware
         id: full-compile
         shell: bash
@@ -227,13 +262,14 @@ jobs:
           fi
 
       - name: Upload Full failure diagnostics
-        if: failure() && steps.full-compile.outcome == 'failure'
+        if: failure() && (steps.strict-kernel-replay.outcome == 'failure' || steps.full-compile.outcome == 'failure')
         uses: actions/upload-artifact@v6
         with:
           name: n60pro-full-build-failure-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/n60pro-full-build.log
             ${{ runner.temp }}/n60pro-full-build-diagnostics.txt
+            ${{ runner.temp }}/n60pro-kernel-patch-strict-replay.log
             ${{ runner.temp }}/pcs06-baseline.tar.gz
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c.rej
