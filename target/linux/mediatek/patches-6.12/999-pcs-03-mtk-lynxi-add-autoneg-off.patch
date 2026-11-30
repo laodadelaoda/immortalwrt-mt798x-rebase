@@ -16,8 +16,8 @@ Date: Thu, 18 Sep 2025 16:31:44 +0800
 Subject: [PATCH] net: pcs: mtk-lynxi: add autoneg off
 
 ---
- drivers/net/pcs/pcs-mtk-lynxi.c | 40 ++++++++++++++++++++++++++++------------
- 1 file changed, 28 insertions(+), 12 deletions(-)
+ drivers/net/pcs/pcs-mtk-lynxi.c | 40 +++++++++++++++++++++++++++++++-------
+ 1 file changed, 33 insertions(+), 7 deletions(-)
 
 diff --git a/drivers/net/pcs/pcs-mtk-lynxi.c b/drivers/net/pcs/pcs-mtk-lynxi.c
 index cc71a33..0d2c0c0 100644
@@ -45,25 +45,19 @@ index cc71a33..0d2c0c0 100644
  
  	/* Read the BMSR and LPA */
  	if (regmap_read(mpcs->regmap, SGMSYS_PCS_CONTROL_1, &bm) ||
-@@ -152,17 +152,33 @@
-
- 	bmsr = FIELD_GET(SGMII_BMSR, bm);
+@@ -161,4 +161,30 @@
+ 		return;
+ 	}
  
--	if (state->interface == PHY_INTERFACE_MODE_2500BASEX) {
+-	phylink_mii_c22_pcs_decode_state(state, bmsr, FIELD_GET(SGMII_LPA, adv));
 +	if (bm & BMCR_ANENABLE) {
 +		phylink_mii_c22_pcs_decode_state(state, bmsr, FIELD_GET(SGMII_LPA, adv));
 +	} else {
- 		state->link = !!(bmsr & BMSR_LSTATUS);
- 		state->an_complete = !!(bmsr & BMSR_ANEGCOMPLETE);
--		state->speed = SPEED_2500;
--		state->duplex = DUPLEX_FULL;
- 
--		return;
--	}
++		state->link = !!(bmsr & BMSR_LSTATUS);
++		state->an_complete = !!(bmsr & BMSR_ANEGCOMPLETE);
++
 +		regmap_read(mpcs->regmap, SGMSYS_SGMII_MODE, &sgm_mode);
- 
--	phylink_mii_c22_pcs_decode_state(state, bmsr,
--					 FIELD_GET(SGMII_LPA, adv));
++
 +		switch (sgm_mode & SGMII_SPEED_MASK) {
 +		case SGMII_SPEED_10:
 +			state->speed = SPEED_10;
@@ -83,10 +77,8 @@ index cc71a33..0d2c0c0 100644
 +		else
 +			state->duplex = DUPLEX_FULL;
 +	}
- 
- 	/* Continuously repeat re-configuration sequence until link comes up */
- 	if (!state->link) {
-@@ -265,8 +281,8 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+
+@@ -284,8 +310,8 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
  	/* Update the sgmsys mode register */
  	regmap_update_bits(mpcs->regmap, SGMSYS_SGMII_MODE,
  			   SGMII_TRXBUF_THR_MASK |
