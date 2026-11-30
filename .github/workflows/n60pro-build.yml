@@ -141,7 +141,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           PATCH_DIR="target/linux/mediatek/patches-6.12"
-          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118"
+          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116"
           CAPTURE="$RUNNER_TEMP/pcs06-baseline"
           mkdir -p "$CAPTURE"
           SKIP_PATCHES=(
@@ -196,7 +196,7 @@ jobs:
             tail -n 240 "$LOG"
             exit 1
           fi
-          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118"
+          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116"
           test -d "$KERNEL_DIR"
           for patch in \
             999-pcs-04-mtk-lynxi-add-1000BASEX-autoneg-mode.patch \
@@ -271,11 +271,11 @@ jobs:
             ${{ runner.temp }}/n60pro-full-build-diagnostics.txt
             ${{ runner.temp }}/n60pro-kernel-patch-strict-replay.log
             ${{ runner.temp }}/pcs06-baseline.tar.gz
-            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c
-            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c.rej
-            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/dsa/mt7530.c
-            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/dsa/mt7530.c.rej
-            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/dsa/mt7530.h
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/pcs/pcs-mtk-lynxi.c
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/pcs/pcs-mtk-lynxi.c.rej
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/dsa/mt7530.c
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/dsa/mt7530.c.rej
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.116/drivers/net/dsa/mt7530.h
           if-no-files-found: warn
           retention-days: 30
 
