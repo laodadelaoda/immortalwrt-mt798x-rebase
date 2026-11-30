@@ -273,6 +273,9 @@ jobs:
             ${{ runner.temp }}/pcs06-baseline.tar.gz
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c
             build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/pcs/pcs-mtk-lynxi.c.rej
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/dsa/mt7530.c
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/dsa/mt7530.c.rej
+            build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/drivers/net/dsa/mt7530.h
           if-no-files-found: warn
           retention-days: 30
 
