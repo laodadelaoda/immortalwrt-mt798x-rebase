@@ -118,7 +118,7 @@ index 9ca4447..549fc52 100644
  		return;
  	}
  
-@@ -141,7 +141,8 @@ static void mtk_pcs_lynxi_update_state(struct mtk_pcs_lynxi *mpcs)
+@@ -141,9 +141,10 @@ static void mtk_pcs_lynxi_update_state(struct mtk_pcs_lynxi *mpcs)
  	if (state->interface == PHY_INTERFACE_MODE_2500BASEX) {
  		state->link = !!(bmsr & BMSR_LSTATUS);
  		state->an_complete = !!(bmsr & BMSR_ANEGCOMPLETE);
@@ -380,7 +380,7 @@ diff --git a/include/linux/pcs/pcs-mtk-lynxi.h b/include/linux/pcs/pcs-mtk-lynxi
 index 4ab8a32..50573d7 100644
 --- a/include/linux/pcs/pcs-mtk-lynxi.h
 +++ b/include/linux/pcs/pcs-mtk-lynxi.h
-@@ -7,0 +8,37 @@
+@@ -7,4 +8,41 @@
 +/* struct mtk_pcs_lynxi -  This structure holds each sgmii regmap andassociated
 + *                         data
 + * @regmap:                The register map pointing at the range used to setup
