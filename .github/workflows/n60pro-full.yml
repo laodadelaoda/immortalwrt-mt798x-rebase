@@ -85,8 +85,8 @@ jobs:
           target_dir="bin/targets/mediatek/filogic"
           test -d "$target_dir"
           find "$target_dir" -maxdepth 1 -type f -name '*netcore_n60-pro*sysupgrade.itb' -print -quit | grep -q .
-          test -f "$target_dir/preloader.bin"
-          test -f "$target_dir/bl31-uboot.fip"
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \) -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
           test -f .config
           echo "N60 Pro sysupgrade image and boot artifacts verified."
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
