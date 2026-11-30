@@ -8,7 +8,7 @@
 include $(TOPDIR)/rules.mk
 
 # Keep native OpenWrt package patching as strict as Vendor Audit.
-export PATCH := patch --fuzz=0
+export PATCH := /bin/sh $(TOPDIR)/scripts/strict-patch.sh
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=conninfra
