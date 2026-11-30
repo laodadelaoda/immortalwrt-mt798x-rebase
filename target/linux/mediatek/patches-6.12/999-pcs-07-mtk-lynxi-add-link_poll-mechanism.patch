@@ -118,12 +118,12 @@ index 9ca4447..549fc52 100644
  		return;
  	}
  
-@@ -138,0 +138,0 @@ static void mtk_pcs_lynxi_update_state(struct mtk_pcs_lynxi *mpcs)
-	if (state->interface == PHY_INTERFACE_MODE_2500BASEX) {
-		state->link = !!(bmsr & BMSR_LSTATUS);
-		state->an_complete = !!(bmsr & BMSR_ANEGCOMPLETE);
-		state->speed = SPEED_2500;
-		state->duplex = DUPLEX_FULL;
+@@ -138,8 +138,9 @@ static void mtk_pcs_lynxi_update_state(struct mtk_pcs_lynxi *mpcs)
+ 	if (state->interface == PHY_INTERFACE_MODE_2500BASEX) {
+ 		state->link = !!(bmsr & BMSR_LSTATUS);
+ 		state->an_complete = !!(bmsr & BMSR_ANEGCOMPLETE);
+ 		state->speed = SPEED_2500;
+ 		state->duplex = DUPLEX_FULL;
  
 +		mutex_unlock(&mpcs->regmap_lock);
  		return;
