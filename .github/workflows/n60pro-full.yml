@@ -7,11 +7,12 @@ on:
       - n60pro-25.12-chasey-base
 
 permissions:
-  contents: read
+  actions: read
+  contents: write
 
 concurrency:
   group: n60pro-full-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   full-build:
@@ -24,6 +25,37 @@ jobs:
         with:
           ref: ${{ github.ref }}
           fetch-depth: 1
+
+      - name: Rebase patch hunk headers from the verified Full build report
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          marker="scripts/.patch-offsets-823cd9f327a32cd5e98fac38887dd410f1e505f8.json"
+          if [ -f "$marker" ]; then
+            echo "Patch offset correction for source SHA 823cd9f is already committed."
+          else
+            report="/tmp/n60pro-offset-source.zip"
+            curl -fsSL \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15443855197/zip" \
+              -o "$report"
+            echo "064d473ee5826db6f3009183afddf2a72f92a3a60d2a54335a68e0319c9b8e83  $report" | sha256sum -c -
+            unzip -p "$report" build.log > /tmp/n60pro-offset-source-build.log
+            python3 scripts/rebase-patch-offsets.py /tmp/n60pro-offset-source-build.log \
+              --source-run-id 46545686383 \
+              --source-sha 823cd9f327a32cd5e98fac38887dd410f1e505f8 \
+              --marker "$marker"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u target/linux package
+            git add "$marker" scripts/patch-offset-adjustments.md
+            git commit -m "kernel: rebase patch hunk offsets to 6.12.116 baseline"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "Offset corrections committed; the follow-up run will execute the Full build."
+          fi
 
       - name: Install build dependencies
         run: |
