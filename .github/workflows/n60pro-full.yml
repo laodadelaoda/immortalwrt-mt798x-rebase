@@ -5,9 +5,6 @@ on:
   push:
     branches:
       - n60pro-25.12-chasey-base
-    paths:
-      - '.github/workflows/n60pro-full.yml'
-      - 'scripts/patch-diagnostics.py'
 
 permissions:
   contents: read
