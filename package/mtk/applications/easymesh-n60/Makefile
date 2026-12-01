@@ -67,7 +67,7 @@ define Build/Prepare
 	apply_patch_strict() { \
 		patch_file="$$$$1"; patch_root="$$$$2"; \
 		test -s "$$patch_file" || { echo "Missing patch: $$patch_file" >&2; exit 1; }; \
-		printf 'LOCK APPLY PATCH: %s ROOT: %s\\n' "$$patch_file" "$$patch_root"; \
+		printf 'LOCK APPLY PATCH: %s ROOT: %s\n' "$$patch_file" "$$patch_root"; \
 		patch --batch --forward --fuzz=0 -d "$$patch_root" -p1 < "$$patch_file"; \
 	}; \
 	printf '%s\n' 'Checking N60 MT Wi-Fi / EasyMesh 7.6.7.3 compatibility lock'; \
@@ -84,12 +84,12 @@ define Build/Prepare
 	tar -xjf '$(DL_DIR)/libmapd-0132d199.tar.bz2' -C $(PKG_BUILD_DIR); \
 	patch_names="$$$$(python3 ./scripts/n60-vendor-lock.py patch-order --repo "$(TOPDIR)" --set easymesh --phase application)"; \
 	test -n "$$$$patch_names" || { echo "EasyMesh application patch order is empty in vendor Lock" >&2; exit 1; }; \
-	printf "LOCK APPLICATION PATCH: %s\\n" "$$$$patch_names"; \
+	printf "LOCK APPLICATION PATCH: %s\n" "$$$$patch_names"; \
 	for patch_name in $$$$patch_names; do apply_patch_strict "./patches/$$$$patch_name" "$(PKG_BUILD_DIR)"; done; \
 	python3 ./scripts/n60-vendor-source-transforms.py normalize "$(PKG_BUILD_DIR)"; \
 	patch_names="$$$$(python3 ./scripts/n60-vendor-lock.py patch-order --repo "$(TOPDIR)" --set easymesh --phase post_normalize)"; \
 	test -n "$$$$patch_names" || { echo "EasyMesh post-normalize patch order is empty in vendor Lock" >&2; exit 1; }; \
-	printf "LOCK POST-NORMALIZE PATCH: %s\\n" "$$$$patch_names"; \
+	printf "LOCK POST-NORMALIZE PATCH: %s\n" "$$$$patch_names"; \
 	for patch_name in $$$$patch_names; do \
 		patch_root_suffix="$$$$(python3 ./scripts/n60-vendor-lock.py patch-root --repo "$(TOPDIR)" --set easymesh --phase post_normalize --name "$$$$patch_name")"; \
 		patch_root="$(PKG_BUILD_DIR)"; \
