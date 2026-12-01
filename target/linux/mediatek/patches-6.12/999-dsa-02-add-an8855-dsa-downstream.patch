@@ -970,7 +970,7 @@ index e6666d2..004a10f 100644
  	if (phylink_autoneg_inband(mode)) {
  		reg &= ~AN8855_PMCR_FORCE_MODE;
  	} else {
-@@ -1656,7 +2106,7 @@ static void an8855_pcs_get_state(struct phylink_pcs *pcs,
+@@ -1657,7 +2107,7 @@ static void an8855_pcs_get_state(struct phylink_pcs *pcs,
  		state->speed = SPEED_2500;
  		break;
  	case AN8855_PMSR_SPEED_5000:
@@ -979,7 +979,7 @@ index e6666d2..004a10f 100644
  		fallthrough;
  	default:
  		state->speed = SPEED_UNKNOWN;
-@@ -1678,8 +2128,6 @@ static int an8855_pcs_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -1679,8 +2129,6 @@ static int an8855_pcs_config(struct phylink_pcs *pcs, unsigned int neg_mode,
  	u32 val;
  	int ret;
  
@@ -988,7 +988,7 @@ index e6666d2..004a10f 100644
  	/* TX FIR - improve TX EYE */
  	ret = regmap_update_bits(priv->regmap, AN8855_INTF_CTRL_10,
  				 AN8855_RG_DA_QP_TX_FIR_C2_SEL |
-@@ -2149,7 +2597,7 @@ static int an8855_pcs_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -2150,7 +2598,7 @@ static int an8855_pcs_config(struct phylink_pcs *pcs, unsigned int neg_mode,
  
  static void an8855_pcs_an_restart(struct phylink_pcs *pcs)
  {
@@ -997,7 +997,7 @@ index e6666d2..004a10f 100644
  }
  
  static const struct phylink_pcs_ops an8855_pcs_ops = {
-@@ -2169,7 +2617,7 @@ static const struct phylink_mac_ops an8855_phylink_mac_ops = {
+@@ -2170,7 +2618,7 @@ static const struct phylink_mac_ops an8855_phylink_mac_ops = {
  static const struct dsa_switch_ops an8855_switch_ops = {
  	.get_tag_protocol = an8855_get_tag_protocol,
  	.setup = an8855_setup,
@@ -1006,7 +1006,7 @@ index e6666d2..004a10f 100644
  	.phylink_get_caps = an8855_phylink_get_caps,
  	.get_strings = an8855_get_strings,
  	.get_ethtool_stats = an8855_get_ethtool_stats,
-@@ -2198,6 +2646,8 @@ static const struct dsa_switch_ops an8855_switch_ops = {
+@@ -2199,6 +2647,8 @@ static const struct dsa_switch_ops an8855_switch_ops = {
  	.port_max_mtu = an8855_port_max_mtu,
  	.port_mirror_add = an8855_port_mirror_add,
  	.port_mirror_del = an8855_port_mirror_del,
@@ -1015,7 +1015,7 @@ index e6666d2..004a10f 100644
  };
  
  static int an8855_read_switch_id(struct an8855_priv *priv)
-@@ -2222,6 +2672,7 @@ static int an8855_read_switch_id(struct an8855_priv *priv)
+@@ -2223,6 +2673,7 @@ static int an8855_read_switch_id(struct an8855_priv *priv)
  static int an8855_switch_probe(struct platform_device *pdev)
  {
  	struct an8855_priv *priv;
@@ -1023,7 +1023,7 @@ index e6666d2..004a10f 100644
  	u32 val;
  	int ret;
  
-@@ -2230,6 +2681,12 @@ static int an8855_switch_probe(struct platform_device *pdev)
+@@ -2231,6 +2682,12 @@ static int an8855_switch_probe(struct platform_device *pdev)
  		return -ENOMEM;
  
  	priv->dev = &pdev->dev;
@@ -1036,7 +1036,7 @@ index e6666d2..004a10f 100644
  	priv->phy_require_calib = of_property_read_bool(priv->dev->of_node,
  							"airoha,ext-surge");
  
-@@ -2240,12 +2697,20 @@ static int an8855_switch_probe(struct platform_device *pdev)
+@@ -2241,12 +2698,20 @@ static int an8855_switch_probe(struct platform_device *pdev)
  
  	/* Get regmap from MFD */
  	priv->regmap = dev_get_regmap(priv->dev->parent, NULL);
@@ -1058,7 +1058,7 @@ index e6666d2..004a10f 100644
  
  		/* Poll HWTRAP reg to wait for Switch to fully Init */
  		ret = regmap_read_poll_timeout(priv->regmap, AN8855_HWTRAP, val,
-@@ -2258,6 +2723,12 @@ static int an8855_switch_probe(struct platform_device *pdev)
+@@ -2259,6 +2724,12 @@ static int an8855_switch_probe(struct platform_device *pdev)
  	if (ret)
  		return ret;
  
@@ -1071,7 +1071,7 @@ index e6666d2..004a10f 100644
  	priv->ds = devm_kzalloc(priv->dev, sizeof(*priv->ds), GFP_KERNEL);
  	if (!priv->ds)
  		return -ENOMEM;
-@@ -2284,6 +2755,8 @@ static void an8855_switch_remove(struct platform_device *pdev)
+@@ -2285,6 +2756,8 @@ static void an8855_switch_remove(struct platform_device *pdev)
  
  	if (priv)
  		dsa_unregister_switch(priv->ds);

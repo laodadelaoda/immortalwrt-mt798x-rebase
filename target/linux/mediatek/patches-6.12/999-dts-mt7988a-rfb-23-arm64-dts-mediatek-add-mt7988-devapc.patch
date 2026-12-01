@@ -11,7 +11,7 @@ diff --git a/arch/arm64/boot/dts/mediatek/mt7988a.dtsi b/arch/arm64/boot/dts/med
 index 3cf1bb793fc2..7af909565b31 100644
 --- a/arch/arm64/boot/dts/mediatek/mt7988a.dtsi
 +++ b/arch/arm64/boot/dts/mediatek/mt7988a.dtsi
-@@ -1408,6 +1408,12 @@ crypto: crypto@15600000 {
+@@ -1401,6 +1401,12 @@ crypto: crypto@15600000 {
  			status = "okay";
  			eth = <&eth>;
  		};

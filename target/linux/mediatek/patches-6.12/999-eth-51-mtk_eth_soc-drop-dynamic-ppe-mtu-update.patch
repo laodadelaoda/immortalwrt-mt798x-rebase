@@ -29,7 +29,7 @@ unexpected behavior on offloaded flows.
 
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -4653,7 +4653,7 @@ static int mtk_open(struct net_device *d
+@@ -4657,7 +4657,7 @@ static int mtk_open(struct net_device *d
  	struct mtk_mac *mac = netdev_priv(dev);
  	struct mtk_eth *eth = mac->hw;
  	struct mtk_mac *target_mac;
@@ -38,7 +38,7 @@ unexpected behavior on offloaded flows.
  
  	ppe_num = eth->soc->ppe_num;
  
-@@ -4695,10 +4695,6 @@ static int mtk_open(struct net_device *d
+@@ -4699,10 +4699,6 @@ static int mtk_open(struct net_device *d
  			mtk_gdm_config(eth, target_mac->id, gdm_config);
  		}
  
@@ -49,7 +49,7 @@ unexpected behavior on offloaded flows.
  		if (MTK_HAS_CAPS(eth->soc->caps, MTK_HWTSTAMP))
  			mtk_ptp_clock_init(eth);
  
-@@ -5769,7 +5765,6 @@ static int mtk_change_mtu(struct net_dev
+@@ -5773,7 +5769,6 @@ static int mtk_change_mtu(struct net_dev
  	struct mtk_eth *eth = mac->hw;
  	u32 length, rx_buf_len;
  	u32 old_mtu, max_mtu;
@@ -57,7 +57,7 @@ unexpected behavior on offloaded flows.
  
  	old_mtu = dev->mtu;
  	WRITE_ONCE(dev->mtu, new_mtu);
-@@ -5784,9 +5779,6 @@ static int mtk_change_mtu(struct net_dev
+@@ -5788,9 +5783,6 @@ static int mtk_change_mtu(struct net_dev
  		return -EINVAL;
  	}
  

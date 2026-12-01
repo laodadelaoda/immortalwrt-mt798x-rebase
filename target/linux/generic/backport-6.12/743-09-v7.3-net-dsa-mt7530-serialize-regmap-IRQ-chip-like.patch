@@ -56,7 +56,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 index d66d926a71e16..2b7be091c056e 100644
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -2319,6 +2319,21 @@ static const struct regmap_irq mt7530_irqs[] = {
+@@ -2110,6 +2110,21 @@ static const struct regmap_irq mt7530_irqs[] = {
  	REGMAP_IRQ_REG_LINE(31, 32), /* ACL */
  };
  
@@ -78,7 +78,7 @@ index d66d926a71e16..2b7be091c056e 100644
  static const struct regmap_irq_chip mt7530_regmap_irq_chip = {
  	.name = KBUILD_MODNAME,
  	.status_base = MT7530_SYS_INT_STS,
-@@ -2328,12 +2343,14 @@ static const struct regmap_irq_chip mt7530_regmap_irq_chip = {
+@@ -2119,12 +2134,14 @@ static const struct regmap_irq_chip mt7530_regmap_irq_chip = {
  	.irqs = mt7530_irqs,
  	.num_irqs = ARRAY_SIZE(mt7530_irqs),
  	.num_regs = 1,
@@ -93,7 +93,7 @@ index d66d926a71e16..2b7be091c056e 100644
  	struct device *dev = priv->dev;
  	struct device_node *np = dev->of_node;
  	int irq, ret;
-@@ -2353,10 +2370,17 @@ mt7530_setup_irq(struct mt7530_priv *priv)
+@@ -2144,10 +2161,17 @@ mt7530_setup_irq(struct mt7530_priv *priv)
  	if (priv->id == ID_MT7530 || priv->id == ID_MT7621)
  		mt7530_set(priv, MT7530_TOP_SIG_CTRL, TOP_SIG_CTRL_NORMAL);
  

@@ -23,7 +23,7 @@ diff --git a/drivers/net/dsa/Kconfig b/drivers/net/dsa/Kconfig
 index 37a4a0b..cdea3e4 100644
 --- a/drivers/net/dsa/Kconfig
 +++ b/drivers/net/dsa/Kconfig
-@@ -92,6 +92,8 @@ source "drivers/net/dsa/ocelot/Kconfig"
+@@ -93,6 +93,8 @@ source "drivers/net/dsa/ocelot/Kconfig"
  
  source "drivers/net/dsa/qca/Kconfig"
  
