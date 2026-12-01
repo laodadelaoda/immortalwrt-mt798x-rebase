@@ -166,10 +166,20 @@ def main():
         for (target_file, hunk_number), offset in grouped.items():
             key = (target_file, hunk_number)
             if key not in locations:
-                raise RuntimeError(
-                    f"Cannot map build-log hunk to patch: {relative}: "
-                    f"{target_file} hunk #{hunk_number}"
-                )
+                suffix_matches = [
+                    candidate for candidate in locations
+                    if candidate[1] == hunk_number
+                    and (
+                        candidate[0].endswith("/" + target_file)
+                        or target_file.endswith("/" + candidate[0])
+                    )
+                ]
+                if len(suffix_matches) != 1:
+                    raise RuntimeError(
+                        f"Cannot uniquely map build-log hunk to patch: {relative}: "
+                        f"{target_file} hunk #{hunk_number}; candidates={suffix_matches}"
+                    )
+                key = suffix_matches[0]
             line_index, match = locations[key]
             old_start = int(match.group("old"))
             new_start = int(match.group("new"))
@@ -241,3 +251,5 @@ if __name__ == "__main__":
 # Trigger the first offset-normalization run from the committed workflow.
 
 # Strip OpenWrt kernel source-directory prefixes before matching GNU patch output.
+
+# Match patch -p stripping by unique target-path suffix when needed.
