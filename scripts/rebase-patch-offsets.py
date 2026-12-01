@@ -43,9 +43,16 @@ def parse_first_application_events(log_path):
     applications = OrderedDict()
     current = None
     target_file = None
+    vendor_lock_active = False
     for number, line in enumerate(log_path.read_text(errors="replace").splitlines(), 1):
+        if line.lstrip().startswith("LOCK APPLICATION PATCH:"):
+            current = None
+            target_file = None
+            vendor_lock_active = True
+            continue
         match = APPLY_RE.match(line)
         if match:
+            vendor_lock_active = False
             name = clean_patch_name(match.group(1))
             if name not in applications:
                 current = {"patch": name, "events": [], "fuzz": []}
@@ -82,6 +89,47 @@ def parse_first_application_events(log_path):
                 "line": number,
             })
     return applications
+
+
+def validate_vendor_lock_offsets(log_path, repo_root):
+    active = False
+    target_file = None
+    events = []
+    for number, line in enumerate(log_path.read_text(errors="replace").splitlines(), 1):
+        if line.lstrip().startswith("LOCK APPLICATION PATCH:"):
+            active = True
+            target_file = None
+            continue
+        if APPLY_RE.match(line):
+            active = False
+            target_file = None
+            continue
+        if not active:
+            continue
+        match = PATCHING_RE.match(line)
+        if match:
+            target_file = normalize_target(match.group(1))
+            continue
+        match = HUNK_RE.match(line)
+        if match and match.group("offset") is not None:
+            events.append({
+                "file": target_file,
+                "hunk": int(match.group("hunk")),
+                "offset": int(match.group("offset")),
+                "line": number,
+            })
+
+    if events:
+        expected = [{"file": "wappd/map/map_1905.c", "hunk": 1, "offset": -3}]
+        actual = [{k: e[k] for k in ("file", "hunk", "offset")} for e in events]
+        patch = repo_root / "package/mtk/applications/easymesh-n60/patches/054-wapp-dpp-publish-enrollee-chirp.patch"
+        patch_text = patch.read_text(errors="strict")
+        if actual != expected or "@@ -6134,6 +6134,25 @@" not in patch_text:
+            raise RuntimeError(
+                f"Unexpected Vendor Lock offset event(s): {actual}; "
+                "the known -3 line adjustment must already be present in patch 054."
+            )
+    return events
 
 
 def patch_relative_path(name, repo_root):
@@ -144,6 +192,7 @@ def main():
         print(f"Already applied: {marker}")
         return
 
+    vendor_lock_events = validate_vendor_lock_offsets(args.build_log, repo_root)
     applications = parse_first_application_events(args.build_log)
     offset_patches = [(name, item) for name, item in applications.items() if item["events"]]
     expected_events = sum(len(item["events"]) for _, item in offset_patches)
@@ -212,6 +261,7 @@ def main():
         "hunk_headers_rebased": len(changes),
         "nonzero_offset_events_from_first_application": expected_events,
         "fuzz_events_left_for_context_repair": expected_fuzz,
+        "vendor_lock_offset_events_already_corrected_in_current_branch": len(vendor_lock_events),
         "patch_files": sorted(changed_files),
         "changes": changes,
     }
@@ -253,3 +303,5 @@ if __name__ == "__main__":
 # Strip OpenWrt kernel source-directory prefixes before matching GNU patch output.
 
 # Match patch -p stripping by unique target-path suffix when needed.
+
+# Vendor Lock patch events are separated from the hostapd OpenWrt patch context.
