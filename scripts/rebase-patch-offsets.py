@@ -236,3 +236,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Trigger the first offset-normalization run from the committed workflow.
