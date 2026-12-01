@@ -305,3 +305,5 @@ if __name__ == "__main__":
 # Match patch -p stripping by unique target-path suffix when needed.
 
 # Vendor Lock patch events are separated from the hostapd OpenWrt patch context.
+
+# Follow-up Full Build must run on the committed normalized patch tree.
