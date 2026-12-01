@@ -1,0 +1,227 @@
+--- a/platform/consys_hw.c
++++ b/platform/consys_hw.c
+@@ -19,6 +19,8 @@
+ #define pr_fmt(fmt) KBUILD_MODNAME "@(%s:%d) " fmt, __func__, __LINE__
+ 
+ 
++#include <linux/clk.h>
++#include <linux/errno.h>
+ #include <linux/delay.h>
+ #include <linux/of_device.h>
+ #include <linux/of_reserved_mem.h>
+@@ -61,7 +63,7 @@
+ */
+ 
+ static int mtk_conninfra_probe(struct platform_device *pdev);
+-static int mtk_conninfra_remove(struct platform_device *pdev);
++static void mtk_conninfra_remove(struct platform_device *pdev);
+ static int mtk_conninfra_suspend(struct platform_device *pdev, pm_message_t state);
+ static int mtk_conninfra_resume(struct platform_device *pdev);
+ 
+@@ -94,6 +96,7 @@
+ 
+ const struct consys_hw_ops_struct *consys_hw_ops;
+ struct platform_device *g_pdev;
++static int conninfra_probe_status = -ENODEV;
+ 
+ int g_conninfra_wakeup_ref_cnt;
+ 
+@@ -166,7 +169,7 @@
+ 	return consys_reg_mng_dump_bus_status();
+ }
+ 
+-int consys_hw_dump_cpupcr(enum conn_dump_cpupcr_type dump_type, int times, unsigned long interval_us)
++static int __maybe_unused consys_hw_dump_cpupcr(enum conn_dump_cpupcr_type dump_type, int times, unsigned long interval_us)
+ {
+ 	return consys_reg_mng_dump_cpupcr(dump_type, times, interval_us);
+ }
+@@ -517,64 +520,93 @@
+ 
+ int mtk_conninfra_probe(struct platform_device *pdev)
+ {
+-	int ret = -1;
+-
+-	if (pdev)
+-		g_pdev = pdev;
+-	else {
+-		pr_err("pdev is NULL\n");
+-		return -1;
+-	}
+-
++	int ret;
++	struct clk *mcu_clk, *ap_conn_clk;
++
++	conninfra_probe_status = -ENODEV;
++	if (!pdev) {
++		ret = -EINVAL;
++		goto err;
++	}
++
++	g_pdev = pdev;
+ 	g_conninfra_plat_data = (const struct conninfra_plat_data*)of_device_get_match_data(&pdev->dev);
+-	if (g_conninfra_plat_data == NULL) {
+-		pr_err("Get platform data fail.\n");
+-		return -2;
+-	}
+-
+-	if (consys_hw_ops == NULL)
+-		consys_hw_ops = (const struct consys_hw_ops_struct*)g_conninfra_plat_data->hw_ops;
+-	if (consys_hw_ops == NULL) {
++	if (!g_conninfra_plat_data) {
++		ret = -ENODEV;
++		goto err;
++	}
++
++	mcu_clk = devm_clk_get_enabled(&pdev->dev, "mcu");
++	if (IS_ERR(mcu_clk)) {
++		ret = dev_err_probe(&pdev->dev, PTR_ERR(mcu_clk),
++				    "failed to enable mcu clock\n");
++		goto err;
++	}
++
++	ap_conn_clk = devm_clk_get_enabled(&pdev->dev, "ap2conn");
++	if (IS_ERR(ap_conn_clk)) {
++		ret = dev_err_probe(&pdev->dev, PTR_ERR(ap_conn_clk),
++				    "failed to enable ap2conn clock\n");
++		goto err;
++	}
++
++	consys_hw_ops = (const struct consys_hw_ops_struct*)g_conninfra_plat_data->hw_ops;
++	if (!consys_hw_ops) {
++		ret = -ENODEV;
+ 		pr_err("Get HW op fail\n");
+-		return -3;
+-	}
+-
+-	/* Read device node */
+-	if (consys_reg_mng_init(pdev, g_conninfra_plat_data) != 0) {
+-		pr_err("consys_plt_read_reg_from_dts fail\n");
+-		return -4;
++		goto err;
++	}
++
++	ret = consys_reg_mng_init(pdev, g_conninfra_plat_data);
++	if (ret) {
++		pr_err("consys_plt_read_reg_from_dts fail, ret=%d\n", ret);
++		goto err;
+ 	}
+ 
+ 	if (consys_hw_ops->consys_plt_clk_get_from_dts) {
+-		if (consys_hw_ops->consys_plt_clk_get_from_dts(pdev) != 0) {
+-			pr_err("consys_plt_clk_get_from_dts fail\n");
+-			return -5;
++		ret = consys_hw_ops->consys_plt_clk_get_from_dts(pdev);
++		if (ret) {
++			pr_err("consys_plt_clk_get_from_dts fail, ret=%d\n", ret);
++			goto err_reg;
+ 		}
+ 	}
+ 
+-	/* HW operation init */
+-	if (consys_hw_init(pdev) != 0) {
+-		pr_err("consys_hw_init fail\n");
+-		return -6;
+-	}
+-
+-	/* emi mng init */
++	ret = consys_hw_init(pdev);
++	if (ret) {
++		pr_err("consys_hw_init fail, ret=%d\n", ret);
++		goto err_reg;
++	}
++
+ 	ret = emi_mng_init(pdev, g_conninfra_plat_data);
+ 	if (ret) {
+ 		pr_err("emi_mng init fail, %d\n", ret);
+-		return -7;
++		goto err_hw;
+ 	}
+ 
+ 	ret = pmic_mng_init(pdev, g_conninfra_dev_cb, g_conninfra_plat_data);
+ 	if (ret) {
+ 		pr_err("pmic_mng init fail, %d\n", ret);
+-		return -8;
+-	}
+-
++		goto err_emi;
++	}
++
++	conninfra_probe_status = 0;
++	return 0;
++
++err_emi:
++	emi_mng_deinit();
++err_hw:
++	consys_hw_deinit();
++err_reg:
++	consys_reg_mng_deinit();
++err:
++	conninfra_probe_status = ret;
++	g_conninfra_plat_data = NULL;
++	consys_hw_ops = NULL;
++	g_pdev = NULL;
+ 	return ret;
+ }
+ 
+-int mtk_conninfra_remove(struct platform_device *pdev)
++void mtk_conninfra_remove(struct platform_device *pdev)
+ {
+ 	int ret;
+ 
+@@ -586,8 +618,6 @@
+ 
+ 	if (consys_hw_ops->consys_plt_clk_detach)
+ 		consys_hw_ops->consys_plt_clk_detach();
+-	else
+-		pr_err("consys_plt_clk_detach is null\n");
+ 
+ 	ret = consys_reg_mng_deinit();
+ 	pr_info("consys_reg_mng_deinit ret=%d\n", ret);
+@@ -597,8 +627,6 @@
+ 
+ 	if (g_pdev)
+ 		g_pdev = NULL;
+-
+-	return 0;
+ }
+ 
+ int mtk_conninfra_suspend(struct platform_device *pdev, pm_message_t state)
+@@ -637,21 +665,32 @@
+ 
+ int mtk_conninfra_drv_init(struct conninfra_dev_cb *dev_cb)
+ {
+-	int iRet = 0;
++	int iRet;
+ 
+ 	g_conninfra_dev_cb = dev_cb;
++	conninfra_probe_status = -ENODEV;
+ 
+ 	pr_info("Before platform_driver_register\n");
+ 
+ 	iRet = platform_driver_register(&mtk_conninfra_dev_drv);
+-	if (iRet)
++	if (iRet) {
+ 		pr_err("Conninfra platform driver registered failed(%d)\n", iRet);
+-
+-	pr_info("After platform_driver_register\n");
+-
++		g_conninfra_dev_cb = NULL;
++		return iRet;
++	}
++
++	if (conninfra_probe_status) {
++		iRet = conninfra_probe_status;
++		pr_err("Conninfra platform probe did not complete successfully (%d)\n", iRet);
++		platform_driver_unregister(&mtk_conninfra_dev_drv);
++		g_conninfra_dev_cb = NULL;
++		return iRet;
++	}
++
++	pr_info("After platform_driver_register; MT7986 conninfra probe succeeded\n");
+ 	INIT_WORK(&ap_resume_work, consys_hw_ap_resume_handler);
+ 
+-	return iRet;
++	return 0;
+ }
+ 
+ int mtk_conninfra_drv_deinit(void)
