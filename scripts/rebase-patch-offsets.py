@@ -35,6 +35,7 @@ def normalize_target(value):
     value = value.split("\t", 1)[0].strip()
     if value.startswith(("a/", "b/")):
         value = value[2:]
+    value = re.sub(r"^linux-[^/]+(?:\\.orig)?/", "", value)
     return str(PurePosixPath(value))
 
 
@@ -238,3 +239,5 @@ if __name__ == "__main__":
     main()
 
 # Trigger the first offset-normalization run from the committed workflow.
+
+# Strip OpenWrt kernel source-directory prefixes before matching GNU patch output.
