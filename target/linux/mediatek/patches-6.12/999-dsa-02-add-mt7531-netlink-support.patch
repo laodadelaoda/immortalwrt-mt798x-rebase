@@ -19,16 +19,13 @@ diff --git a/drivers/net/dsa/Makefile b/drivers/net/dsa/Makefile
 index 2186821..0ff86a7 100644
 --- a/drivers/net/dsa/Makefile
 +++ b/drivers/net/dsa/Makefile
-@@ -8,7 +8,8 @@ endif
- obj-$(CONFIG_NET_DSA_KS8995) 	+= ks8995.o
- obj-$(CONFIG_NET_DSA_AN8855)   += an8855.o
+@@ -8,5 +8,6 @@
  obj-$(CONFIG_NET_DSA_LANTIQ_GSWIP) += lantiq_gswip.o
 -obj-$(CONFIG_NET_DSA_MT7530)	+= mt7530.o
 +obj-$(CONFIG_NET_DSA_MT7530)    += mt7530-dsa.o
 +mt7530-dsa-objs                 := mt7530.o mt7530_nl.o
  obj-$(CONFIG_NET_DSA_MT7530_MDIO) += mt7530-mdio.o
  obj-$(CONFIG_NET_DSA_MT7530_MMIO) += mt7530-mmio.o
- obj-$(CONFIG_NET_DSA_MV88E6060) += mv88e6060.o
 diff --git a/drivers/net/dsa/mt7530-mdio.c b/drivers/net/dsa/mt7530-mdio.c
 index 0908cff..b1f4128 100644
 --- a/drivers/net/dsa/mt7530-mdio.c
