@@ -2,6 +2,12 @@ name: N60 Pro Full Firmware Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - n60pro-25.12-chasey-base
+    paths:
+      - '.github/workflows/n60pro-full.yml'
+      - 'scripts/patch-diagnostics.py'
 
 permissions:
   contents: read
@@ -84,8 +90,25 @@ jobs:
       - name: Download sources
         run: make -j"$(nproc)" download
 
-      - name: Full firmware build
-        run: make -j"$(nproc)" V=s
+      - name: Full firmware build (capture complete patch output)
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          make -j"$(nproc)" V=s 2>&1 | tee build.log
+          build_status=${PIPESTATUS[0]}
+          printf '%s\n' "$build_status" > build.exit
+          exit "$build_status"
+
+      - name: Generate per-patch offset, fuzz and reject report
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f build.log ]; then
+            python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
+          else
+            printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
+          fi
 
       - name: Verify N60 Pro firmware outputs
         shell: bash
@@ -100,12 +123,17 @@ jobs:
           echo "N60 Pro sysupgrade image and boot artifacts verified."
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
 
-      - name: Upload full firmware and build configuration
+      - name: Upload firmware, build configuration and patch diagnostics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: n60pro-full-firmware-${{ github.sha }}
+          name: n60pro-full-firmware-and-patch-report-${{ github.sha }}
           path: |
             bin/targets/mediatek/filogic/
             .config
-          if-no-files-found: error
+            build.log
+            build.exit
+            patch-diagnostics.md
+            patch-diagnostics.json
+          if-no-files-found: warn
           retention-days: 14
