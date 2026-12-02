@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: n60pro-full-${ github.ref }}
+  group: n60pro-full-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
