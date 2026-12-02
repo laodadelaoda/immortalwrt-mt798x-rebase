@@ -19,7 +19,7 @@ diff --git a/drivers/net/dsa/Makefile b/drivers/net/dsa/Makefile
 index 2186821..0ff86a7 100644
 --- a/drivers/net/dsa/Makefile
 +++ b/drivers/net/dsa/Makefile
-@@ -8,5 +8,6 @@
+@@ -8,4 +8,5 @@
  obj-$(CONFIG_NET_DSA_LANTIQ_GSWIP) += lantiq_gswip.o
 -obj-$(CONFIG_NET_DSA_MT7530)	+= mt7530.o
 +obj-$(CONFIG_NET_DSA_MT7530)    += mt7530-dsa.o
@@ -506,7 +506,7 @@ new file mode 100644
 index 0000000..1093e83
 --- /dev/null
 +++ b/drivers/net/dsa/mt7530_nl.h
-@@ -0,0 +1,49 @@
+@@ -0,1 +1,49 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +/*
 + * Copyright (c) 2018 MediaTek Inc.
