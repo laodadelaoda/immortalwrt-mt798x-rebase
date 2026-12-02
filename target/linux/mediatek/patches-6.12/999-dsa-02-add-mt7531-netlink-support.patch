@@ -506,7 +506,7 @@ new file mode 100644
 index 0000000..1093e83
 --- /dev/null
 +++ b/drivers/net/dsa/mt7530_nl.h
-@@ -0,1 +1,49 @@
+@@ -0,0 +1,49 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +/*
 + * Copyright (c) 2018 MediaTek Inc.
