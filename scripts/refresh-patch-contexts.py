@@ -224,7 +224,9 @@ def process_stack(kind, root, patches, targets, tmpdir):
         refreshed_path = local_tmp / 'refreshed.patch'
         refreshed_path.write_text(content)
 
-        run_patch(root, refreshed_path, reverse=True, strict=True)
+        # The source tree is at the patch preimage here: prove a strict
+        # forward application, then prove its strict reverse. Leave the tree
+        # at the preimage so the next earlier patch can be unwound safely.
         run_patch(root, refreshed_path, reverse=False, strict=True)
         run_patch(root, refreshed_path, reverse=True, strict=True)
         refreshed[patch_path] = content
