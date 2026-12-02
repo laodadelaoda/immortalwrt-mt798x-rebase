@@ -11,8 +11,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: n60pro-full-${{ github.ref }}
-  cancel-in-progress: true
+  group: n60pro-full-${ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   full-build:
@@ -164,5 +164,29 @@ jobs:
             build.exit
             patch-diagnostics.md
             patch-diagnostics.json
+            scripts/patch-context-refresh-report.json
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Rebuild all 24 patch contexts from Build #17 baseline
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          baseline="/tmp/n60pro-build17.zip"
+          curl -fsSL \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15585889614/zip" \
+            -o "$baseline"
+          echo "2bfd10ae85db85a50a1a9657b9490d111cc93b823fe3599b3085fb0e8cb8afda  $baseline" | sha256sum -c -
+          unzip -p "$baseline" build.log > /tmp/n60pro-build17.log
+          unzip -p "$baseline" patch-diagnostics.json > /tmp/n60pro-build17-patch-diagnostics.json
+          python3 scripts/refresh-patch-contexts.py \
+            --build-log build.log \
+            --diagnostics patch-diagnostics.json \
+            --baseline-build-log /tmp/n60pro-build17.log \
+            --baseline-diagnostics /tmp/n60pro-build17-patch-diagnostics.json \
+            --baseline-sha 08100907ece6d0add5beda8ddbb50e2f982533b8
