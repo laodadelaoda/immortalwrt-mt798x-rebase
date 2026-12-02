@@ -19,7 +19,7 @@ diff --git a/drivers/net/dsa/Makefile b/drivers/net/dsa/Makefile
 index 2186821..0ff86a7 100644
 --- a/drivers/net/dsa/Makefile
 +++ b/drivers/net/dsa/Makefile
-@@ -8,4 +8,5 @@
+@@ -10,4 +10,5 @@
  obj-$(CONFIG_NET_DSA_LANTIQ_GSWIP) += lantiq_gswip.o
 -obj-$(CONFIG_NET_DSA_MT7530)	+= mt7530.o
 +obj-$(CONFIG_NET_DSA_MT7530)    += mt7530-dsa.o
