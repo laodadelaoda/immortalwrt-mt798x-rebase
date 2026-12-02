@@ -187,7 +187,7 @@ def make_refreshed_patch(original: Path, before, after, tmpdir: Path):
 def resolve_sources(repo: Path):
     kernels = list((repo / 'build_dir').glob('target-*/linux-mediatek_filogic/linux-6.12.116'))
     uboots = list((repo / 'build_dir').glob(
-        'target-*/u-boot-mt7986_netcore_n60-pro/u-boot-2025.10'))
+        'target-*/u-boot-2025.10'))
     if len(kernels) != 1:
         raise RuntimeError(f'Expected one prepared Linux 6.12.116 source tree, found: {kernels}')
     if len(uboots) != 1:
