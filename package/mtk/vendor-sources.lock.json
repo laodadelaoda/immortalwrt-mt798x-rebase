@@ -222,7 +222,6 @@
         "052-mapd-interface-ctrl-abi-layout.patch",
         "053-p1905-managerd-socket-fd-init.patch",
         "055-wapp-dpp-redact-debug-header.patch",
-        "058-wapp-dpp-redact-dpp-reconfig-source.patch",
         "059-wapp-dpp-redact-dpp-wired-source.patch"
       ],
       "scope": "EasyMesh Build/Prepare ordered vendor patch series",
