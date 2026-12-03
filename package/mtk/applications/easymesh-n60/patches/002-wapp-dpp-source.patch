@@ -1,10 +1,9 @@
-
-
 --- a/wappd/dpp/dpp.c
 +++ b/wappd/dpp/dpp.c
-@@ -7,11 +7,13 @@
+@@ -7,11 +7,14 @@
   */
  
++#include "dpp_debug.h"
  #include "types.h"
 +#include <limits.h>
  #include <openssl/opensslv.h>
@@ -16,7 +15,7 @@
  #include "crypto/evp.h"
  #include "wapp_cmm.h"
  
-@@ -28,6 +30,7 @@
+@@ -28,6 +31,7 @@
  #include "crypto/sha384.h"
  #include "crypto/sha512.h"
  #include "dpp.h"
@@ -24,7 +23,7 @@
  #include "dpp_wdev.h"
  #include "debug.h"
  #include "utils/wpabuf.h"
-@@ -73,6 +76,9 @@
+@@ -73,6 +77,9 @@
  #endif
  
  
@@ -34,7 +33,7 @@
  const struct dpp_curve_params dpp_curves[] = {
  	/* The mandatory to support and the default NIST P-256 curve needs to
  	 * be the first entry on this list. */
-@@ -308,7 +314,7 @@
+@@ -308,7 +315,7 @@
  	x = BN_new();
  	y = BN_new();
  	if (!ctx || !x || !y ||
@@ -43,7 +42,7 @@
  		goto fail;
  
  	x_str = BN_bn2hex(x);
-@@ -406,39 +412,30 @@
+@@ -406,39 +413,30 @@
  
  struct wpabuf * dpp_get_pubkey_point(EVP_PKEY *pkey, int prefix)
  {
@@ -92,7 +91,7 @@
  
  	if (!prefix) {
  		/* Remove 0x04 prefix to match DPP definition */
-@@ -452,99 +449,48 @@
+@@ -452,99 +450,48 @@
  
  
  EVP_PKEY * dpp_set_pubkey_point_group(const EC_GROUP *group,
@@ -216,7 +215,7 @@
  	return pkey;
  }
  
-@@ -1162,7 +1108,6 @@
+@@ -1162,7 +1109,6 @@
  #if defined(DPP_AUTOTEST) || defined(MAP_R3)
  static void dpp_gen_privkey_from_pubkey(EVP_PKEY *key, unsigned char **privtemp)
  {
@@ -224,7 +223,7 @@
  	BIO *out;
  	size_t rlen;
  	char *txt;
-@@ -1186,11 +1131,9 @@
+@@ -1186,11 +1132,9 @@
  	}
  	BIO_free(out);
  
@@ -238,7 +237,7 @@
  	if (der_len > 0) {
  		*privtemp = os_zalloc(der_len * 2 + 1);
  		if(*privtemp) {
-@@ -1199,109 +1142,52 @@
+@@ -1199,109 +1143,52 @@
  	}
  	OPENSSL_free(der);
  
@@ -377,7 +376,7 @@
  	return NULL;
  }
  
-@@ -1338,45 +1224,28 @@
+@@ -1338,45 +1225,28 @@
  EVP_PKEY * dpp_set_keypair(const struct dpp_curve_params **curve,
  				  const u8 *privkey, size_t privkey_len)
  {
@@ -440,7 +439,7 @@
  }
  
  
-@@ -1400,64 +1269,54 @@
+@@ -1400,64 +1270,54 @@
  {
  	unsigned char *der = NULL;
  	int der_len;
@@ -525,7 +524,7 @@
  	BN_CTX_free(ctx);
  	return ret;
  }
-@@ -2689,49 +2548,50 @@
+@@ -2689,49 +2549,50 @@
  }
  
  
@@ -603,7 +602,7 @@
  		wpa_printf(MSG_ERROR, DPP_MAP_PREX
  			   "OpenSSL: failed: %s",
  			   ERR_error_string(ERR_get_error(), NULL));
-@@ -2740,17 +2600,20 @@
+@@ -2740,17 +2601,20 @@
  
  	if (dpp_bn2bin_pad(lx, auth->Lx, auth->secret_len) < 0)
  		goto fail;
@@ -629,7 +628,7 @@
  	BN_CTX_free(bnctx);
  	return ret;
  }
-@@ -2758,42 +2621,37 @@
+@@ -2758,42 +2622,37 @@
  
  static int dpp_auth_derive_l_initiator(struct dpp_authentication *auth)
  {
@@ -691,7 +690,7 @@
  		wpa_printf(MSG_ERROR, DPP_MAP_PREX
  			   "OpenSSL: failed: %s",
  			   ERR_error_string(ERR_get_error(), NULL));
-@@ -2802,20 +2660,21 @@
+@@ -2802,20 +2661,21 @@
  
  	if (dpp_bn2bin_pad(lx, auth->Lx, auth->secret_len) < 0)
  		goto fail;
@@ -718,7 +717,7 @@
  
  static int dpp_auth_build_resp_ok(struct dpp_authentication *auth)
  {
-@@ -4163,8 +4022,8 @@
+@@ -4163,8 +4023,8 @@
  				os_strlcpy((char *)auth->config_sta[idx]->group_id, dpp->config_sta[idx].group_id,
  					sizeof(auth->config_sta[idx]->group_id));
  
@@ -729,7 +728,7 @@
  			}
  			DBGPRINT(RT_DEBUG_OFF, DPP_MAP_PREX"sta num:%d, idx:%d\n", dpp->dpp_conf_sta_num, idx);
  		}
-@@ -4193,8 +4052,8 @@
+@@ -4193,8 +4053,8 @@
  				os_strlcpy((char *)auth->config_ap[idx]->group_id, dpp->config_ap[idx].group_id,
  					sizeof(auth->config_ap[idx]->group_id));
  
@@ -740,7 +739,7 @@
  			}
  			DBGPRINT(RT_DEBUG_OFF, DPP_MAP_PREX"ap num:%d, idx:%d\n", dpp->dpp_conf_ap_num, idx);
  		}
-@@ -4464,7 +4323,6 @@
+@@ -4464,7 +4324,6 @@
  	const char *pos = NULL;
  
  	if (cmd) {
@@ -748,7 +747,7 @@
  		pos = os_strstr(cmd, "configurator=");
  	}
  
-@@ -4552,8 +4410,14 @@
+@@ -4552,8 +4411,14 @@
  		dpp_conf_obj_free( &(auth->conf_obj[idx]));
  	}
  	//os_free(auth->connector);
@@ -765,7 +764,7 @@
  	dpp_bootstrap_info_free(auth->tmp_own_bi);
  	bin_clear_free(auth, sizeof(*auth));
  	auth = NULL;
-@@ -4654,10 +4518,19 @@
+@@ -4654,10 +4519,19 @@
  #endif /* MAP_R4 */
  	wpabuf_free(auth->resp_msg);
  	auth->resp_msg = NULL;
@@ -788,7 +787,7 @@
  	dpp_bootstrap_info_free(auth->tmp_own_bi);
  	bin_clear_free(auth, sizeof(*auth));
  	auth = NULL;
-@@ -4877,8 +4750,6 @@
+@@ -4877,8 +4751,6 @@
  			      tm.hour, tm.min, tm.sec);
  	}
  	wpabuf_put_u8(dppcon, '}');
@@ -797,7 +796,7 @@
  
  	os_snprintf(jws_prot_hdr, sizeof(jws_prot_hdr),
  		    "{\"typ\":\"dppCon\",\"kid\":\"%s\",\"alg\":\"%s\"}",
-@@ -5092,8 +4963,6 @@
+@@ -5092,8 +4964,6 @@
  			      tm.hour, tm.min, tm.sec);
  	}
  	wpabuf_put_u8(dppcon, '}');
@@ -806,7 +805,7 @@
  
  	os_snprintf(jws_prot_hdr, sizeof(jws_prot_hdr),
  		    "{\"typ\":\"dppCon\",\"kid\":\"%s\",\"alg\":\"%s\"}",
-@@ -6914,7 +6783,11 @@
+@@ -6914,7 +6784,11 @@
  			goto fail;
  		dpp_debug_print_key("DPP: Received netAccessKey", key);
  
@@ -818,7 +817,7 @@
  			wpa_printf(MSG_DEBUG, DPP_MAP_PREX
  					"DPP: netAccessKey in connector does not match own protocol key");
  			goto fail;
-@@ -6974,7 +6847,7 @@
+@@ -6974,7 +6848,7 @@
  	der_len = i2d_PUBKEY(csign, &der);
  	if (der_len <= 0)
  		return;
@@ -827,7 +826,7 @@
  	auth->c_sign_key = wpabuf_alloc_copy(der, der_len);
  	OPENSSL_free(der);
  }
-@@ -7027,16 +6900,19 @@
+@@ -7027,16 +6901,19 @@
  	char param[64] = {0};
  	char value[512] = {0};
  	int ret;
@@ -849,7 +848,7 @@
  	if(os_strcmp(value,"1") != 0) {
  		DBGPRINT(RT_DEBUG_OFF, DPP_MAP_PREX"no config found for 1905\n");
  		return 0;
-@@ -7049,10 +6925,15 @@
+@@ -7049,10 +6926,15 @@
  		return 0;
  	}
  
@@ -869,7 +868,7 @@
  	wdev_config->dpp_netaccesskey = os_zalloc(wdev_config->dpp_netaccesskey_len + 1);
  	if(!wdev_config->dpp_netaccesskey) {
  		DBGPRINT(RT_DEBUG_ERROR, DPP_MAP_PREX"net access key malloc falied\n");
-@@ -7072,7 +6953,7 @@
+@@ -7072,7 +6954,7 @@
  	der_len = i2d_PUBKEY(ppkey, &der);
  	if (der_len <= 0)
  		return;
@@ -878,7 +877,7 @@
  	auth->pp_key = wpabuf_alloc_copy(der, der_len);
  	OPENSSL_free(der);
  }
-@@ -7101,21 +6982,17 @@
+@@ -7101,21 +6983,17 @@
  {
  	unsigned char *der = NULL;
  	int der_len;
@@ -905,7 +904,7 @@
  }
  
  #if 0
-@@ -7141,15 +7018,10 @@
+@@ -7141,15 +7019,10 @@
  	ECDSA_SIG *sig = NULL;
  	BIGNUM *r = NULL, *s = NULL;
  	const struct dpp_curve_params *curve;
@@ -923,7 +922,7 @@
  		goto fail;
  	nid = EC_GROUP_get_curve_name(group);
  	curve = dpp_get_curve_nid(nid);
-@@ -7279,7 +7151,7 @@
+@@ -7279,7 +7152,7 @@
  
  	ret = DPP_STATUS_OK;
  fail:
@@ -932,7 +931,7 @@
  	EVP_MD_CTX_destroy(md_ctx);
  	os_free(prot_hdr);
  	wpabuf_free(kid);
-@@ -7955,39 +7827,6 @@
+@@ -7955,39 +7828,6 @@
  			connector_len);
  	wdev_config->dpp_connector[connector_len] = '\0';
  
@@ -972,7 +971,7 @@
  	ret = 0;
  fail:
  	EVP_PKEY_free(csign_pub);
-@@ -8325,22 +8164,14 @@
+@@ -8325,22 +8165,14 @@
  int dpp_configurator_get_key(const struct dpp_configurator *conf, char *buf,
  			     size_t buflen)
  {
@@ -997,7 +996,7 @@
  	OPENSSL_free(key);
  	return ret;
  }
-@@ -8961,14 +8792,18 @@
+@@ -8961,14 +8793,18 @@
  	group = EC_GROUP_new_by_curve_name(OBJ_txt2nid(curve->name));
  	if (!group)
  		return NULL;
@@ -1018,7 +1017,7 @@
  {
  	u8 hash[DPP_MAX_HASH_LEN];
  	const u8 *addr[3];
-@@ -8976,11 +8811,9 @@
+@@ -8976,11 +8812,9 @@
  	unsigned int num_elem = 0;
  	EC_POINT *Qi = NULL;
  	EVP_PKEY *Pi = NULL;
@@ -1032,7 +1031,7 @@
  
  	/* Qi = H(MAC-Initiator | [identifier |] code) * Pi */
  
-@@ -9008,22 +8841,15 @@
+@@ -9008,22 +8842,15 @@
  	if (!Pi)
  		goto fail;
  	dpp_debug_print_key("DPP: Pi", Pi);
@@ -1059,7 +1058,7 @@
  	hash_bn = BN_bin2bn(hash, curve->hash_len, NULL);
  	if (!hash_bn ||
  	    EC_POINT_mul(group2, Qi, NULL, Pi_point, hash_bn, bnctx) != 1)
-@@ -9034,11 +8860,16 @@
+@@ -9034,11 +8861,16 @@
  	}
  	dpp_debug_print_point("DPP: Qi", group, Qi);
  out:
@@ -1078,7 +1077,7 @@
  	return Qi;
  fail:
  	EC_POINT_free(Qi);
-@@ -9050,7 +8881,7 @@
+@@ -9050,7 +8882,7 @@
  static EC_POINT * dpp_pkex_derive_Qr(const struct dpp_curve_params *curve,
  				     const u8 *mac_resp, const char *code,
  				     const char *identifier, BN_CTX *bnctx,
@@ -1087,7 +1086,7 @@
  {
  	u8 hash[DPP_MAX_HASH_LEN];
  	const u8 *addr[3];
-@@ -9058,11 +8889,9 @@
+@@ -9058,11 +8890,9 @@
  	unsigned int num_elem = 0;
  	EC_POINT *Qr = NULL;
  	EVP_PKEY *Pr = NULL;
@@ -1101,7 +1100,7 @@
  
  	/* Qr = H(MAC-Responder | | [identifier | ] code) * Pr */
  
-@@ -9090,22 +8919,15 @@
+@@ -9090,22 +8920,15 @@
  	if (!Pr)
  		goto fail;
  	dpp_debug_print_key("DPP: Pr", Pr);
@@ -1128,7 +1127,7 @@
  	hash_bn = BN_bin2bn(hash, curve->hash_len, NULL);
  	if (!hash_bn ||
  	    EC_POINT_mul(group2, Qr, NULL, Pr_point, hash_bn, bnctx) != 1)
-@@ -9116,11 +8938,16 @@
+@@ -9116,11 +8939,16 @@
  	}
  	dpp_debug_print_point("DPP: Qr", group, Qr);
  out:
@@ -1147,7 +1146,7 @@
  	return Qr;
  fail:
  	EC_POINT_free(Qr);
-@@ -9130,10 +8957,9 @@
+@@ -9130,10 +8958,9 @@
  
  static struct wpabuf * dpp_pkex_build_exchange_req(struct dpp_pkex *pkex)
  {
@@ -1160,7 +1159,7 @@
  	EC_POINT *Qi = NULL, *M = NULL;
  	struct wpabuf *M_buf = NULL;
  	BIGNUM *Mx = NULL, *My = NULL;
-@@ -9158,11 +8984,7 @@
+@@ -9158,11 +8985,7 @@
  		goto fail;
  
  	/* M = X + Qi */
@@ -1173,7 +1172,7 @@
  		goto fail;
  	dpp_debug_print_point("DPP: X", group, X_point);
  	M = EC_POINT_new(group);
-@@ -9170,7 +8992,7 @@
+@@ -9170,7 +8993,7 @@
  	My = BN_new();
  	if (!M || !Mx || !My ||
  	    EC_POINT_add(group, M, X_point, Qi, bnctx) != 1 ||
@@ -1182,7 +1181,7 @@
  		goto fail;
  	dpp_debug_print_point("DPP: M", group, M);
  
-@@ -9208,7 +9030,8 @@
+@@ -9208,7 +9031,8 @@
  
  out:
  	wpabuf_free(M_buf);
@@ -1192,7 +1191,7 @@
  	EC_POINT_free(M);
  	EC_POINT_free(Qi);
  	BN_clear_free(Mx);
-@@ -9391,10 +9214,9 @@
+@@ -9391,10 +9215,9 @@
  	struct dpp_pkex *pkex = NULL;
  	EC_POINT *Qi = NULL, *Qr = NULL, *M = NULL, *X = NULL, *N = NULL;
  	BN_CTX *bnctx = NULL;
@@ -1205,7 +1204,7 @@
  	BIGNUM *Nx = NULL, *Ny = NULL;
  	u8 Kx[DPP_MAX_SHARED_SECRET_LEN];
  	size_t Kx_len;
-@@ -9462,7 +9284,7 @@
+@@ -9462,7 +9285,7 @@
  	Mx = BN_bin2bn(attr_key, attr_key_len / 2, NULL);
  	My = BN_bin2bn(attr_key + attr_key_len / 2, attr_key_len / 2, NULL);
  	if (!X || !M || !Mx || !My ||
@@ -1214,7 +1213,7 @@
  	    EC_POINT_is_at_infinity(group, M) ||
  	    !EC_POINT_is_on_curve(group, M, bnctx) ||
  	    EC_POINT_invert(group, Qi, bnctx) != 1 ||
-@@ -9494,14 +9316,8 @@
+@@ -9494,14 +9317,8 @@
  
  	os_memcpy(pkex->Mx, attr_key, attr_key_len / 2);
  
@@ -1231,7 +1230,7 @@
  		goto fail;
  
  	/* Qr = H(MAC-Responder | | [identifier | ] code) * Pr */
-@@ -9515,11 +9331,7 @@
+@@ -9515,11 +9332,7 @@
  		goto fail;
  
  	/* N = Y + Qr */
@@ -1244,7 +1243,7 @@
  		goto fail;
  	dpp_debug_print_point("DPP: Y", group, Y_point);
  	N = EC_POINT_new(group);
-@@ -9527,7 +9339,7 @@
+@@ -9527,7 +9340,7 @@
  	Ny = BN_new();
  	if (!N || !Nx || !Ny ||
  	    EC_POINT_add(group, N, Y_point, Qr, bnctx) != 1 ||
@@ -1253,7 +1252,7 @@
  		goto fail;
  	dpp_debug_print_point("DPP: N", group, N);
  
-@@ -9577,8 +9389,9 @@
+@@ -9577,8 +9390,9 @@
  	EC_POINT_free(M);
  	EC_POINT_free(N);
  	EC_POINT_free(X);
@@ -1265,7 +1264,7 @@
  	return pkex;
  fail:
  	wpa_printf(MSG_DEBUG, DPP_MAP_PREX "DPP: PKEX Exchange Request processing failed");
-@@ -9654,14 +9467,14 @@
+@@ -9654,14 +9468,14 @@
  {
  	const u8 *attr_status, *attr_id, *attr_key, *attr_group;
  	u16 attr_status_len, attr_id_len, attr_key_len, attr_group_len;
@@ -1282,7 +1281,7 @@
  	size_t Jx_len, Kx_len;
  	u8 Jx[DPP_MAX_SHARED_SECRET_LEN], Kx[DPP_MAX_SHARED_SECRET_LEN];
  	const u8 *addr[4];
-@@ -9734,7 +9547,7 @@
+@@ -9734,7 +9548,7 @@
  	Nx = BN_bin2bn(attr_key, attr_key_len / 2, NULL);
  	Ny = BN_bin2bn(attr_key + attr_key_len / 2, attr_key_len / 2, NULL);
  	if (!Y || !N || !Nx || !Ny ||
@@ -1291,7 +1290,7 @@
  	    EC_POINT_is_at_infinity(group, N) ||
  	    !EC_POINT_is_on_curve(group, N, bnctx) ||
  	    EC_POINT_invert(group, Qr, bnctx) != 1 ||
-@@ -9751,14 +9564,8 @@
+@@ -9751,14 +9565,8 @@
  	pkex->exchange_done = 1;
  
  	/* ECDH: J = a * Y??*/
@@ -1308,7 +1307,7 @@
  		goto fail;
  	ctx = EVP_PKEY_CTX_new(pkex->own_bi->pubkey, NULL);
  	if (!ctx ||
-@@ -9836,9 +9643,11 @@
+@@ -9836,9 +9644,11 @@
  	EC_POINT_free(N);
  	BN_free(Nx);
  	BN_free(Ny);
@@ -1321,7 +1320,7 @@
  	return msg;
  fail:
  	wpa_printf(MSG_DEBUG, DPP_MAP_PREX "DPP: PKEX Exchange Response processing failed");
-@@ -10229,7 +10038,11 @@
+@@ -10229,7 +10039,11 @@
  		return;
  
  	os_free(pkex->identifier);
@@ -1334,7 +1333,7 @@
  	EVP_PKEY_free(pkex->x);
  	EVP_PKEY_free(pkex->y);
  	EVP_PKEY_free(pkex->peer_bootstrap_key);
-@@ -10378,35 +10191,106 @@
+@@ -10378,35 +10192,106 @@
  }
  
  #ifdef MAP_R3
@@ -1462,7 +1461,7 @@
  	}
  
  	for( int i=0;i<20;i++)
-@@ -10416,15 +10300,16 @@
+@@ -10416,15 +10301,16 @@
  
  #ifdef OPENWRT_SUPPORT
  		struct kvc_context *dat_ctx = NULL;
@@ -1483,7 +1482,7 @@
  
  		strncat(ifparam, param,os_strlen(param));
  		dat_ctx = dat_load(DPP_CFG_FILE);
-@@ -10456,6 +10341,8 @@
+@@ -10456,6 +10342,8 @@
  			    return -1;
  #endif /* OPENWRT_SUPPORT */
  	}
@@ -1492,7 +1491,7 @@
  	return dpp_reset_mapd_user_config_file(wapp);
  }
  
-@@ -10477,15 +10364,16 @@
+@@ -10477,15 +10365,16 @@
  
  #ifdef OPENWRT_SUPPORT
  		struct kvc_context *dat_ctx = NULL;
@@ -1513,7 +1512,7 @@
  
  		strncat(ifparam, param, os_strlen(param));
  		dat_ctx = dat_load(MAPD_USER_CFG_FILE);
-@@ -10525,98 +10413,82 @@
+@@ -10525,98 +10414,82 @@
  #endif /*MAP R3 */
  void  dpp_remove_uri_from_file(struct wifi_app *wapp, unsigned int id , const char *uri_temp)
  {
@@ -1686,7 +1685,7 @@
  }
  
  
-@@ -10758,7 +10630,8 @@
+@@ -10758,7 +10631,8 @@
  
  	bi->type = DPP_BOOTSTRAP_QR_CODE;
  
@@ -1696,7 +1695,7 @@
  		privkey_len = os_strlen(key) / 2;
  		privkey = os_malloc(privkey_len);
  		if (!privkey ||
-@@ -10938,7 +10811,7 @@
+@@ -10938,7 +10812,7 @@
  	dpp_gen_privkey_from_pubkey(bi->pubkey, &priv_temp);
  
  	if(priv_temp != NULL) {
@@ -1705,7 +1704,7 @@
  		dpp_save_config(wapp, "dpp_private_key", (const char *)priv_temp, NULL);
  		//wpa_write_config_file(DPP_CFG_FILE, buf, strlen(buf));
  		/* Saving in the buffer for future use */
-@@ -11011,7 +10884,6 @@
+@@ -11011,7 +10885,6 @@
  	unsigned int id_val;
  #ifdef MAP_R3
  	struct dpp_bootstrap_info *bi, *tmp;
@@ -1713,7 +1712,7 @@
  	char qr_param[20] = "0";
  	int ret = 0;
  #endif /* MAP_R3 */
-@@ -11035,7 +10907,6 @@
+@@ -11035,7 +10908,6 @@
  			struct dpp_bootstrap_info, list) {
  		if (id_val && bi->id != id_val)
  			continue;
@@ -1721,7 +1720,7 @@
  		ChirpTLV_1905_send(wapp, bi, 0);
  	}
  #endif
-@@ -11609,15 +11480,6 @@
+@@ -11609,15 +11481,6 @@
  #ifdef DPP_R2_SUPPORT
  #ifdef DPP_R2_RECONFIG
  #ifndef OPENSSL_NO_EC
@@ -1737,7 +1736,7 @@
  #endif /* OPENSSL_NO_EC */
  
  struct dpp_reconfig_id * dpp_gen_reconfig_id(const u8 *csign_key,
-@@ -11630,45 +11492,35 @@
+@@ -11630,45 +11493,35 @@
  	struct dpp_reconfig_id *id = NULL;
  	BN_CTX *ctx = NULL;
  	BIGNUM *bn = NULL, *q = NULL;
@@ -1792,7 +1791,7 @@
  	id->e_id = e_id;
  	e_id = NULL;
  	id->csign = csign;
-@@ -11676,153 +11528,116 @@
+@@ -11676,153 +11529,116 @@
  	id->pp_key = ppkey;
  	ppkey = NULL;
  fail:
@@ -2004,7 +2003,7 @@
  #endif
  struct wpabuf * dpp_build_annouce_frame(struct dpp_global *dpp, struct dpp_bootstrap_info *dpp_bi)
  {
-@@ -14454,37 +14269,28 @@
+@@ -14454,37 +14270,28 @@
  
  static int dpp_auth_derive_m_I(struct dpp_authentication *auth)
  {
@@ -2056,7 +2055,7 @@
  		goto fail;
  
  	sum = EC_POINT_new(group);
-@@ -14492,28 +14298,30 @@
+@@ -14492,28 +14299,30 @@
  	if (!sum || !M ||
  	    EC_POINT_add(group, sum, CR_point, PR_point, bnctx) != 1 ||
  	    EC_POINT_mul(group, M, NULL, sum, cI_bn, bnctx) != 1 ||
@@ -2096,7 +2095,7 @@
  	BN_clear_free(mx);
  	BN_CTX_free(bnctx);
  	return ret;
-@@ -14521,41 +14329,36 @@
+@@ -14521,41 +14330,36 @@
  
  static int dpp_auth_derive_m_R(struct dpp_authentication *auth)
  {
@@ -2158,7 +2157,7 @@
  		goto fail;
  
  	if (EC_GROUP_get_order(group, q, bnctx) != 1 ||
-@@ -14563,32 +14366,35 @@
+@@ -14563,32 +14367,35 @@
  		goto fail;
  
  	M = EC_POINT_new(group);
@@ -2204,7 +2203,7 @@
  	BN_CTX_free(bnctx);
  	return ret;
  }
-@@ -14644,7 +14450,6 @@
+@@ -14644,7 +14451,6 @@
  {
  	struct wpabuf *msg = NULL;
  	struct wpabuf *connector  = NULL;
@@ -2212,7 +2211,7 @@
  
  	if(!auth)
  		return msg;
-@@ -14662,7 +14467,6 @@
+@@ -14662,7 +14468,6 @@
  	msg = dpp_alloc_msg(DPP_PA_RECONFIG_AUTH_REQ,
  			    5 + 5 + 4 + wpabuf_len(connector) + 4 + auth->curve->nonce_len);
  
@@ -2220,7 +2219,7 @@
  
  	if (!msg) {
  		if (connector)
-@@ -14865,7 +14669,7 @@
+@@ -14865,7 +14670,7 @@
  	const u8 *c_nonce, u16 c_nonce_len, const u8 *trans_id, const u8 *version)
  {
  	struct json_token *root = NULL, *token = NULL, *own_root = NULL;
@@ -2229,7 +2228,7 @@
  	//const struct dpp_curve_params *own_curve;
  	struct dpp_signed_connector_info info;
  	const unsigned char *p;
-@@ -14909,14 +14713,12 @@
+@@ -14909,14 +14714,12 @@
  
  	res = dpp_process_signed_connector(&info, csign, signed_connector);
  	if (res != DPP_STATUS_OK) {
@@ -2244,4 +2243,5 @@
  		goto fail;
  	}
  
+
 
