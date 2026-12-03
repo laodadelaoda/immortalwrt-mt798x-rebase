@@ -1,10 +1,6 @@
 --- a/wappd/dpp/dpp_wdev.c
 +++ b/wappd/dpp/dpp_wdev.c
-@@ -9,5 +9,6 @@
- /* This is a merged file for hostapd and wpa_supplicant dpp state mahine code
-  * wapp and wdev are introduced and state machines are changed for handling
-  * for AP, STA, enrollee, configurator role.
-  */
+@@ -13,1 +13,2 @@
 +#include "dpp_debug.h"
  #include "os.h"
 @@ -45,3 +46,3 @@
