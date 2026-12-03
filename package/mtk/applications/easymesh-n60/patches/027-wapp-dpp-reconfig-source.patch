@@ -315,7 +315,7 @@
  		goto fail;
 -	wpa_printf(MSG_DEBUG, "DPP: signedConnector: %s", conf->connector);
 +	wpa_printf(MSG_DEBUG, "DPP: signedConnector: [REDACTED]");
-
+ 
 @@ -620,7 +601,6 @@
  	size_t clear_len, attr_len, len[2];
  	const u8 *addr[2];
