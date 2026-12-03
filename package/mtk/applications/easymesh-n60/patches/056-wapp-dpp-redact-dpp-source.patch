@@ -1,0 +1,4 @@
+--- a/wappd/dpp/dpp.c
++++ b/wappd/dpp/dpp.c
+@@ -0,0 +1 @@
++#include "dpp_debug.h"
