@@ -1,13 +1,11 @@
 --- a/wappd/dpp/dpp_wdev.c
 +++ b/wappd/dpp/dpp_wdev.c
-@@ -9,5 +9,6 @@
- /* This is a merged file for hostapd and wpa_supplicant dpp state mahine code
+@@ -10,4 +10,5 @@
   * wapp and wdev are introduced and state machines are changed for handling
   * for AP, STA, enrollee, configurator role.
   */
 +#include "dpp_debug.h"
  #include "os.h"
-@@ -43,7 +44,7 @@
  static void dpp_fetch_psk_akm_param(struct wapp_dev *wdev, struct dpp_config_obj *conf, struct kvc_context *dat_ctx);
  
  #else
