@@ -220,7 +220,33 @@ def verify_lock(repo: Path, downloads: Path | None = None) -> None:
             f"unlocked={sorted(set(actual)-set(ordered))}; "
             f"missing={sorted(set(ordered)-set(actual))}")
     for name in ordered:
-        require((patch_dir / name).is_file(), f"locked EasyMesh patch missing: {name}")
+        patch_path = patch_dir / name
+        require(patch_path.is_file(), f"locked EasyMesh patch missing: {name}")
+        patch_lines = patch_path.read_text(encoding="utf-8").splitlines()
+        targets = set()
+        pending_old = None
+        for line in patch_lines:
+            if line.startswith("--- "):
+                require(pending_old is None,
+                        f"{name}: consecutive --- headers without a +++ partner")
+                pending_old = line[4:].split("\t", 1)[0].strip()
+            elif line.startswith("+++ "):
+                require(pending_old is not None,
+                        f"{name}: +++ header without a preceding --- header")
+                new_path = line[4:].split("\t", 1)[0].strip()
+                old_path = pending_old
+                old_target = None if old_path == "/dev/null" else old_path.removeprefix("a/").removeprefix("b/")
+                new_target = None if new_path == "/dev/null" else new_path.removeprefix("a/").removeprefix("b/")
+                require(old_target is None or new_target is None or old_target == new_target,
+                        f"{name}: patch changes path {old_path!r} to {new_path!r}")
+                target = old_target or new_target
+                require(bool(target), f"{name}: empty patch target")
+                targets.add(target)
+                pending_old = None
+        require(pending_old is None, f"{name}: --- header has no matching +++ header")
+        require(len(targets) == 1,
+                f"{name}: expected exactly one target file, found {sorted(targets)}")
+        print(f"PATCH FILE SCOPE OK: {name} -> {next(iter(targets))}")
 
     print(f"BUILD INPUTS OK: EasyMesh sources={len(required_ids)}, patches={len(ordered)}")
 

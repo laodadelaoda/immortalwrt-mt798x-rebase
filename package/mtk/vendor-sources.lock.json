@@ -172,7 +172,6 @@
         "002-wapp-main-source-safety.patch",
         "002-map-1905-config-safety.patch",
         "002-wapp-dpp-source.patch",
-        "054-wapp-dpp-publish-enrollee-chirp.patch",
         "007-wapp-dpp-header.patch",
         "010-wapp-wdev-source.patch",
         "015-dpp-config-lookup-null-and-error-guard.patch",
@@ -222,7 +221,8 @@
         "051-mapd-ap-est-unlink-query-buffer-size.patch",
         "052-mapd-interface-ctrl-abi-layout.patch",
         "053-p1905-managerd-socket-fd-init.patch",
-        "055-wapp-dpp-redact-payload-dumps.patch"
+        "055-wapp-dpp-redact-debug-header.patch",
+        "059-wapp-dpp-redact-dpp-wired-source.patch"
       ],
       "scope": "EasyMesh Build/Prepare ordered vendor patch series",
       "post_normalize_order": [
