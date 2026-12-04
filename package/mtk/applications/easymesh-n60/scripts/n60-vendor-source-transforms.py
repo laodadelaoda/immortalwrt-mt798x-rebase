@@ -32,8 +32,59 @@ def normalize(root: Path) -> None:
         print(f"TRANSFORM PASS: CRLF normalized: {rel}")
 
 
+def enforce_map_dpp_error_propagation(wapp: Path) -> None:
+    """Keep DPP config parse failures visible to the MAP event caller."""
+    path = wapp / "map/map_1905.c"
+    source = path.read_text(encoding="utf-8")
+    case_start = source.find("case WAPP_USER_GET_BH_WIRELESS_SETTING:")
+    require(case_start >= 0, "MAP backhaul wireless-setting event is missing")
+    case_end = source.find("\n\t\tcase ", case_start)
+    require(case_end > case_start, "MAP backhaul wireless-setting event boundary is missing")
+    event = source[case_start:case_end]
+
+    guarded = re.compile(
+        r"if\s*\(\s*wapp->map\s*&&\s*"
+        r"\(wapp->map->map_version\s*==\s*DEV_TYPE_R3\)\s*&&\s*"
+        r"\(wapp->map->TurnKeyEnable\s*==\s*1\)\s*\)\s*\{\s*"
+        r"if\s*\(dpp_read_config_file_for_connection\(wapp\)\s*<\s*0\)\s*\{"
+        r"[\s\S]*?ret\s*=\s*MAP_ERROR\s*;\s*break\s*;\s*\}\s*\}",
+    )
+    legacy = re.compile(
+        r"if\s*\(\s*wapp->map\s*&&\s*"
+        r"\(wapp->map->map_version\s*==\s*DEV_TYPE_R3\)\s*&&\s*"
+        r"\(wapp->map->TurnKeyEnable\s*==\s*1\)\s*\)\s*"
+        r"dpp_read_config_file_for_connection\(wapp\)\s*;",
+    )
+    if len(guarded.findall(event)) == 1:
+        print("TRANSFORM PASS: MAP DPP parser failure propagation already guarded")
+        return
+    require(len(guarded.findall(event)) == 0,
+            "MAP DPP parser failure guard is duplicated or malformed")
+    require(len(legacy.findall(event)) == 1,
+            "MAP DPP config call is neither the expected legacy form nor one guarded error-propagation block")
+    replacement = (
+        "if (wapp->map && (wapp->map->map_version == DEV_TYPE_R3)\n"
+        "\t\t\t\t&& (wapp->map->TurnKeyEnable == 1)) {\n"
+        "\t\t\t\tif (dpp_read_config_file_for_connection(wapp) < 0) {\n"
+        "\t\t\t\t\tDBGPRINT(RT_DEBUG_ERROR, \"[%s] DPP configuration parsing failed\\n\", __func__);\n"
+        "\t\t\t\t\tret = MAP_ERROR;\n"
+        "\t\t\t\t\tbreak;\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}"
+    )
+    event = legacy.sub(lambda _: replacement, event, count=1)
+    source = source[:case_start] + event + source[case_end:]
+    path.write_text(source, encoding="utf-8")
+    verified = source[case_start:case_start + len(event)]
+    require(len(guarded.findall(verified)) == 1 and
+            "ret = MAP_ERROR;" in verified and "break;" in verified,
+            "MAP DPP parser failure propagation transformation did not verify")
+    print("TRANSFORM PASS: MAP DPP parser failures propagate as MAP_ERROR")
+
+
 def finalize(root: Path) -> None:
     wapp = root / "wappd"
+    enforce_map_dpp_error_propagation(wapp)
 
     # Packed attributes are removed only from these two in-memory list nodes.
     path = wapp / "include/map_1905.h"
