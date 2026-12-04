@@ -127,10 +127,18 @@ def finalize(root: Path) -> None:
     require(bool(rules) and marker not in source,
             "WAPP CFLAGS bridge precondition mismatch")
     path.write_text(source.rstrip() + "\n\n" + marker +
-                    "\noverride CFLAGS += $(EXTRA_CFLAGS)\n",
+                    "\noverride CFLAGS += $(EXTRA_CFLAGS) "
+                    "-Wno-error=address-of-packed-member "
+                    "-Wno-error=array-bounds "
+                    "-Wno-error=zero-length-bounds\n",
                     encoding="utf-8")
-    require(marker in path.read_text(encoding="utf-8"),
-            "WAPP CFLAGS bridge verification failed")
+    verified_makefile = path.read_text(encoding="utf-8")
+    require(marker in verified_makefile and
+            all(flag in verified_makefile for flag in (
+                "-Wno-error=address-of-packed-member",
+                "-Wno-error=array-bounds",
+                "-Wno-error=zero-length-bounds",
+            )), "WAPP CFLAGS bridge verification failed")
     print("TRANSFORM PASS: WAPP EXTRA_CFLAGS propagation")
 
     # musl-compatible inet_make_mask declaration.
