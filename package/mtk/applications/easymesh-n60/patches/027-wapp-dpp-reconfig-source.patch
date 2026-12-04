@@ -305,7 +305,7 @@
  #if 0
  struct json_token * dpp_parse_own_connector(const char *own_connector)
  {
-@@ -482,8 +463,7 @@
+@@ -481,8 +462,7 @@
 -	wpa_printf(MSG_DEBUG, "DPP: dppCon: %s",
 -		   (const char *) wpabuf_head(dppcon));
 +	wpa_printf(MSG_DEBUG, "DPP: dppCon: [REDACTED]");
