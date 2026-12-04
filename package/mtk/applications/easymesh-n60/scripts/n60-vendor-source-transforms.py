@@ -36,7 +36,7 @@ def enforce_map_dpp_error_propagation(wapp: Path) -> None:
     """Keep DPP config parse failures visible to the MAP event caller."""
     path = wapp / "map/map_1905.c"
     source = path.read_text(encoding="utf-8")
-    case_start = source.find("case WAPP_USER_GET_BH_WIRELESS_SETTING:")
+    case_start = source.rfind("case WAPP_USER_GET_BH_WIRELESS_SETTING:")
     require(case_start >= 0, "MAP backhaul wireless-setting event is missing")
     case_end = source.find("\n\t\tcase ", case_start)
     require(case_end > case_start, "MAP backhaul wireless-setting event boundary is missing")
