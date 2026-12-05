@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - n60pro-25.12-chasey-base
+      - n60pro-25.12-chasey-easymesh-mtk
 
 permissions:
   actions: read
