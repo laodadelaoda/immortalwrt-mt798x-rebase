@@ -1,15 +1,12 @@
 --- a/wappd/dpp/dpp_wdev.c
 +++ b/wappd/dpp/dpp_wdev.c
-@@ -0,0 +1 @@
+@@ -13,1 +13,2 @@
 +#include "dpp_debug.h"
-@@ -43,7 +44,7 @@
- static void dpp_fetch_psk_akm_param(struct wapp_dev *wdev, struct dpp_config_obj *conf, struct kvc_context *dat_ctx);
- 
+ #include "os.h"
+@@ -45,3 +46,3 @@
  #else
 -static void dpp_fetch_dpp_akm_param(struct wapp_dev *wdev, struct dpp_authentication *auth,
 +static int dpp_fetch_dpp_akm_param(struct wapp_dev *wdev, struct dpp_authentication *auth,
- 				    struct kvc_context *dat_ctx);
- static void dpp_fetch_psk_akm_param(struct wapp_dev *wdev, struct dpp_authentication *auth,
  				    struct kvc_context *dat_ctx);
 @@ -524,52 +525,57 @@
  
