@@ -126,6 +126,27 @@ def digest(value):
     return '<missing>' if value is None else hashlib.sha256(value[0]).hexdigest()
 
 
+def tree_sha256(root: Path):
+    """Hash the complete source tree by path, entry type, mode and content."""
+    h = hashlib.sha256()
+    entries = sorted(root.rglob('*'), key=lambda p: p.relative_to(root).as_posix())
+    for path in entries:
+        rel = path.relative_to(root).as_posix().encode()
+        st = path.lstat()
+        mode = st.st_mode & 0o777
+        if path.is_symlink():
+            kind, payload = b'L', os.readlink(path).encode()
+        elif path.is_dir():
+            kind, payload = b'D', b''
+        elif path.is_file():
+            kind, payload = b'F', hashlib.sha256(path.read_bytes()).digest()
+        else:
+            kind, payload = b'O', str(st.st_rdev).encode()
+        h.update(kind + b'\\0' + rel + b'\\0' + f'{mode:04o}'.encode() + b'\\0')
+        h.update(payload + b'\\0')
+    return h.hexdigest()
+
+
 def run_patch(root: Path, patch_file: Path, reverse=False, strict=False):
     cmd = ['patch', '-p1', '--batch']
     if reverse:
@@ -186,11 +207,11 @@ def make_refreshed_patch(original: Path, before, after, tmpdir: Path):
 
 def resolve_sources(repo: Path):
     kernels = list((repo / 'build_dir').glob('target-*/linux-mediatek_filogic/linux-6.12.116'))
-    # OpenWrt builds the patched U-Boot source directly under the target
-    # toolchain directory. The host U-Boot tools live under build_dir/host
-    # and must not be selected for the target patch stack.
+    # The target U-Boot package is nested under its board-specific build
+    # directory (N60 Pro: u-boot-mt7986_netcore_n60-pro). Never select the
+    # separate host tools tree under build_dir/host.
     uboots = list((repo / 'build_dir').glob(
-        'target-*/u-boot-2025.10'))
+        'target-*/u-boot-*/u-boot-2025.10'))
     if len(kernels) != 1:
         raise RuntimeError(f'Expected one prepared Linux 6.12.116 source tree, found: {kernels}')
     if len(uboots) != 1:
@@ -204,7 +225,10 @@ def process_stack(kind, root, patches, targets, tmpdir):
                         for path in touched_paths(parsed[patch][1])})
     final_state = snapshot(root, all_paths)
     final_hashes = {path: digest(value) for path, value in final_state.items()}
+    final_tree_sha256 = tree_sha256(root)
     refreshed = {}
+    print(f'[{kind}] source-tree SHA256 before replay: {final_tree_sha256}', flush=True)
+    print(f'[{kind}] reversing complete patch stack: {len(patches)} applications', flush=True)
 
     for patch_path in reversed(patches):
         pairs = parsed[patch_path][1]
@@ -234,6 +258,7 @@ def process_stack(kind, root, patches, targets, tmpdir):
         run_patch(root, refreshed_path, reverse=True, strict=True)
         refreshed[patch_path] = content
 
+    print(f'[{kind}] strict forward replay: {len(patches)} applications; fuzz=0, offset=0', flush=True)
     for patch_path in patches:
         use = (tmpdir / f'{kind}-{patch_path.name}' / 'refreshed.patch'
                if patch_path in refreshed else patch_path)
@@ -244,7 +269,13 @@ def process_stack(kind, root, patches, targets, tmpdir):
     if replay_hashes != final_hashes:
         mismatches = [path for path in all_paths if replay_hashes[path] != final_hashes[path]]
         raise RuntimeError(f'{kind} strict replay changed final patch-stack result: {mismatches[:30]}')
-    return refreshed, len(patches), len(all_paths)
+    replay_tree_sha256 = tree_sha256(root)
+    if replay_tree_sha256 != final_tree_sha256:
+        raise RuntimeError(
+            f'{kind} complete source-tree SHA256 mismatch after strict replay: '
+            f'before={final_tree_sha256}, after={replay_tree_sha256}')
+    print(f'[{kind}] source-tree SHA256 after replay: {replay_tree_sha256} (MATCH)', flush=True)
+    return refreshed, len(patches), len(all_paths), final_tree_sha256, replay_tree_sha256
 
 
 def main():
@@ -276,7 +307,20 @@ def main():
         current_order = [p.relative_to(repo) for p in stacks[kind]]
         baseline_order = [p.relative_to(repo) for p in baseline_stacks[kind]]
         if current_order != baseline_order:
-            raise RuntimeError(f'{kind} patch application order differs from Build #17 baseline')
+            for index, (baseline_patch, current_patch) in enumerate(
+                    zip(baseline_order, current_order), 1):
+                if baseline_patch != current_patch:
+                    raise RuntimeError(
+                        f'{kind} patch order differs from Build #17 at application {index}: '
+                        f'baseline={baseline_patch}, current={current_patch}; '
+                        f'baseline_count={len(baseline_order)}, current_count={len(current_order)}')
+            raise RuntimeError(
+                f'{kind} patch application count differs from Build #17: '
+                f'baseline={len(baseline_order)}, current={len(current_order)}')
+        print(
+            f'[{kind}] Build #17 application order MATCH: '
+            f'{len(current_order)} patches',
+            flush=True)
 
     def diagnostic_targets(document):
         found = set()
@@ -329,12 +373,19 @@ def main():
         for kind in ('kernel', 'uboot'):
             group_targets = {patch for patch in targets if patch in stacks[kind]}
             if group_targets:
-                refreshed, count, path_count = process_stack(
+                print(
+                    f'[{kind}] starting replay: {len(stacks[kind])} applications; '
+                    f'{len(group_targets)} baseline patches require refresh',
+                    flush=True)
+                refreshed, count, path_count, tree_before, tree_after = process_stack(
                     kind, sources[kind], stacks[kind], group_targets, tmpdir)
                 refreshed_all.update(refreshed)
                 report['patches'][kind] = {
                     'applications_strictly_replayed': count,
                     'source_files_verified': path_count,
+                    'source_tree_sha256_before': tree_before,
+                    'source_tree_sha256_after': tree_after,
+                    'source_tree_sha256_match': tree_before == tree_after,
                     'refreshed': [str(p.relative_to(repo)) for p in sorted(refreshed)],
                 }
         if set(refreshed_all) != targets:
