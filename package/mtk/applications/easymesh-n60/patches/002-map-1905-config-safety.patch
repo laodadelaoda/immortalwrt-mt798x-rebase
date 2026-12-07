@@ -85,10 +85,10 @@
  						}
  						wapp->dpp->dpp_allowed_roles = 0;
  					}
-+					/* A Controller role change must not depend on an active
-+					 * Enrollee chirp or onboarding session. */
-+					wapp->dpp->dpp_allowed_roles = 0;
  				}
++				/* A Controller role change must not depend on an active
++				 * Enrollee chirp or onboarding session. */
++				wapp->dpp->dpp_allowed_roles = 0;
  				if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0)) {
 
 @@ -7298,7 +7300,11 @@
