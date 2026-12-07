@@ -81,6 +81,16 @@
  #endif
  			ret = MAP_SUCCESS;
  			break;
+@@ -6364,6 +6364,9 @@
+ 						}
+ 						wapp->dpp->dpp_allowed_roles = 0;
+ 					}
++					/* A Controller role change must not depend on an active
++					 * Enrollee chirp or onboarding session. */
++					wapp->dpp->dpp_allowed_roles = 0;
+ 				}
+ 				if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0)) {
+
 @@ -7298,7 +7300,11 @@
  	u16 i=0, ptr=0;
  
