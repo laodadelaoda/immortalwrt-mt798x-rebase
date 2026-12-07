@@ -89,12 +89,20 @@ jobs:
           grep -Ev '^(CONFIG_TARGET_mediatek=|CONFIG_TARGET_mediatek_filogic=|CONFIG_DEFAULT_TARGET_mediatek_filogic=)' config/n60pro-1001.config >> .config
           make defconfig
 
+          # Preserve the resolved Kconfig output under a normal, non-hidden name.
+          cp .config n60pro-resolved.config
+
+          missing=0
           require_config() {
-            if ! grep -qx "$1=y" .config; then
-              echo "Required N60 Pro configuration missing: $1" >&2
-              echo "Resolved related configuration:" >&2
-              grep -E '^(CONFIG_PACKAGE_(kmod-mt_wifi|kmod-conninfra|kmod-warp|kmod-mapfilter|easymesh-n60|datconf|datconf-lua)|CONFIG_MTK_(FIRST_IF_MT7986|CONNINFRA_APSOC|CONNINFRA_APSOC_MT7986|WARP_V2|MT_WIFI_DRIVER_VERSION_7673|MAP_SUPPORT|MAP_R2_VER_SUPPORT|MAP_R3_VER_SUPPORT))=' .config >&2 || true
-              return 1
+            if ! grep -Fqx "$1=y" n60pro-resolved.config; then
+              echo "MISSING: $1 (expected y)" >&2
+              missing=$((missing + 1))
+            fi
+          }
+          require_config_value() {
+            if ! grep -Fqx "$1" n60pro-resolved.config; then
+              echo "MISSING: exact config value: $1" >&2
+              missing=$((missing + 1))
             fi
           }
 
@@ -110,14 +118,21 @@ jobs:
           require_config CONFIG_MTK_CONNINFRA_APSOC
           require_config CONFIG_MTK_CONNINFRA_APSOC_MT7986
           require_config CONFIG_MTK_WARP_V2
-          grep -Fqx 'CONFIG_WARP_CHIPSET="mt7986"' .config
+          require_config_value 'CONFIG_WARP_CHIPSET="mt7986"'
           require_config CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7673
           require_config CONFIG_MTK_MAP_SUPPORT
           require_config CONFIG_MTK_MAP_R2_VER_SUPPORT
           require_config CONFIG_MTK_MAP_R3_VER_SUPPORT
 
-          if grep -Eq '^CONFIG_MTK_(6G_SUPPORT|6G_AFC_SUPPORT|MAP_R2_6E_SUPPORT|MAP_R3_6E_SUPPORT)=y$' .config; then
-            echo "N60 Pro must remain a 2.4/5 GHz-only platform" >&2
+          if grep -Eq '^CONFIG_MTK_(6G_SUPPORT|6G_AFC_SUPPORT|MAP_R2_6E_SUPPORT|MAP_R3_6E_SUPPORT)=y$' n60pro-resolved.config; then
+            echo "INVALID: N60 Pro must remain a 2.4/5 GHz-only platform" >&2
+            grep -E '^CONFIG_MTK_(6G_SUPPORT|6G_AFC_SUPPORT|MAP_R2_6E_SUPPORT|MAP_R3_6E_SUPPORT)=y$' n60pro-resolved.config >&2
+            missing=$((missing + 1))
+          fi
+
+          echo "N60 Pro configuration check: ${missing} missing/invalid requirement(s)." >&2
+          if [ "$missing" -ne 0 ]; then
+            echo "Full list of missing/invalid requirements is shown above." >&2
             exit 1
           fi
 
@@ -131,7 +146,7 @@ jobs:
           set -o pipefail
           make -j"$(nproc)" V=s 2>&1 | tee build.log
           build_status=${PIPESTATUS[0]}
-          printf '%s\n' "$build_status" > build.exit
+          printf '%s\\n' "$build_status" > build.exit
           exit "$build_status"
 
       - name: Generate per-patch offset, fuzz and reject report
@@ -141,7 +156,7 @@ jobs:
           if [ -f build.log ]; then
             python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
           else
-            printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
+            printf '%s\\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
           fi
 
       - name: Collect detailed patch context evidence
@@ -166,16 +181,16 @@ jobs:
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
           test -f .config
           echo "N60 Pro sysupgrade image and boot artifacts verified."
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\\n' | sort
 
-      - name: Upload firmware, build configuration and patch diagnostics
+      - name: Upload firmware, resolved configuration and patch diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: n60pro-full-firmware-and-patch-report-${{ github.sha }}
           path: |
             bin/targets/mediatek/filogic/
-            .config
+            n60pro-resolved.config
             build.log
             build.exit
             patch-diagnostics.md
@@ -193,15 +208,12 @@ jobs:
         run: |
           set -euo pipefail
           baseline="/tmp/n60pro-build17.zip"
-          # Keep the GitHub token on the API request only. The artifact API
-          # redirects to short-lived object storage; do not forward credentials
-          # to that external download host.
           headers="$(mktemp)"
           curl -fsS -D "$headers" -o /dev/null \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15585889614/zip"
-          download_url="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); url=$0 } END { print url }' "$headers")"
+          download_url="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); url=$0 } END { print url }' "$headers")"
           rm -f "$headers"
           test -n "$download_url" || { echo "Build #17 artifact API did not return a download URL" >&2; exit 1; }
           curl -fsSL "$download_url" -o "$baseline"
