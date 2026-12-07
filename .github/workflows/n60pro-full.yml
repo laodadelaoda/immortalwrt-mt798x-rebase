@@ -1,4 +1,4 @@
-name: N60 Pro Full Firmware Build
+name: N60 Pro Full Firmware Build (DSA + EasyMesh + MTK closed drivers)
 
 on:
   workflow_dispatch:
