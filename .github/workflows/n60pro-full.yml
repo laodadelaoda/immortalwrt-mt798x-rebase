@@ -1,4 +1,4 @@
-name: N60 Pro Full Firmware Build
+name: N60 Pro Full Firmware Build (Latest Chasey 25.12)
 
 on:
   workflow_dispatch:
