@@ -1,0 +1,229 @@
+name: N60 Pro Full Firmware Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - n60pro-25.12-easymesh-one-file-patches
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: n60pro-full-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-build:
+    name: Full build (MT7986AV / N60 Pro)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Rebase patch hunk headers from the verified Full build report
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          marker="scripts/.patch-offsets-823cd9f327a32cd5e98fac38887dd410f1e505f8.json"
+          if [ -f "$marker" ]; then
+            echo "Patch offset correction for source SHA 823cd9f is already committed."
+          else
+            report="/tmp/n60pro-offset-source.zip"
+            curl -fsSL \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15443855197/zip" \
+              -o "$report"
+            echo "064d473ee5826db6f3009183afddf2a72f92a3a60d2a54335a68e0319c9b8e83  $report" | sha256sum -c -
+            unzip -p "$report" build.log > /tmp/n60pro-offset-source-build.log
+            python3 scripts/rebase-patch-offsets.py /tmp/n60pro-offset-source-build.log \
+              --source-run-id 46545686383 \
+              --source-sha 823cd9f327a32cd5e98fac38887dd410f1e505f8 \
+              --marker "$marker"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u target/linux package
+            git add "$marker" scripts/patch-offset-adjustments.md
+            git commit -m "kernel: rebase patch hunk offsets to 6.12.116 baseline"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "Offset corrections committed; the follow-up run will execute the Full build."
+          fi
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses-dev libssl-dev python3-setuptools rsync \
+            swig unzip zlib1g-dev file wget
+
+      - name: Update and install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure N60 Pro target and complete board profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s config/n60pro-1001.config
+          grep -Fqx 'LINUX_VERSION-6.12 = .116' target/linux/generic/kernel-6.12
+          grep -Fqx 'PKG_VERSION:=3.5.9' package/libs/openssl/Makefile
+          cat > .config <<'EOF'
+          CONFIG_TARGET_mediatek=y
+          CONFIG_TARGET_mediatek_filogic=y
+          CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_netcore_n60-pro=y
+          CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_netcore_n60-pro=""
+          EOF
+          grep -Ev '^(CONFIG_TARGET_mediatek=|CONFIG_TARGET_mediatek_filogic=|CONFIG_DEFAULT_TARGET_mediatek_filogic=)' config/n60pro-1001.config >> .config
+          make defconfig
+
+          require_config() {
+            grep -qx "$1=y" .config || {
+              echo "Required N60 Pro configuration missing: $1" >&2
+              exit 1
+            }
+          }
+
+          require_config CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_netcore_n60-pro
+          require_config CONFIG_PACKAGE_kmod-mt_wifi
+          require_config CONFIG_PACKAGE_kmod-conninfra
+          require_config CONFIG_PACKAGE_kmod-warp
+          require_config CONFIG_PACKAGE_kmod-mapfilter
+          require_config CONFIG_PACKAGE_easymesh-n60
+          require_config CONFIG_PACKAGE_datconf
+          require_config CONFIG_PACKAGE_datconf-lua
+          require_config CONFIG_MTK_FIRST_IF_MT7986
+          require_config CONFIG_MTK_CONNINFRA_APSOC
+          require_config CONFIG_MTK_CONNINFRA_APSOC_MT7986
+          require_config CONFIG_MTK_WARP_V2
+          grep -Fqx 'CONFIG_WARP_CHIPSET="mt7986"' .config
+          require_config CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7673
+          require_config CONFIG_MTK_MAP_SUPPORT
+          require_config CONFIG_MTK_MAP_R2_VER_SUPPORT
+          require_config CONFIG_MTK_MAP_R3_VER_SUPPORT
+
+          if grep -Eq '^CONFIG_MTK_(6G_SUPPORT|6G_AFC_SUPPORT|MAP_R2_6E_SUPPORT|MAP_R3_6E_SUPPORT)=y$' .config; then
+            echo "N60 Pro must remain a 2.4/5 GHz-only platform" >&2
+            exit 1
+          fi
+
+      - name: Download sources
+        run: make -j"$(nproc)" download
+
+      - name: Full firmware build (capture complete patch output)
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          make -j"$(nproc)" V=s 2>&1 | tee build.log
+          build_status=${PIPESTATUS[0]}
+          printf '%s\n' "$build_status" > build.exit
+          exit "$build_status"
+
+      - name: Generate per-patch offset, fuzz and reject report
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f build.log ]; then
+            python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
+          else
+            printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
+          fi
+
+      - name: Collect detailed patch context evidence
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 scripts/patch-context-diagnostics.py \
+            --log build.log \
+            --build-exit-file build.exit \
+            --repo . \
+            --out-dir patch-context-diagnostics
+
+      - name: Verify N60 Pro firmware outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          target_dir="bin/targets/mediatek/filogic"
+          test -d "$target_dir"
+          find "$target_dir" -maxdepth 1 -type f -name '*netcore_n60-pro*sysupgrade.itb' -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \) -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
+          test -f .config
+          echo "N60 Pro sysupgrade image and boot artifacts verified."
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
+
+      - name: Upload firmware, build configuration and patch diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: n60pro-full-firmware-and-patch-report-${{ github.sha }}
+          path: |
+            bin/targets/mediatek/filogic/
+            .config
+            build.log
+            build.exit
+            patch-diagnostics.md
+            patch-diagnostics.json
+            patch-context-diagnostics/
+            scripts/patch-context-refresh-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Rebuild all 24 patch contexts from Build #17 baseline
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          baseline="/tmp/n60pro-build17.zip"
+          # Keep the GitHub token on the API request only. The artifact API
+          # redirects to short-lived object storage; do not forward credentials
+          # to that external download host.
+          headers="$(mktemp)"
+          curl -fsS -D "$headers" -o /dev/null \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15585889614/zip"
+          download_url="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); url=$0 } END { print url }' "$headers")"
+          rm -f "$headers"
+          test -n "$download_url" || { echo "Build #17 artifact API did not return a download URL" >&2; exit 1; }
+          curl -fsSL "$download_url" -o "$baseline"
+          echo "2bfd10ae85db85a50a1a9657b9490d111cc93b823fe3599b3085fb0e8cb8afda  $baseline" | sha256sum -c -
+          unzip -p "$baseline" build.log > /tmp/n60pro-build17.log
+          unzip -p "$baseline" patch-diagnostics.json > /tmp/n60pro-build17-patch-diagnostics.json
+          set +e
+          python3 scripts/refresh-patch-contexts.py \
+            --build-log build.log \
+            --diagnostics patch-diagnostics.json \
+            --baseline-build-log /tmp/n60pro-build17.log \
+            --baseline-diagnostics /tmp/n60pro-build17-patch-diagnostics.json \
+            --baseline-sha 08100907ece6d0add5beda8ddbb50e2f982533b8 \
+            2>&1 | tee patch-context-refresh.log
+          refresh_status=${PIPESTATUS[0]}
+          printf '%s\\n' "$refresh_status" > patch-context-refresh.exit
+          exit "$refresh_status"
+
+      - name: Upload complete patch context replay stderr
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: n60pro-patch-context-replay-log-${{ github.run_id }}
+          path: |
+            patch-context-refresh.log
+            patch-context-refresh.exit
+            scripts/patch-context-refresh-report.json
+            scripts/.patch-context-refresh-*.json
+          if-no-files-found: warn
+          retention-days: 14

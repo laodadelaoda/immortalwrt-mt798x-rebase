@@ -29,7 +29,7 @@ diff --git a/drivers/net/ethernet/mediatek/mtk_eth_soc.c b/drivers/net/ethernet/
 index 04812db..86e15d9 100644
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -4514,9 +4514,186 @@ static irqreturn_t mtk_handle_irq(int irq, void *_eth)
+@@ -4489,9 +4489,186 @@ static irqreturn_t mtk_handle_irq(int irq, void *_eth)
  	return IRQ_HANDLED;
  }
  
@@ -218,7 +218,7 @@ index 04812db..86e15d9 100644
  	u32 status, val;
  
  	status = mtk_r32(eth, MTK_FE_INT_STATUS) & mtk_r32(eth, MTK_FE_INT_ENABLE);
-@@ -4551,6 +4728,85 @@ static irqreturn_t mtk_handle_irq_misc(int irq, void *_eth)
+@@ -4525,6 +4702,85 @@ static irqreturn_t mtk_handle_irq_misc(int irq, void *_eth)
  	return IRQ_HANDLED;
  }
  
@@ -304,7 +304,7 @@ index 04812db..86e15d9 100644
  #ifdef CONFIG_NET_POLL_CONTROLLER
  static void mtk_poll_controller(struct net_device *dev)
  {
-@@ -5812,6 +6068,18 @@ static int mtk_hw_init(struct mtk_eth *eth, bool reset)
+@@ -5784,6 +6040,18 @@ static int mtk_hw_init(struct mtk_eth *eth, bool reset)
  			mtk_w32(eth, 0x08000707, MTK_CDMW0_THRES);
  			mtk_w32(eth, 0x00000077, MTK_CDMW1_THRES);
  		} else if (eth->soc->caps == MT7987_CAPS) {
@@ -327,7 +327,7 @@ diff --git a/drivers/net/ethernet/mediatek/mtk_eth_soc.h b/drivers/net/ethernet/
 index 36d0066..0dc2f89 100644
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.h
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.h
-@@ -129,13 +129,26 @@
+@@ -128,13 +128,26 @@
  /* Frame Engine Interrupt Status 2 Register */
  #define MTK_FE_INT_STATUS2	0x28
  
@@ -355,7 +355,7 @@ index 36d0066..0dc2f89 100644
  #define MTK_CDMQ_STAG_EN	BIT(0)
  
  /* CDMQ Exgress Control Register */
-@@ -143,6 +156,7 @@
+@@ -142,6 +155,7 @@
  
  /* CDMP Ingress Control Register */
  #define MTK_CDMP_IG_CTRL	0x400
@@ -363,7 +363,7 @@ index 36d0066..0dc2f89 100644
  #define MTK_CDMP_STAG_EN	BIT(0)
  
  /* CDMP Exgress Control Register */
-@@ -201,6 +215,19 @@
+@@ -200,6 +214,19 @@
  /* PSE Output Queue Threshold Register*/
  #define PSE_OQ_TH(x)		(0x160 + (((x) - 1) << 2))
  
