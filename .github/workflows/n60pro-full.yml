@@ -90,10 +90,12 @@ jobs:
           make defconfig
 
           require_config() {
-            grep -qx "$1=y" .config || {
+            if ! grep -qx "$1=y" .config; then
               echo "Required N60 Pro configuration missing: $1" >&2
-              exit 1
-            }
+              echo "Resolved related configuration:" >&2
+              grep -E '^(CONFIG_PACKAGE_(kmod-mt_wifi|kmod-conninfra|kmod-warp|kmod-mapfilter|easymesh-n60|datconf|datconf-lua)|CONFIG_MTK_(FIRST_IF_MT7986|CONNINFRA_APSOC|CONNINFRA_APSOC_MT7986|WARP_V2|MT_WIFI_DRIVER_VERSION_7673|MAP_SUPPORT|MAP_R2_VER_SUPPORT|MAP_R3_VER_SUPPORT))=' .config >&2 || true
+              return 1
+            fi
           }
 
           require_config CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_netcore_n60-pro
