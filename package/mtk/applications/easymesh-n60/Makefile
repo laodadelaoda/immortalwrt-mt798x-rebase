@@ -112,7 +112,7 @@ define Build/Compile
 	test -s "$$$$WAPP_UAPI_DIR/mt_wlan_cmm_oid.h" || { echo "Missing MTK WAPP OID header: $$$$WAPP_UAPI_DIR/mt_wlan_cmm_oid.h" >&2; exit 1; }; \
 	$(MAKE) -C $(PKG_BUILD_DIR)/libmapd \
 		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -Werror -g" \
+		CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -DSUPPORT_MULTI_AP -DMAP_R2 -DMAP_R3 -Werror -g" \
 		LDFLAGS="$(TARGET_LDFLAGS)" \
 		all; \
 	test -s "$(STAGING_DIR)/usr/include/openssl/x509.h" || { echo "Missing target OpenSSL headers: $(STAGING_DIR)/usr/include/openssl/x509.h" >&2; exit 1; }; \
