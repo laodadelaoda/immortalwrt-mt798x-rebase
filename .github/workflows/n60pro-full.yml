@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - n60pro-25.12-chasey-latest-easymesh
+  pull_request:
+    branches:
+      - n60pro-25.12-chasey-latest-easymesh
 
 permissions:
   actions: read
