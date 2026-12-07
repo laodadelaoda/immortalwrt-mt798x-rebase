@@ -143,13 +143,14 @@ define Build/Compile
 		CC="$(TARGET_CC)" LDO="$(TARGET_CC)" \
 		EXTRA_CFLAGS="$$$$OPENWRT_EASYMESH_CFLAGS" \
 		LDFLAGS="$(TARGET_LDFLAGS) -L$(STAGING_DIR)/usr/lib" \
-		version mapd > "$$$$MAPD_COMPILE_LOG" 2>&1 || { cat "$$$$MAPD_COMPILE_LOG"; exit 1; }; \
+		version mapd mapd_cli > "$$MAPD_COMPILE_LOG" 2>&1 || { cat "$$MAPD_COMPILE_LOG"; exit 1; }; \
 	if grep -Eq '(^|: )error:|make(\[[0-9]+\])?: \*\*\*' "$$$$MAPD_COMPILE_LOG"; then cat "$$$$MAPD_COMPILE_LOG"; echo "MAPD compiler log contains an error despite a successful make status" >&2; exit 1; fi; \
 	cat "$$$$MAPD_COMPILE_LOG"; \
 	test -x $(PKG_BUILD_DIR)/wappd/wapp; \
 	test -x $(PKG_BUILD_DIR)/wappd/wappctrl; \
 	test -x $(PKG_BUILD_DIR)/wappd/wifi_config_save.lua || { echo "Missing vendor WAPP wifi_config_save Lua helper" >&2; exit 1; }; \
 	test -x $(PKG_BUILD_DIR)/mapd/mapd; \
+	test -x $(PKG_BUILD_DIR)/mapd/mapd_cli || { echo "Missing MAPD control CLI: mapd_cli" >&2; exit 1; }; \
 	test -x $(PKG_BUILD_DIR)/1905daemon/p1905_managerd; \
 	test -s $(PKG_BUILD_DIR)/1905daemon/ethernet/libeth_1905ops.so; \
 	test -s $(PKG_BUILD_DIR)/libmapd/libmapd_interface_client.so; \
@@ -165,6 +166,7 @@ define Package/easymesh-n60/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/wappd/wappctrl $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/wappd/wifi_config_save.lua $(1)/usr/bin/wifi_config_save
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/mapd/mapd $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/mapd/mapd_cli $(1)/usr/sbin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/1905daemon/p1905_managerd $(1)/usr/bin/
 	$(INSTALL_BIN) ./files/usr/bin/wapp-n60-wrapper $(1)/usr/bin/
 	$(INSTALL_BIN) ./files/usr/sbin/generate-mapd-strng $(1)/usr/sbin/
