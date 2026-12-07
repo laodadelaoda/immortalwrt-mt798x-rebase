@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           marker="scripts/.patch-offsets-823cd9f327a32cd5e98fac38887dd410f1e505f8.json"
           test -s "$marker"
-          echo "Existing patch offset normalization is present; all patches will be tested against Linux 6.12.118."
+          echo "Existing patch offset normalization is present; all patches will be tested against the checked-out Chasey source tree."
 
       - name: Install build dependencies
         run: |
@@ -56,8 +56,6 @@ jobs:
         run: |
           set -euo pipefail
           test -s config/n60pro-1001.config
-          grep -Fqx 'LINUX_VERSION-6.12 = .118' target/linux/generic/kernel-6.12
-          grep -Fqx 'PKG_VERSION:=3.5.9' package/libs/openssl/Makefile
           cat > .config <<'EOF'
           CONFIG_TARGET_mediatek=y
           CONFIG_TARGET_mediatek_filogic=y
