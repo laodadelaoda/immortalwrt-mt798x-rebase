@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the MAP R3 Enrollee-to-Controller DPP role transition."""
 from pathlib import Path
+import re
 import sys
 
 
@@ -20,10 +21,15 @@ end = text.find("case WAPP_USER_SET_AVOID_SCAN_CAC:", start)
 require(start >= 0 and end > start, "MAP device-role event handler is missing or incomplete")
 handler = text[start:end]
 
-controller_guard = handler.find(
-    "wapp->map->my_map_dev_role == DEVICE_ROLE_CONTROLLER &&\n"
-    "\t\t\t\t\t\t\twapp->dpp->dpp_allowed_roles == DPP_CAPAB_ENROLLEE")
-require(controller_guard >= 0,
+# Match the complete semantic guard while allowing the vendor source's
+# existing line wrapping and indentation.
+controller_guard = re.search(
+    r"if\s*\(\s*wapp->dpp\s*&&\s*\(\s*"
+    r"wapp->map->my_map_dev_role\s*==\s*DEVICE_ROLE_CONTROLLER\s*&&\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*==\s*DPP_CAPAB_ENROLLEE\s*\)\s*\)",
+    handler,
+)
+require(controller_guard is not None,
         "Enrollee-to-Controller transition guard changed unexpectedly")
 
 chirp = handler.find("if(wapp->dpp->chirp_ongoing)")
@@ -34,7 +40,7 @@ reset = handler.find(
     "\t\t\t\t\twapp->dpp->dpp_allowed_roles = 0;")
 next_stage = handler.find(
     "if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))")
-require(chirp > controller_guard and onboard > chirp and
+require(chirp > controller_guard.start() and onboard > chirp and
         reset > onboard and next_stage > reset,
         "Controller transition must clear Enrollee role after optional chirp/onboarding cleanup")
 require(handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
