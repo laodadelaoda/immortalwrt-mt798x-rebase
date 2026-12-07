@@ -1,6 +1,6 @@
 --- a/wappd/map/map_1905.c
 +++ b/wappd/map/map_1905.c
-@@ -6362,7 +6362,10 @@
+@@ -6363,6 +6363,9 @@
  							dpp_auth_deinit(auth);
  						}
  						wapp->dpp->dpp_allowed_roles = 0;
