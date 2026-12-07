@@ -20,7 +20,8 @@ Signed-off-by: Rex Lu <rex.lu@mediatek.com>
  drivers/net/ethernet/mediatek/mtk_ppe.h       |  2 +-
  .../net/ethernet/mediatek/mtk_ppe_offload.c   | 33 ++++++++++---------
  drivers/net/ethernet/mediatek/mtk_wed.h       |  1 +
- 4 files changed, 21 insertions(+), 18 deletions(-)
+ include/linux/netdevice.h                     |  1 +
+ 5 files changed, 22 insertions(+), 18 deletions(-)
 
 --- a/drivers/net/ethernet/mediatek/mtk_ppe.c
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe.c
@@ -123,3 +124,12 @@ Signed-off-by: Rex Lu <rex.lu@mediatek.com>
  };
 
  #ifdef CONFIG_NET_MEDIATEK_SOC_WED
+
+--- a/include/linux/netdevice.h
++++ b/include/linux/netdevice.h
+@@ -873,6 +873,7 @@ struct net_device_path {
+ 			u16 wcid;
+ 			u8 bss;
+ 			u8 amsdu;
++			u8 tid;
+ 		} mtk_wdma;
