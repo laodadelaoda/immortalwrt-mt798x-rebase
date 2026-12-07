@@ -29,37 +29,6 @@ jobs:
           ref: ${{ github.ref }}
           fetch-depth: 1
 
-      - name: Rebase patch hunk headers from the verified Full build report
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          marker="scripts/.patch-offsets-823cd9f327a32cd5e98fac38887dd410f1e505f8.json"
-          if [ -f "$marker" ]; then
-            echo "Patch offset correction for source SHA 823cd9f is already committed."
-          else
-            report="/tmp/n60pro-offset-source.zip"
-            curl -fsSL \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15443855197/zip" \
-              -o "$report"
-            echo "064d473ee5826db6f3009183afddf2a72f92a3a60d2a54335a68e0319c9b8e83  $report" | sha256sum -c -
-            unzip -p "$report" build.log > /tmp/n60pro-offset-source-build.log
-            python3 scripts/rebase-patch-offsets.py /tmp/n60pro-offset-source-build.log \
-              --source-run-id 46545686383 \
-              --source-sha 823cd9f327a32cd5e98fac38887dd410f1e505f8 \
-              --marker "$marker"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -u target/linux package
-            git add "$marker" scripts/patch-offset-adjustments.md
-            git commit -m "kernel: rebase patch hunk offsets to 6.12.116 baseline"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-            echo "Offset corrections committed; the follow-up run will execute the Full build."
-          fi
-
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -78,8 +47,6 @@ jobs:
         run: |
           set -euo pipefail
           test -s config/n60pro-1001.config
-          grep -Fqx 'LINUX_VERSION-6.12 = .116' target/linux/generic/kernel-6.12
-          grep -Fqx 'PKG_VERSION:=3.5.9' package/libs/openssl/Makefile
           cat > .config <<'EOF'
           CONFIG_TARGET_mediatek=y
           CONFIG_TARGET_mediatek_filogic=y
@@ -185,50 +152,3 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Rebuild all 24 patch contexts from Build #17 baseline
-        if: success()
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          baseline="/tmp/n60pro-build17.zip"
-          # Keep the GitHub token on the API request only. The artifact API
-          # redirects to short-lived object storage; do not forward credentials
-          # to that external download host.
-          headers="$(mktemp)"
-          curl -fsS -D "$headers" -o /dev/null \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/15585889614/zip"
-          download_url="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); url=$0 } END { print url }' "$headers")"
-          rm -f "$headers"
-          test -n "$download_url" || { echo "Build #17 artifact API did not return a download URL" >&2; exit 1; }
-          curl -fsSL "$download_url" -o "$baseline"
-          echo "2bfd10ae85db85a50a1a9657b9490d111cc93b823fe3599b3085fb0e8cb8afda  $baseline" | sha256sum -c -
-          unzip -p "$baseline" build.log > /tmp/n60pro-build17.log
-          unzip -p "$baseline" patch-diagnostics.json > /tmp/n60pro-build17-patch-diagnostics.json
-          set +e
-          python3 scripts/refresh-patch-contexts.py \
-            --build-log build.log \
-            --diagnostics patch-diagnostics.json \
-            --baseline-build-log /tmp/n60pro-build17.log \
-            --baseline-diagnostics /tmp/n60pro-build17-patch-diagnostics.json \
-            --baseline-sha 08100907ece6d0add5beda8ddbb50e2f982533b8 \
-            2>&1 | tee patch-context-refresh.log
-          refresh_status=${PIPESTATUS[0]}
-          printf '%s\\n' "$refresh_status" > patch-context-refresh.exit
-          exit "$refresh_status"
-
-      - name: Upload complete patch context replay stderr
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: n60pro-patch-context-replay-log-${{ github.run_id }}
-          path: |
-            patch-context-refresh.log
-            patch-context-refresh.exit
-            scripts/patch-context-refresh-report.json
-            scripts/.patch-context-refresh-*.json
-          if-no-files-found: warn
-          retention-days: 14
