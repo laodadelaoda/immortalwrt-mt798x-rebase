@@ -34,7 +34,7 @@ def find_block(source: str, pattern: str, label: str) -> str:
     if not match:
         raise ValueError(f"production source is missing {label}")
     start = source.rfind("\n", 0, match.start()) + 1
-    brace = source.find("{", match.end())
+    brace = match.end() - 1 if source[match.end() - 1:match.end()] == "{" else source.find("{", match.end())
     if brace < 0:
         raise ValueError(f"production source has no body for {label}")
 
