@@ -122,7 +122,7 @@ jobs:
             make -j"$(nproc)" package/mtk/applications/easymesh-n60/compile V=s
           } 2>&1 | tee build.log
           build_status=${PIPESTATUS[0]}
-          printf '%s\\n' "$build_status" > build.exit
+          printf '%s\n' "$build_status" > build.exit
           exit "$build_status"
 
       - name: Download sources
