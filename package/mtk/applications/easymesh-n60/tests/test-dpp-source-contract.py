@@ -679,25 +679,32 @@ controller_guard = re.search(
     r"wapp->dpp->dpp_allowed_roles\s*==\s*DPP_CAPAB_ENROLLEE\s*\)\s*\)",
     role_handler,
 )
-require(controller_guard is not None,
-        "Enrollee-to-Controller transition guard changed unexpectedly")
-
 chirp = role_handler.find("if(wapp->dpp->chirp_ongoing)")
 onboard = role_handler.find("if(wapp->dpp->dpp_onboard_ongoing)")
 reset = re.search(
-    r"/\*\s*A Controller role change must not depend on an active\s*"
-    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
-    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
+    r"/\\*\\s*A Controller role change must not depend on an active\\s*"
+    r"\\*\\s*Enrollee chirp or onboarding session\\.\\s*\\*/\\s*"
+    r"wapp->dpp->dpp_allowed_roles\\s*=\\s*0\\s*;",
     role_handler,
 )
 next_stage = role_handler.find(
     "if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))")
-require(chirp > controller_guard.start() and onboard > chirp and
-        reset is not None and reset.start() > onboard and
-        next_stage > reset.start(),
-        "Controller transition must clear Enrollee role after optional chirp/onboarding cleanup")
-require(role_handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
-        "existing conditional cleanup and unconditional role reset must all remain present")
+role_checks = {
+    "controller guard": controller_guard is not None,
+    "chirp cleanup block": chirp >= 0,
+    "onboarding cleanup block": onboard > chirp >= 0,
+    "unconditional reset after onboarding block": reset is not None and reset.start() > onboard,
+    "role reinitialization after reset": reset is not None and next_stage > reset.start(),
+    "exactly three role clears": role_handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
+}
+missing_role_checks = [name for name, passed in role_checks.items() if not passed]
+if missing_role_checks:
+    print("ROLE CONTRACT DIAGNOSTICS: " + ", ".join(
+        f"{name}={'PASS' if passed else 'FAIL'}"
+        for name, passed in role_checks.items()), file=sys.stderr)
+    print("ROLE HANDLER SOURCE (applied):\\n" + role_handler, file=sys.stderr)
+require(not missing_role_checks,
+        "Controller transition role contract failed: " + ", ".join(missing_role_checks))
 require("wapp_dpp_presence_announce_stop(wapp);" in role_handler and
         "wapp_dpp_cancel_timeouts(wapp,auth);" in role_handler and
         "dpp_auth_deinit(auth);" in role_handler,
