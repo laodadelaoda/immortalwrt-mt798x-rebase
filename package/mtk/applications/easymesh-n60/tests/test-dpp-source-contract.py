@@ -20,7 +20,7 @@ def c_matching_brace(source, opening):
         ch = source[i]
         nxt = source[i + 1] if i + 1 < len(source) else ""
         if state == "line_comment":
-            if ch == "\\n":
+            if ch == "\n":
                 state = "code"
         elif state == "block_comment":
             if ch == "*" and nxt == "/":
@@ -29,7 +29,7 @@ def c_matching_brace(source, opening):
         elif state in ("string", "char"):
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif (state == "string" and ch == '"') or (state == "char" and ch == "'"):
                 state = "code"
@@ -64,7 +64,7 @@ def c_brace_depth(source, end):
         ch = source[i]
         nxt = source[i + 1] if i + 1 < end else ""
         if state == "line_comment":
-            if ch == "\\n":
+            if ch == "\n":
                 state = "code"
         elif state == "block_comment":
             if ch == "*" and nxt == "/":
@@ -73,7 +73,7 @@ def c_brace_depth(source, end):
         elif state in ("string", "char"):
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif (state == "string" and ch == '"') or (state == "char" and ch == "'"):
                 state = "code"
