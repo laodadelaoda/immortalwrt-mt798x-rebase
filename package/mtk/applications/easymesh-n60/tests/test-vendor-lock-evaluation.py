@@ -142,3 +142,66 @@ class SourceVariableMappingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class PatchMaintenanceIndexTests(unittest.TestCase):
+    """Keep the human patch-grouping index aligned with canonical Vendor Lock."""
+
+    def setUp(self):
+        self.repo = Path(__file__).resolve().parents[5]
+        self.lock = json.loads(
+            (self.repo / "package/mtk/vendor-sources.lock.json").read_text(encoding="utf-8")
+        )
+        self.patch_set = next(
+            item for item in self.lock["patch_sets"] if item.get("id") == "easymesh"
+        )
+        with (self.repo / "docs/easymesh-patch-maintenance-groups.csv").open(
+            newline="", encoding="utf-8"
+        ) as stream:
+            self.rows = list(csv.DictReader(stream))
+
+    def test_index_matches_lock_phase_order_and_patch_files(self):
+        expected = []
+        for phase, key in (
+            ("application", "application_order"),
+            ("post_normalize", "post_normalize_order"),
+        ):
+            for order, name in enumerate(self.patch_set.get(key, []), 1):
+                expected.append((phase, str(order), name))
+
+        required = {
+            "lock_phase", "lock_order", "patch_id", "patch_file",
+            "maintenance_group", "overlap_or_relation", "merge_decision",
+        }
+        self.assertTrue(self.rows, "patch maintenance index must not be empty")
+        self.assertTrue(
+            required.issubset(self.rows[0]),
+            f"patch maintenance index columns missing: {sorted(required - set(self.rows[0]))}",
+        )
+
+        actual = []
+        seen = set()
+        patch_root = self.repo / self.patch_set["directory"]
+        allowed_decisions = {
+            "keep-atomic", "keep-atomic-stage-bound",
+            "candidate-target-for-009", "candidate-merge-into-002",
+            "merged-009-into-002",
+            "candidate-target-for-013", "candidate-merge-into-011",
+            "merge-017-and-018", "merge-025-and-026",
+        }
+        for row in self.rows:
+            key = (row["lock_phase"], row["lock_order"], row["patch_file"])
+            self.assertNotIn(key, seen, f"duplicate maintenance index row: {key}")
+            seen.add(key)
+            actual.append(key)
+            name = row["patch_file"]
+            self.assertTrue(row["patch_id"] and row["maintenance_group"], name)
+            self.assertEqual(row["patch_id"], name.split("-", 1)[0], name)
+            patch_path = patch_root / name
+            self.assertTrue(patch_path.is_file() and patch_path.stat().st_size > 0, name)
+            self.assertIn(row["merge_decision"], allowed_decisions, name)
+
+        self.assertEqual(actual, expected, "maintenance index must exactly follow Vendor Lock order")
+        self.assertEqual(len(self.rows), len(expected), "maintenance index row count differs from Vendor Lock")
+        ids = [row["patch_id"] for row in self.rows]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate patch IDs in maintenance index")
+
