@@ -122,7 +122,8 @@ jobs:
             # Kernel modules require the prepared target kernel tree and its generated .config.
             # Prepare the selected Mediatek kernel without running the full firmware build.
             make -j"$(nproc)" target/linux/prepare V=s
-            test -s build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.118/.config
+            LINUX_CONFIG="$(find build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic -maxdepth 2 -type f -path '*/linux-*/.config' -print -quit)"
+            test -n "$LINUX_CONFIG" && test -s "$LINUX_CONFIG"
             make -j"$(nproc)" package/mtk/drivers/conninfra/compile V=s
             make -j"$(nproc)" package/mtk/drivers/warp/compile V=s
             make -j"$(nproc)" package/kernel/mapfilter/compile V=s
