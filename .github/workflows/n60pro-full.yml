@@ -53,7 +53,7 @@ jobs:
           test -s "$HOST_OPENSSL_LIB_DIR/libcrypto.so"
           printf '#include <openssl/evp.h>\nint main(void) { return EVP_sha256() == 0; }\n' | /usr/bin/cc -x c - -L"$HOST_OPENSSL_LIB_DIR" -Wl,-rpath,"$HOST_OPENSSL_LIB_DIR" -lcrypto -o /tmp/host-openssl-link-check
           /tmp/host-openssl-link-check
-          printf 'Host OpenSSL headers: %s\\nHost libcrypto: %s\\n' "$HOST_OPENSSL_INCLUDE_DIR" "$HOST_OPENSSL_LIB_DIR"
+          printf 'Host OpenSSL headers: %s\nHost libcrypto: %s\n' "$HOST_OPENSSL_INCLUDE_DIR" "$HOST_OPENSSL_LIB_DIR"
 
       - name: Update and install feeds
         run: |
@@ -132,7 +132,7 @@ jobs:
             make -j"$(nproc)" package/mtk/applications/easymesh-n60/compile V=s
           } 2>&1 | tee build.log
           build_status=${PIPESTATUS[0]}
-          printf '%s\\n' "$build_status" > build.exit
+          printf '%s\n' "$build_status" > build.exit
           exit "$build_status"
 
       - name: Download sources
@@ -147,7 +147,7 @@ jobs:
           set -o pipefail
           make -j"$(nproc)" V=s 2>&1 | tee build.log
           build_status=${PIPESTATUS[0]}
-          printf '%s\\n' "$build_status" > build.exit
+          printf '%s\n' "$build_status" > build.exit
           exit "$build_status"
 
       - name: Generate per-patch offset, fuzz and reject report
@@ -157,7 +157,7 @@ jobs:
           if [ -f build.log ]; then
             python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
           else
-            printf '%s\\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
+            printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
           fi
 
       - name: Verify N60 Pro firmware outputs
@@ -168,11 +168,11 @@ jobs:
           target_dir="bin/targets/mediatek/filogic"
           test -d "$target_dir"
           find "$target_dir" -maxdepth 1 -type f -name '*netcore_n60-pro*sysupgrade.itb' -print -quit | grep -q .
-          find "$target_dir" -maxdepth 1 -type f \\( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \\) -print -quit | grep -q .
-          find "$target_dir" -maxdepth 1 -type f \\( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \\) -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \) -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
           test -f .config
           echo "N60 Pro sysupgrade image and boot artifacts verified."
-          find "$target_dir" -maxdepth 1 -type f \\( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \\) -printf '%f\\n' | sort
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
 
       - name: Upload firmware, build configuration and patch diagnostics
         if: always()
