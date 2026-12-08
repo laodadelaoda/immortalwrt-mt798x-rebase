@@ -83,17 +83,17 @@ def find_block(source: str, pattern: str, label: str) -> str:
 
 def extract_backend(source_path: Path) -> str:
     source = source_path.read_text(encoding="utf-8", errors="strict")
-    if "EVP_MAC_CTX" not in source or "EVP_MAC_fetch" not in source:
-        raise ValueError(f"{source_path} is not the patched EVP_MAC production backend")
-    if "HMAC_CTX" in source:
-        raise ValueError(f"{source_path} still contains legacy HMAC_CTX implementation")
-
     struct = find_block(source, r"\bstruct\s+crypto_hash\s*\{", "struct crypto_hash")
     blocks = [
         find_block(source, rf"\b{re.escape(name)}\s*\(", name)
         for name in FUNCTIONS
     ]
-    return "\n\n".join([struct, *blocks])
+    extracted = "\n\n".join([struct, *blocks])
+    if "EVP_MAC_CTX" not in extracted or "EVP_MAC_fetch" not in extracted:
+        raise ValueError(f"{source_path} HMAC functions are not the patched EVP_MAC implementation")
+    if "HMAC_CTX" in extracted:
+        raise ValueError(f"{source_path} HMAC functions still use legacy HMAC_CTX")
+    return extracted
 
 
 PRELUDE = r"""
