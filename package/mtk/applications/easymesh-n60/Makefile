@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=easymesh-n60
 PKG_VERSION:=7.6.7.3
-PKG_RELEASE:=36
+PKG_RELEASE:=37
 PKG_BUILD_DEPENDS:=datconf openssl libnl-tiny
 PKG_BUILD_PARALLEL:=1
 
@@ -98,6 +98,16 @@ define Build/Prepare
 		apply_patch_strict "./patches/$$$$patch_name" "$$$$patch_root"; \
 	done; \
 	python3 ./scripts/n60-vendor-source-transforms.py finalize "$(PKG_BUILD_DIR)"; \
+	HOST_OPENSSL_INCLUDE_DIR="$$$(pkg-config --variable=includedir openssl)"; \\
+	HOST_OPENSSL_LIB_DIR="$$$(pkg-config --variable=libdir openssl)"; \\
+	test -s "$$HOST_OPENSSL_INCLUDE_DIR/openssl/evp.h" || { echo "Missing host OpenSSL development headers for production HMAC regression" >&2; exit 1; }; \\
+	test -s "$$HOST_OPENSSL_LIB_DIR/libcrypto.so" || { echo "Missing host OpenSSL libcrypto for production HMAC regression" >&2; exit 1; }; \\
+	python3 ./tests/test-openssl-hmac-production-regression.py \\
+		--source-root "$(PKG_BUILD_DIR)" \\
+		--openssl-include "$$HOST_OPENSSL_INCLUDE_DIR" \\
+		--openssl-lib-dir "$$HOST_OPENSSL_LIB_DIR" \\
+		--test-harness ./tests/test-openssl-hmac-production-regression.c \\
+		--output-dir "$(PKG_BUILD_DIR)/hmac-production-regression"; \\
 	python3 ./tests/test-dpp-source-contract.py "$(PKG_BUILD_DIR)"
 endef
 
