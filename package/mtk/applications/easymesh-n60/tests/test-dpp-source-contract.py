@@ -691,7 +691,7 @@ next_stage = role_handler.find(
     "if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))")
 role_checks = {
     "controller guard": controller_guard is not None,
-    "chirp cleanup block": chirp >= 0,
+    "chirp cleanup inside Controller guard": controller_guard is not None and chirp > controller_guard.start(),
     "onboarding cleanup block": onboard > chirp >= 0,
     "unconditional reset after onboarding block": reset is not None and reset.start() > onboard,
     "role reinitialization after reset": reset is not None and next_stage > reset.start(),
