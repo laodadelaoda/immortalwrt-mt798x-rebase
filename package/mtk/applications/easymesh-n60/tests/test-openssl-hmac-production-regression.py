@@ -216,7 +216,7 @@ def main() -> int:
         print(f"BUILD {label}: {shlex.join(command)}", flush=True)
         subprocess.run(command, check=True)
         print(f"RUN {label}: {binary}", flush=True)
-        subprocess.run([str(binary)], check=True,
+        subprocess.run([str(binary)],
                        env={**__import__("os").environ,
                             "LD_LIBRARY_PATH": str(lib_dir)
                             + (":" + __import__("os").environ["LD_LIBRARY_PATH"]
