@@ -160,17 +160,6 @@ jobs:
             printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
           fi
 
-      - name: Collect detailed patch context evidence
-        if: always()
-        continue-on-error: true
-        shell: bash
-        run: |
-          python3 scripts/patch-context-diagnostics.py \
-            --log build.log \
-            --build-exit-file build.exit \
-            --repo . \
-            --out-dir patch-context-diagnostics
-
       - name: Verify N60 Pro firmware outputs
         if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
         shell: bash
