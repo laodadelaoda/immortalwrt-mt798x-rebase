@@ -114,13 +114,13 @@ jobs:
           set -o pipefail
           {
             set -euo pipefail
-            # Direct package targets bypass the normal world/prepare dependency chain.
-            # Install host tools first (including staging_dir/host/bin/openssl and libdeflate-gzip).
+            # Direct package targets bypass the normal world dependency chain.
+            # Build host tools and the target cross-toolchain before compiling the kernel.
             make -j"$(nproc)" tools/install V=s
             test -x staging_dir/host/bin/openssl
             test -x staging_dir/host/bin/libdeflate-gzip
-            # Kernel module packages depend on the configured kernel tree, not just unpacked sources.
-            # target/linux/compile runs the kernel configure stage and creates linux-*/.config.
+            make -j"$(nproc)" toolchain/install V=s
+            # Kernel module packages require a configured and compiled target kernel tree.
             make -j"$(nproc)" target/linux/compile V=s
             LINUX_CONFIG="$(find build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic -maxdepth 2 -type f -path '*/linux-*/.config' -print -quit)"
             test -n "$LINUX_CONFIG" && test -s "$LINUX_CONFIG"
@@ -132,7 +132,7 @@ jobs:
             make -j"$(nproc)" package/mtk/applications/easymesh-n60/compile V=s
           } 2>&1 | tee build.log
           build_status=${PIPESTATUS[0]}
-          printf '%s\n' "$build_status" > build.exit
+          printf '%s\\n' "$build_status" > build.exit
           exit "$build_status"
 
       - name: Download sources
@@ -147,7 +147,7 @@ jobs:
           set -o pipefail
           make -j"$(nproc)" V=s 2>&1 | tee build.log
           build_status=${PIPESTATUS[0]}
-          printf '%s\n' "$build_status" > build.exit
+          printf '%s\\n' "$build_status" > build.exit
           exit "$build_status"
 
       - name: Generate per-patch offset, fuzz and reject report
@@ -157,7 +157,7 @@ jobs:
           if [ -f build.log ]; then
             python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
           else
-            printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
+            printf '%s\\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
           fi
 
       - name: Verify N60 Pro firmware outputs
@@ -168,11 +168,11 @@ jobs:
           target_dir="bin/targets/mediatek/filogic"
           test -d "$target_dir"
           find "$target_dir" -maxdepth 1 -type f -name '*netcore_n60-pro*sysupgrade.itb' -print -quit | grep -q .
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \) -print -quit | grep -q .
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \\( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \\) -print -quit | grep -q .
+          find "$target_dir" -maxdepth 1 -type f \\( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \\) -print -quit | grep -q .
           test -f .config
           echo "N60 Pro sysupgrade image and boot artifacts verified."
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
+          find "$target_dir" -maxdepth 1 -type f \\( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \\) -printf '%f\\n' | sort
 
       - name: Upload firmware, build configuration and patch diagnostics
         if: always()
@@ -188,4 +188,3 @@ jobs:
             patch-diagnostics.json
           if-no-files-found: warn
           retention-days: 14
-
