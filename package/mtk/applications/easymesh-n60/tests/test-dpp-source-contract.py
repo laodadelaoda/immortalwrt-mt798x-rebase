@@ -682,9 +682,9 @@ controller_guard = re.search(
 chirp = role_handler.find("if(wapp->dpp->chirp_ongoing)")
 onboard = role_handler.find("if(wapp->dpp->dpp_onboard_ongoing)")
 reset = re.search(
-    r"/\\*\\s*A Controller role change must not depend on an active\\s*"
-    r"\\*\\s*Enrollee chirp or onboarding session\\.\\s*\\*/\\s*"
-    r"wapp->dpp->dpp_allowed_roles\\s*=\\s*0\\s*;",
+    r"/\*\s*A Controller role change must not depend on an active\s*"
+    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
     role_handler,
 )
 next_stage = role_handler.find(
@@ -702,7 +702,7 @@ if missing_role_checks:
     print("ROLE CONTRACT DIAGNOSTICS: " + ", ".join(
         f"{name}={'PASS' if passed else 'FAIL'}"
         for name, passed in role_checks.items()), file=sys.stderr)
-    print("ROLE HANDLER SOURCE (applied):\\n" + role_handler, file=sys.stderr)
+    print("ROLE HANDLER SOURCE (applied):\n" + role_handler, file=sys.stderr)
 require(not missing_role_checks,
         "Controller transition role contract failed: " + ", ".join(missing_role_checks))
 require("wapp_dpp_presence_announce_stop(wapp);" in role_handler and
