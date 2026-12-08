@@ -83,7 +83,8 @@ def find_block(source: str, pattern: str, label: str) -> str:
 
 def extract_backend(source_path: Path) -> str:
     source = source_path.read_text(encoding="utf-8", errors="strict")
-    struct = find_block(source, r"\bstruct\s+crypto_hash\s*\{", "struct crypto_hash")
+    # find_block() returns the balanced-brace body; retain the C declaration terminator.
+    struct = find_block(source, r"\bstruct\s+crypto_hash\s*\{", "struct crypto_hash") + ";"
     blocks = [
         find_block(source, rf"\b{re.escape(name)}\s*\(", name)
         for name in FUNCTIONS
