@@ -8,6 +8,93 @@ def require(condition, message):
     if not condition:
         raise SystemExit("FAIL: " + message)
 
+def c_matching_brace(source, opening):
+    """Return the matching C closing brace, ignoring comments and literals."""
+    if opening < 0 or source[opening] != "{":
+        raise ValueError("opening position is not a C brace")
+    depth = 0
+    state = "code"
+    escaped = False
+    i = opening
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if state == "line_comment":
+            if ch == "\\n":
+                state = "code"
+        elif state == "block_comment":
+            if ch == "*" and nxt == "/":
+                state = "code"
+                i += 1
+        elif state in ("string", "char"):
+            if escaped:
+                escaped = False
+            elif ch == "\\\\":
+                escaped = True
+            elif (state == "string" and ch == '"') or (state == "char" and ch == "'"):
+                state = "code"
+        else:
+            if ch == "/" and nxt == "/":
+                state = "line_comment"
+                i += 1
+            elif ch == "/" and nxt == "*":
+                state = "block_comment"
+                i += 1
+            elif ch == '"':
+                state = "string"
+            elif ch == "'":
+                state = "char"
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return i
+        i += 1
+    raise ValueError("unbalanced C braces")
+
+
+def c_brace_depth(source, end):
+    """Count C scope depth before end, ignoring comments and literals."""
+    depth = 0
+    state = "code"
+    escaped = False
+    i = 0
+    while i < end:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < end else ""
+        if state == "line_comment":
+            if ch == "\\n":
+                state = "code"
+        elif state == "block_comment":
+            if ch == "*" and nxt == "/":
+                state = "code"
+                i += 1
+        elif state in ("string", "char"):
+            if escaped:
+                escaped = False
+            elif ch == "\\\\":
+                escaped = True
+            elif (state == "string" and ch == '"') or (state == "char" and ch == "'"):
+                state = "code"
+        else:
+            if ch == "/" and nxt == "/":
+                state = "line_comment"
+                i += 1
+            elif ch == "/" and nxt == "*":
+                state = "block_comment"
+                i += 1
+            elif ch == '"':
+                state = "string"
+            elif ch == "'":
+                state = "char"
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+        i += 1
+    return depth
+
 if len(sys.argv) != 2:
     raise SystemExit("usage: test-dpp-source-contract.py <easymesh-build-dir>")
 
@@ -662,53 +749,90 @@ require(re.search(r"\bret\b", reconfig_connector_fn) is None,
         "DPP auth-pointer connector validator reintroduces ret removed by patch 002; obsolete patch 023 must remain inactive")
 
 
-# MAP R3 Enrollee-to-Controller role transition contract. Keep this beside the
-# broader DPP source checks so one invocation validates both DPP contracts.
+# MAP R3 Enrollee-to-Controller role transition contract.
+# Extract the complete C function first, then verify the nested switch/if scopes.
 role_source = root / "wappd/map/map_1905.c"
 require(role_source.is_file(), f"required WAPP MAP source is missing: {role_source}")
 role_text = role_source.read_text(encoding="utf-8")
-role_start = role_text.find("case WAPP_UPDATE_MAP_DEVICE_ROLE:")
-role_end = role_text.find("case WAPP_USER_SET_AVOID_SCAN_CAC:", role_start)
+function_start = role_text.find("int map_handler(")
+require(function_start >= 0, "MAP event-handler function is missing")
+function_open = role_text.find("{", function_start)
+require(function_open > function_start, "MAP event-handler opening brace is missing")
+try:
+    function_close = c_matching_brace(role_text, function_open)
+except ValueError as exc:
+    raise SystemExit(f"FAIL: MAP event-handler brace scope is invalid: {exc}")
+map_handler = role_text[function_start:function_close + 1]
+
+role_start = map_handler.find("case WAPP_UPDATE_MAP_DEVICE_ROLE:")
+role_end = map_handler.find("case WAPP_USER_SET_AVOID_SCAN_CAC:", role_start)
 require(role_start >= 0 and role_end > role_start,
-        "MAP device-role event handler is missing or incomplete")
-role_handler = role_text[role_start:role_end]
+        "MAP device-role switch case is missing or incomplete")
+role_handler = map_handler[role_start:role_end]
 
 controller_guard = re.search(
-    r"if\s*\(\s*wapp->dpp\s*&&\s*\(\s*"
-    r"wapp->map->my_map_dev_role\s*==\s*DEVICE_ROLE_CONTROLLER\s*&&\s*"
-    r"wapp->dpp->dpp_allowed_roles\s*==\s*DPP_CAPAB_ENROLLEE\s*\)\s*\)",
+    r"if\\s*\\(\\s*wapp->dpp\\s*&&\\s*\\(\\s*"
+    r"wapp->map->my_map_dev_role\\s*==\\s*DEVICE_ROLE_CONTROLLER\\s*&&\\s*"
+    r"wapp->dpp->dpp_allowed_roles\\s*==\\s*DPP_CAPAB_ENROLLEE\\s*\\)\\s*\\)\\s*\\{",
     role_handler,
 )
-chirp = role_handler.find("if(wapp->dpp->chirp_ongoing)")
-onboard = role_handler.find("if(wapp->dpp->dpp_onboard_ongoing)")
+require(controller_guard is not None,
+        "Enrollee-to-Controller transition guard changed unexpectedly")
+controller_open = role_handler.find("{", controller_guard.start(), controller_guard.end())
+try:
+    controller_close = c_matching_brace(role_handler, controller_open)
+except ValueError as exc:
+    raise SystemExit(f"FAIL: Controller transition brace scope is invalid: {exc}")
+controller_body = role_handler[controller_open + 1:controller_close]
+
+chirp_guard = re.search(
+    r"if\\s*\\(\\s*wapp->dpp->chirp_ongoing\\s*\\)\\s*\\{",
+    controller_body,
+)
+onboard_guard = re.search(
+    r"if\\s*\\(\\s*wapp->dpp->dpp_onboard_ongoing\\s*\\)\\s*\\{",
+    controller_body,
+)
+require(chirp_guard is not None and onboard_guard is not None,
+        "optional Chirp or Onboarding cleanup block is missing")
+chirp_open = controller_body.find("{", chirp_guard.start(), chirp_guard.end())
+onboard_open = controller_body.find("{", onboard_guard.start(), onboard_guard.end())
+try:
+    chirp_close = c_matching_brace(controller_body, chirp_open)
+    onboard_close = c_matching_brace(controller_body, onboard_open)
+except ValueError as exc:
+    raise SystemExit(f"FAIL: optional DPP cleanup brace scope is invalid: {exc}")
+chirp_block = controller_body[chirp_open + 1:chirp_close]
+onboard_block = controller_body[onboard_open + 1:onboard_close]
+
 reset = re.search(
-    r"/\*\s*A Controller role change must not depend on an active\s*"
-    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
-    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
-    role_handler,
+    r"/\\*\\s*A Controller role change must not depend on an active\\s*"
+    r"\\*\\s*Enrollee chirp or onboarding session\\.\\s*\\*/\\s*"
+    r"wapp->dpp->dpp_allowed_roles\\s*=\\s*0\\s*;",
+    controller_body,
 )
-next_stage = role_handler.find(
-    "if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))")
-role_checks = {
-    "controller guard": controller_guard is not None,
-    "chirp cleanup inside Controller guard": controller_guard is not None and chirp > controller_guard.start(),
-    "onboarding cleanup block": onboard > chirp >= 0,
-    "unconditional reset after onboarding block": reset is not None and reset.start() > onboard,
-    "role reinitialization after reset": reset is not None and next_stage > reset.start(),
-    "exactly three role clears": role_handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
-}
-missing_role_checks = [name for name, passed in role_checks.items() if not passed]
-if missing_role_checks:
-    print("ROLE CONTRACT DIAGNOSTICS: " + ", ".join(
-        f"{name}={'PASS' if passed else 'FAIL'}"
-        for name, passed in role_checks.items()), file=sys.stderr)
-    print("ROLE HANDLER SOURCE (applied):\n" + role_handler, file=sys.stderr)
-require(not missing_role_checks,
-        "Controller transition role contract failed: " + ", ".join(missing_role_checks))
-require("wapp_dpp_presence_announce_stop(wapp);" in role_handler and
-        "wapp_dpp_cancel_timeouts(wapp,auth);" in role_handler and
-        "dpp_auth_deinit(auth);" in role_handler,
-        "active Enrollee chirp/authentication cleanup was removed")
+require(reset is not None and reset.start() > max(chirp_close, onboard_close) and
+        c_brace_depth(controller_body, reset.start()) == 0,
+        "Controller role reset must be unconditional at Controller-guard scope after optional cleanup")
+require(chirp_guard.start() < onboard_guard.start(),
+        "Chirp cleanup must precede Onboarding cleanup")
+require("wapp_dpp_presence_announce_stop(wapp);" in chirp_block,
+        "active Enrollee Chirp stop was removed")
+for token in (
+    "wapp->dpp->dpp_onboard_ongoing = 0;",
+    "wapp->dpp->dpp_wifi_onboard_ongoing = FALSE;",
+    "wapp_dpp_get_first_auth(wapp)",
+    "wapp_dpp_cancel_timeouts(wapp,auth);",
+    "eloop_cancel_timeout(wapp_dpp_conn_result_timeout, wapp,auth);",
+    "dpp_auth_deinit(auth);",
+):
+    require(token in onboard_block,
+            f"Onboarding/authentication cleanup invariant was removed: {token}")
+require(role_handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
+        "existing conditional cleanup and unconditional role reset must all remain present")
+require(role_handler.find("if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))") >
+        controller_close,
+        "DPP role reinitialization must follow the complete Controller transition guard")
 require('dpp_save_config(wapp, "allowed_role", "2", NULL);' in role_handler and
         "wapp_dpp_config_init(wapp);" in role_handler,
         "Controller role transition no longer persists Configurator role and reinitializes DPP")
