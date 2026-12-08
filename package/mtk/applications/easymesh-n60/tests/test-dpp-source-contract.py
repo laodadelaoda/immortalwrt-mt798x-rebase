@@ -661,4 +661,50 @@ reconfig_connector_fn = extract_c_function(
 require(re.search(r"\bret\b", reconfig_connector_fn) is None,
         "DPP auth-pointer connector validator reintroduces ret removed by patch 002; obsolete patch 023 must remain inactive")
 
+
+# MAP R3 Enrollee-to-Controller role transition contract. Keep this beside the
+# broader DPP source checks so one invocation validates both DPP contracts.
+role_source = root / "wappd/map/map_1905.c"
+require(role_source.is_file(), f"required WAPP MAP source is missing: {role_source}")
+role_text = role_source.read_text(encoding="utf-8")
+role_start = role_text.find("case WAPP_UPDATE_MAP_DEVICE_ROLE:")
+role_end = role_text.find("case WAPP_USER_SET_AVOID_SCAN_CAC:", role_start)
+require(role_start >= 0 and role_end > role_start,
+        "MAP device-role event handler is missing or incomplete")
+role_handler = role_text[role_start:role_end]
+
+controller_guard = re.search(
+    r"if\s*\(\s*wapp->dpp\s*&&\s*\(\s*"
+    r"wapp->map->my_map_dev_role\s*==\s*DEVICE_ROLE_CONTROLLER\s*&&\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*==\s*DPP_CAPAB_ENROLLEE\s*\)\s*\)",
+    role_handler,
+)
+require(controller_guard is not None,
+        "Enrollee-to-Controller transition guard changed unexpectedly")
+
+chirp = role_handler.find("if(wapp->dpp->chirp_ongoing)")
+onboard = role_handler.find("if(wapp->dpp->dpp_onboard_ongoing)")
+reset = re.search(
+    r"/\*\s*A Controller role change must not depend on an active\s*"
+    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
+    role_handler,
+)
+next_stage = role_handler.find(
+    "if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))")
+require(chirp > controller_guard.start() and onboard > chirp and
+        reset is not None and reset.start() > onboard and
+        next_stage > reset.start(),
+        "Controller transition must clear Enrollee role after optional chirp/onboarding cleanup")
+require(role_handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
+        "existing conditional cleanup and unconditional role reset must all remain present")
+require("wapp_dpp_presence_announce_stop(wapp);" in role_handler and
+        "wapp_dpp_cancel_timeouts(wapp,auth);" in role_handler and
+        "dpp_auth_deinit(auth);" in role_handler,
+        "active Enrollee chirp/authentication cleanup was removed")
+require('dpp_save_config(wapp, "allowed_role", "2", NULL);' in role_handler and
+        "wapp_dpp_config_init(wapp);" in role_handler,
+        "Controller role transition no longer persists Configurator role and reinitializes DPP")
+
 print("PASS: DPP saved-config bounds, fail-closed rollback, auth cleanup and log redaction")
+print("PASS: MAP R3 Enrollee-to-Controller DPP role transition contract")
