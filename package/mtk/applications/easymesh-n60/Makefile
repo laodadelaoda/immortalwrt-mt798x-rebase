@@ -109,7 +109,11 @@ define Build/Prepare
 		--test-harness ./tests/test-openssl-hmac-production-regression.c \
 		--output-dir "$(PKG_BUILD_DIR)/hmac-production-regression" \
 		--compiler /usr/bin/cc; \
-	python3 ./tests/test-dpp-source-contract.py "$(PKG_BUILD_DIR)"
+	python3 ./tests/test-dpp-source-contract.py "$(PKG_BUILD_DIR)" || { \
+		echo "=== ACTUAL PATCHED wappd/map/map_1905.c: MAP role transition ===" >&2; \
+		sed -n '/case WAPP_UPDATE_MAP_DEVICE_ROLE:/,/case WAPP_USER_SET_AVOID_SCAN_CAC:/p' "$(PKG_BUILD_DIR)/wappd/map/map_1905.c" >&2; \
+		exit 1; \
+	}
 endef
 
 # Match the prebuilt MAPD/WAPP ABI layout only; keep N60 6GHz and radio-teardown runtime features disabled.
