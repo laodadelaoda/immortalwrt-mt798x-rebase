@@ -771,9 +771,9 @@ require(role_start >= 0 and role_end > role_start,
 role_handler = map_handler[role_start:role_end]
 
 controller_guard = re.search(
-    r"if\\s*\\(\\s*wapp->dpp\\s*&&\\s*\\(\\s*"
-    r"wapp->map->my_map_dev_role\\s*==\\s*DEVICE_ROLE_CONTROLLER\\s*&&\\s*"
-    r"wapp->dpp->dpp_allowed_roles\\s*==\\s*DPP_CAPAB_ENROLLEE\\s*\\)\\s*\\)\\s*\\{",
+    r"if\s*\(\s*wapp->dpp\s*&&\s*\(\s*"
+    r"wapp->map->my_map_dev_role\s*==\s*DEVICE_ROLE_CONTROLLER\s*&&\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*==\s*DPP_CAPAB_ENROLLEE\s*\)\s*\)\s*\{",
     role_handler,
 )
 require(controller_guard is not None,
@@ -786,11 +786,11 @@ except ValueError as exc:
 controller_body = role_handler[controller_open + 1:controller_close]
 
 chirp_guard = re.search(
-    r"if\\s*\\(\\s*wapp->dpp->chirp_ongoing\\s*\\)\\s*\\{",
+    r"if\s*\(\s*wapp->dpp->chirp_ongoing\s*\)\s*\{",
     controller_body,
 )
 onboard_guard = re.search(
-    r"if\\s*\\(\\s*wapp->dpp->dpp_onboard_ongoing\\s*\\)\\s*\\{",
+    r"if\s*\(\s*wapp->dpp->dpp_onboard_ongoing\s*\)\s*\{",
     controller_body,
 )
 require(chirp_guard is not None and onboard_guard is not None,
@@ -806,9 +806,9 @@ chirp_block = controller_body[chirp_open + 1:chirp_close]
 onboard_block = controller_body[onboard_open + 1:onboard_close]
 
 reset = re.search(
-    r"/\\*\\s*A Controller role change must not depend on an active\\s*"
-    r"\\*\\s*Enrollee chirp or onboarding session\\.\\s*\\*/\\s*"
-    r"wapp->dpp->dpp_allowed_roles\\s*=\\s*0\\s*;",
+    r"/\*\s*A Controller role change must not depend on an active\s*"
+    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
     controller_body,
 )
 require(reset is not None and reset.start() > max(chirp_close, onboard_close) and
