@@ -30,7 +30,7 @@
   ],
   "dependency_boundary_policy": "Audit actual source, build/link rules and staged library symbols/NEEDED edges. Exclude a supporting dependency from OpenSSL migration only with evidence that it has no reachable OpenSSL API use and no libssl/libcrypto linkage. If positive or unknown, extend the audited dependency closure; do not edit unrelated components.",
   "global_baseline": {
-    "path": "package/mtk/applications/easymesh-n60/tests/openssl-111-to-359-migration-map.csv",
+    "path": "docs/audit/openssl/openssl-111-to-359-migration-map.csv",
     "expected_rows": 68,
     "role": "TRACEABILITY_ONLY",
     "is_migration_approval": false,
