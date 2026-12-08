@@ -98,8 +98,8 @@ define Build/Prepare
 		apply_patch_strict "./patches/$$$$patch_name" "$$$$patch_root"; \
 	done; \
 	python3 ./scripts/n60-vendor-source-transforms.py finalize "$(PKG_BUILD_DIR)"; \
-	HOST_OPENSSL_INCLUDE_DIR="$(shell env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_LIBDIR -u PKG_CONFIG_PATH pkg-config --variable=includedir openssl)"; \
-	HOST_OPENSSL_LIB_DIR="$(shell env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_LIBDIR -u PKG_CONFIG_PATH pkg-config --variable=libdir openssl)"; \
+	HOST_OPENSSL_INCLUDE_DIR="$(shell /usr/bin/env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_LIBDIR -u PKG_CONFIG_PATH /usr/bin/pkg-config --variable=includedir openssl)"; \
+	HOST_OPENSSL_LIB_DIR="$(shell /usr/bin/env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_LIBDIR -u PKG_CONFIG_PATH /usr/bin/pkg-config --variable=libdir openssl)"; \
 	test -s "$$$$HOST_OPENSSL_INCLUDE_DIR/openssl/evp.h" || { echo "Missing host OpenSSL development headers for production HMAC regression" >&2; exit 1; }; \
 	test -s "$$$$HOST_OPENSSL_LIB_DIR/libcrypto.so" || { echo "Missing host OpenSSL libcrypto for production HMAC regression" >&2; exit 1; }; \
 	python3 ./tests/test-openssl-hmac-production-regression.py \
@@ -107,7 +107,8 @@ define Build/Prepare
 		--openssl-include "$$$$HOST_OPENSSL_INCLUDE_DIR" \
 		--openssl-lib-dir "$$$$HOST_OPENSSL_LIB_DIR" \
 		--test-harness ./tests/test-openssl-hmac-production-regression.c \
-		--output-dir "$(PKG_BUILD_DIR)/hmac-production-regression"; \
+		--output-dir "$(PKG_BUILD_DIR)/hmac-production-regression" \
+		--compiler /usr/bin/cc; \
 	python3 ./tests/test-dpp-source-contract.py "$(PKG_BUILD_DIR)"
 endef
 
