@@ -2,6 +2,15 @@ name: N60 Pro Full Firmware Build
 
 on:
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: Build mode (Quick compiles EasyMesh and its MTK driver stack; Full builds the complete firmware)
+        required: true
+        default: quick
+        type: choice
+        options:
+          - quick
+          - full
   push:
     branches:
       - n60pro-25.12-chasey-latest-easymesh
@@ -97,10 +106,31 @@ jobs:
             exit 1
           fi
 
+      - name: Quick build EasyMesh and MTK driver stack
+        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'quick'
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          {
+            set -euo pipefail
+            make -j"$(nproc)" package/mtk/drivers/conninfra/compile V=s
+            make -j"$(nproc)" package/mtk/drivers/warp/compile V=s
+            make -j"$(nproc)" package/kernel/mapfilter/compile V=s
+            make -j"$(nproc)" package/mtk/drivers/mt_wifi/compile V=s
+            make -j"$(nproc)" package/mtk/applications/datconf/compile V=s
+            make -j"$(nproc)" package/mtk/applications/easymesh-n60/compile V=s
+          } 2>&1 | tee build.log
+          build_status=${PIPESTATUS[0]}
+          printf '%s\\n' "$build_status" > build.exit
+          exit "$build_status"
+
       - name: Download sources
+        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
         run: make -j"$(nproc)" download
 
       - name: Full firmware build (capture complete patch output)
+        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
         shell: bash
         run: |
           set +e
@@ -132,6 +162,7 @@ jobs:
             --out-dir patch-context-diagnostics
 
       - name: Verify N60 Pro firmware outputs
+        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
         shell: bash
         run: |
           set -euo pipefail
