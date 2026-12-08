@@ -34,14 +34,20 @@ require(controller_guard is not None,
 
 chirp = handler.find("if(wapp->dpp->chirp_ongoing)")
 onboard = handler.find("if(wapp->dpp->dpp_onboard_ongoing)")
-reset = handler.find(
-    "/* A Controller role change must not depend on an active\n"
-    "\t\t\t\t\t * Enrollee chirp or onboarding session. */\n"
-    "\t\t\t\t\twapp->dpp->dpp_allowed_roles = 0;")
+# The comment is a semantic marker, but its indentation must not be ABI-like:
+# vendor formatting changes must not turn a correct state transition into a
+# false-negative build failure.
+reset = re.search(
+    r"/\*\s*A Controller role change must not depend on an active\s*"
+    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
+    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
+    handler,
+)
 next_stage = handler.find(
     "if(wapp->dpp && (wapp->dpp->dpp_allowed_roles == 0))")
 require(chirp > controller_guard.start() and onboard > chirp and
-        reset > onboard and next_stage > reset,
+        reset is not None and reset.start() > onboard and
+        next_stage > reset.start(),
         "Controller transition must clear Enrollee role after optional chirp/onboarding cleanup")
 require(handler.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
         "existing conditional cleanup and unconditional role reset must all remain present")
