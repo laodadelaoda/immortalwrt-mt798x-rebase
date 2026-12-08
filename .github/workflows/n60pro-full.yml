@@ -186,8 +186,6 @@ jobs:
             build.exit
             patch-diagnostics.md
             patch-diagnostics.json
-            patch-context-diagnostics/
-            scripts/patch-context-refresh-report.json
           if-no-files-found: warn
           retention-days: 14
 
