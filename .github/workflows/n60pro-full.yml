@@ -111,7 +111,7 @@ jobs:
         run: |
           set -euo pipefail
           make -j"$(nproc)" toolchain/install V=s 2>&1 | tee toolchain.log
-          test -e staging_dir/toolchain-*/lib/libgcc_s.so.*
+          find staging_dir/toolchain-* -name 'libgcc_s.so*' -print -quit | grep -q .
 
       - name: EasyMesh Quick build (clean package build)
         id: quick
