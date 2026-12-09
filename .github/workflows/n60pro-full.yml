@@ -113,6 +113,15 @@ jobs:
           make -j"$(nproc)" toolchain/install V=s 2>&1 | tee toolchain.log
           find staging_dir/toolchain-* -name 'libgcc_s.so*' -print -quit | grep -q .
 
+      - name: Prepare target kernel and modules for Quick dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" target/linux/compile V=s 2>&1 | tee kernel.log
+          kernel_config="$(find build_dir/target-* -path '*/linux-*/.config' -type f -print -quit)"
+          test -n "$kernel_config"
+          test -s "$kernel_config"
+
       - name: EasyMesh Quick build (clean package build)
         id: quick
         shell: bash
@@ -198,6 +207,7 @@ jobs:
             .config
             host-tools.log
             toolchain.log
+            kernel.log
             quick.log
             quick.exit
             build.log
