@@ -59,7 +59,7 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Configure N60 Pro target and complete board profile
+      - name: Configure N60 Pro target and required driver features
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +76,6 @@ jobs:
           require_config() {
             if ! grep -qx "$1=y" .config; then
               echo "Required N60 Pro configuration missing: $1" >&2
-              echo "Resolved related configuration:" >&2
               grep -E '^(CONFIG_PACKAGE_(kmod-mt_wifi|kmod-conninfra|kmod-warp|kmod-mapfilter|easymesh-n60|datconf|datconf-lua)|CONFIG_MTK_(FIRST_IF_MT7986|CONNINFRA_APSOC|CONNINFRA_APSOC_MT7986|WARP_V2|MT_WIFI_DRIVER_VERSION_7673|MAP_SUPPORT|MAP_R2_VER_SUPPORT|MAP_R3_VER_SUPPORT))=' .config >&2 || true
               return 1
             fi
@@ -108,8 +107,7 @@ jobs:
       - name: Download sources
         run: make -j"$(nproc)" download
 
-      - name: Full firmware build (capture complete patch output)
-        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full'
+      - name: Full firmware build
         shell: bash
         run: |
           set +e
@@ -119,18 +117,14 @@ jobs:
           printf '%s\n' "$build_status" > build.exit
           exit "$build_status"
 
-      - name: Generate per-patch offset, fuzz and reject report
-        if: always()
+      - name: Diagnose the first build failure (failure only)
+        if: failure() && steps.build.outcome == 'failure'
         continue-on-error: true
         run: |
-          if [ -f build.log ]; then
-            python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
-          else
-            printf '%s\n' 'Build log was not created; patch diagnostics unavailable.' | tee patch-diagnostics.md
-          fi
+          python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
+          echo "Build failed. Review build.log and patch-diagnostics.md; unrelated audit checks are not run."
 
       - name: Verify N60 Pro firmware outputs
-        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full'
         shell: bash
         run: |
           set -euo pipefail
@@ -143,11 +137,11 @@ jobs:
           echo "N60 Pro sysupgrade image and boot artifacts verified."
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
 
-      - name: Upload firmware, build configuration and patch diagnostics
+      - name: Upload firmware and failure logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: n60pro-full-firmware-and-patch-report-${{ github.sha }}
+          name: n60pro-full-firmware-and-build-log-${{ github.sha }}
           path: |
             bin/targets/mediatek/filogic/
             .config
