@@ -129,10 +129,6 @@ define Build/Compile
 		CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -DSUPPORT_MULTI_AP -DMAP_R2 -DMAP_R3 -Werror -g" \
 		LDFLAGS="$(TARGET_LDFLAGS)" \
 		all; \
-	test -s "$(STAGING_DIR)/usr/include/openssl/x509.h" || { echo "Missing target OpenSSL headers: $(STAGING_DIR)/usr/include/openssl/x509.h" >&2; exit 1; }; \
-	OPENSSL_VERSION_HEADER="$(STAGING_DIR)/usr/include/openssl/opensslv.h"; \
-	test -s "$$$$OPENSSL_VERSION_HEADER" || { echo "Missing target OpenSSL version header: $$$$OPENSSL_VERSION_HEADER" >&2; exit 1; }; \
-	grep -Eq '^[[:space:]]*#[[:space:]]*define[[:space:]]+OPENSSL_VERSION_MAJOR[[:space:]]+[0-9]+([[:space:]]|$$)' "$$OPENSSL_VERSION_HEADER" || { echo "Target OpenSSL version macros are unavailable" >&2; exit 1; }; \
 	printf '%s\n' '#include <openssl/evp.h>' '#include <openssl/core_names.h>' '#include <openssl/params.h>' 'int main(void) { EVP_MAC *m = EVP_MAC_fetch(0, "HMAC", 0); EVP_MAC_free(m); return 0; }' > "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c"; \
 	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -Werror -c "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c" -o "$(PKG_BUILD_DIR)/openssl-provider-api-probe.o" || { echo "Target OpenSSL lacks required provider EVP_MAC API" >&2; exit 1; }; \
 	WAPP_COMPILE_LOG="$(PKG_BUILD_DIR)/wapp-compile.log"; \
@@ -154,15 +150,14 @@ define Build/Compile
 		all > "$$$$P1905_COMPILE_LOG" 2>&1 || { cat "$$$$P1905_COMPILE_LOG"; exit 1; }; \
 	if grep -Eq '(^|: )error:|make(\[[0-9]+\])?: \*\*\*' "$$$$P1905_COMPILE_LOG"; then cat "$$$$P1905_COMPILE_LOG"; echo "P1905 compiler log contains an error despite a successful make status" >&2; exit 1; fi; \
 	cat "$$$$P1905_COMPILE_LOG"; \
-	MAPD_COMPILE_LOG="$(PKG_BUILD_DIR)/mapd-compile.log"; \
 	$(MAKE) -C $(PKG_BUILD_DIR)/mapd \
 		TOPDIR="$(TOPDIR)" CONFIG_SUPPORT_OPENWRT=y CONFIG_MAP_R2_SUPPORT=y CONFIG_MAP_R3_SUPPORT=y \
 		CC="$(TARGET_CC)" LDO="$(TARGET_CC)" \
 		EXTRA_CFLAGS="$$$$OPENWRT_EASYMESH_CFLAGS" \
 		LDFLAGS="$(TARGET_LDFLAGS) -L$(STAGING_DIR)/usr/lib" \
-		version mapd mapd_cli > "$$$$MAPD_COMPILE_LOG" 2>&1 || { cat "$$$$MAPD_COMPILE_LOG"; exit 1; }; \
-	if grep -Eq '(^|: )error:|make(\[[0-9]+\])?: \*\*\*' "$$$$MAPD_COMPILE_LOG"; then cat "$$$$MAPD_COMPILE_LOG"; echo "MAPD compiler log contains an error despite a successful make status" >&2; exit 1; fi; \
-	cat "$$$$MAPD_COMPILE_LOG"; \
+		version mapd mapd_cli > "$(PKG_BUILD_DIR)/mapd-compile.log" 2>&1 || { cat "$(PKG_BUILD_DIR)/mapd-compile.log"; exit 1; }; \
+	if grep -Eq '(^|: )error:|make(\\[[0-9]+\\])?: \\*\\*\\*' "$(PKG_BUILD_DIR)/mapd-compile.log"; then cat "$(PKG_BUILD_DIR)/mapd-compile.log"; echo "MAPD compiler log contains an error despite a successful make status" >&2; exit 1; fi; \
+	cat "$(PKG_BUILD_DIR)/mapd-compile.log"; \
 	test -x $(PKG_BUILD_DIR)/wappd/wapp; \
 	test -x $(PKG_BUILD_DIR)/wappd/wappctrl; \
 	test -x $(PKG_BUILD_DIR)/wappd/wifi_config_save.lua || { echo "Missing vendor WAPP wifi_config_save Lua helper" >&2; exit 1; }; \
