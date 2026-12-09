@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope_id": "n60-easymesh-openssl-3.5.9",
+  "scope_id": "n60-easymesh-openssl-provider-api",
   "expected_api_count": 40,
   "expected_active_call_sites": 348,
   "test_source": "package/mtk/applications/easymesh-n60/tests/test-openssl-api-migration-regressions.c",
