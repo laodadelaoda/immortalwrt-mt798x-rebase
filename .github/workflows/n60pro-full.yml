@@ -136,11 +136,11 @@ jobs:
           exit "$build_status"
 
       - name: Download sources
-        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full'
         run: make -j"$(nproc)" download
 
       - name: Full firmware build (capture complete patch output)
-        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full'
         shell: bash
         run: |
           set +e
@@ -161,7 +161,7 @@ jobs:
           fi
 
       - name: Verify N60 Pro firmware outputs
-        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full'
         shell: bash
         run: |
           set -euo pipefail
