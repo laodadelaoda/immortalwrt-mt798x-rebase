@@ -66,7 +66,7 @@ def enforce_map_dpp_error_propagation(wapp: Path) -> None:
         "if (wapp->map && (wapp->map->map_version == DEV_TYPE_R3)\n"
         "\t\t\t\t&& (wapp->map->TurnKeyEnable == 1)) {\n"
         "\t\t\t\tif (dpp_read_config_file_for_connection(wapp) < 0) {\n"
-        "\t\t\t\t\tDBGPRINT(RT_DEBUG_ERROR, \"[%s] DPP configuration parsing failed\\n\", __func__);\n"
+        "\t\t\t\t\tDBGPRINT(RT_DEBUG_ERROR, \"[%s] DPP configuration parsing failed\n\", __func__);\n"
         "\t\t\t\t\tret = MAP_ERROR;\n"
         "\t\t\t\t\tbreak;\n"
         "\t\t\t\t}\n"
@@ -443,7 +443,7 @@ def generate_wts(source: Path, destination: Path) -> None:
         require(opclass in counts, f"unsupported vendor WTS operating class: {opclass}")
         counts[opclass] += 1
         if opclass in ("8x", "11x", "12x"):
-            selected.append(line if line.endswith("\\n") else line + "\\n")
+            selected.append(line if line.endswith("\n") else line + "\n")
     require(records == 16 and counts == {"8x": 4, "11x": 4, "12x": 4, "13x": 4},
             f"unexpected vendor WTS profile: records={records}, counts={counts}")
     require(len(selected) == 12, "N60 dual-band WTS selection did not produce 12 records")
