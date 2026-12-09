@@ -106,6 +106,13 @@ jobs:
           make -j"$(nproc)" tools/install V=s 2>&1 | tee host-tools.log
           test -x staging_dir/host/bin/sed
 
+      - name: Prepare target toolchain for standalone Quick build
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" toolchain/install V=s 2>&1 | tee toolchain.log
+          test -e staging_dir/toolchain-*/lib/libgcc_s.so.*
+
       - name: EasyMesh Quick build (clean package build)
         id: quick
         shell: bash
@@ -190,6 +197,7 @@ jobs:
             bin/packages/
             .config
             host-tools.log
+            toolchain.log
             quick.log
             quick.exit
             build.log
