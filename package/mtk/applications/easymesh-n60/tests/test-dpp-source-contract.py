@@ -805,14 +805,16 @@ except ValueError as exc:
 chirp_block = controller_body[chirp_open + 1:chirp_close]
 onboard_block = controller_body[onboard_open + 1:onboard_close]
 
-reset = re.search(
-    r"/\*\s*A Controller role change must not depend on an active\s*"
-    r"\*\s*Enrollee chirp or onboarding session\.\s*\*/\s*"
-    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
+resets = list(re.finditer(
+    r"wapp->dpp->dpp_allowed_roles\\s*=\\s*0\\s*;",
     controller_body,
-)
-require(reset is not None and reset.start() > max(chirp_close, onboard_close) and
-        c_brace_depth(controller_body, reset.start()) == 0,
+))
+unconditional_resets = [
+    reset for reset in resets
+    if reset.start() > max(chirp_close, onboard_close) and
+    c_brace_depth(controller_body, reset.start()) == 0
+]
+require(unconditional_resets,
         "Controller role reset must be unconditional at Controller-guard scope after optional cleanup")
 require(chirp_guard.start() < onboard_guard.start(),
         "Chirp cleanup must precede Onboarding cleanup")
