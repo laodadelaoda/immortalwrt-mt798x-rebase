@@ -160,7 +160,7 @@ define Build/Compile
 		CC="$(TARGET_CC)" LDO="$(TARGET_CC)" \
 		EXTRA_CFLAGS="$$$$OPENWRT_EASYMESH_CFLAGS" \
 		LDFLAGS="$(TARGET_LDFLAGS) -L$(STAGING_DIR)/usr/lib" \
-		version mapd mapd_cli > "$$MAPD_COMPILE_LOG" 2>&1 || { cat "$$MAPD_COMPILE_LOG"; exit 1; }; \
+		version mapd mapd_cli > "$$$$MAPD_COMPILE_LOG" 2>&1 || { cat "$$$$MAPD_COMPILE_LOG"; exit 1; }; \
 	if grep -Eq '(^|: )error:|make(\[[0-9]+\])?: \*\*\*' "$$$$MAPD_COMPILE_LOG"; then cat "$$$$MAPD_COMPILE_LOG"; echo "MAPD compiler log contains an error despite a successful make status" >&2; exit 1; fi; \
 	cat "$$$$MAPD_COMPILE_LOG"; \
 	test -x $(PKG_BUILD_DIR)/wappd/wapp; \
