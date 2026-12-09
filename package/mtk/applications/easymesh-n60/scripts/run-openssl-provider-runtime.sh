@@ -22,8 +22,8 @@ try:
         "inputs": {}
     }
 except Exception as exc:
-    data = {"schema_version": 1, "scope_id": "n60-easymesh-openssl-3.5.9",
-            "openssl_version": "3.5.9", "api_count": 0,
+    data = {"schema_version": 1, "scope_id": "n60-easymesh-openssl-provider-api",
+            "openssl_version": "detected-at-runtime", "api_count": 0,
             "required_test_ids": [], "passed_test_ids": [], "api_coverage": [],
             "inputs": {}, "evidence_parse_error": str(exc)}
 data["status"] = "FAIL"
@@ -32,11 +32,11 @@ regression.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 provider = root / "provider-runtime-result.json"
 try:
     result = json.loads(provider.read_text(encoding="utf-8")) if provider.is_file() else {
-        "schema_version": 1, "openssl_version": "3.5.9",
+        "schema_version": 1, "openssl_version": "detected-at-runtime",
         "providers": [], "legacy_provider_scope": "regression-test-only"
     }
 except Exception as exc:
-    result = {"schema_version": 1, "openssl_version": "3.5.9",
+    result = {"schema_version": 1, "openssl_version": "detected-at-runtime",
               "providers": [], "legacy_provider_scope": "regression-test-only",
               "evidence_parse_error": str(exc)}
 result["result"] = "FAIL"
@@ -64,7 +64,7 @@ import re,sys
 from pathlib import Path
 h=Path(sys.argv[1]).read_text()
 def macro(name):
- m=re.search(r"^\\s*#\\s*define\\s+"+name+r"\\s+(\\d+)",h,re.M)
+ m=re.search(r"^\s*#\s*define\s+"+name+r"\s+(\d+)",h,re.M)
  return int(m.group(1)) if m else None
 major=macro("OPENSSL_VERSION_MAJOR")
 minor=macro("OPENSSL_VERSION_MINOR")
