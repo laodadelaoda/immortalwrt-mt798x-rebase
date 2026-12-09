@@ -4,12 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       build_mode:
-        description: Build mode (Quick compiles EasyMesh and its MTK driver stack; Full builds the complete firmware)
+        description: Full N60 Pro firmware build
         required: true
-        default: quick
+        default: full
         type: choice
         options:
-          - quick
           - full
   push:
     branches:
@@ -106,37 +105,7 @@ jobs:
             exit 1
           fi
 
-      - name: Quick build EasyMesh and MTK driver stack
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_mode == 'quick')
-        shell: bash
-        run: |
-          set +e
-          set -o pipefail
-          {
-            set -euo pipefail
-            # Direct package targets bypass the normal world dependency chain.
-            # Build host tools and the target cross-toolchain before compiling the kernel.
-            make -j"$(nproc)" tools/install V=s
-            test -x staging_dir/host/bin/openssl
-            test -x staging_dir/host/bin/libdeflate-gzip
-            make -j"$(nproc)" toolchain/install V=s
-            # Kernel module packages require a configured and compiled target kernel tree.
-            make -j"$(nproc)" target/linux/compile V=s
-            LINUX_CONFIG="$(find build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic -maxdepth 2 -type f -path '*/linux-*/.config' -print -quit)"
-            test -n "$LINUX_CONFIG" && test -s "$LINUX_CONFIG"
-            make -j"$(nproc)" package/mtk/drivers/conninfra/compile V=s
-            make -j"$(nproc)" package/mtk/drivers/warp/compile V=s
-            make -j"$(nproc)" package/kernel/mapfilter/compile V=s
-            make -j"$(nproc)" package/mtk/drivers/mt_wifi/compile V=s
-            make -j"$(nproc)" package/mtk/applications/datconf/compile V=s
-            make -j"$(nproc)" package/mtk/applications/easymesh-n60/compile V=s
-          } 2>&1 | tee build.log
-          build_status=${PIPESTATUS[0]}
-          printf '%s\n' "$build_status" > build.exit
-          exit "$build_status"
-
       - name: Download sources
-        if: github.event_name != 'workflow_dispatch' || inputs.build_mode == 'full'
         run: make -j"$(nproc)" download
 
       - name: Full firmware build (capture complete patch output)
