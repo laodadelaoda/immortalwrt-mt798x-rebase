@@ -224,7 +224,9 @@
         "054-mapd-cli-source.patch",
         "053-p1905-managerd-socket-fd-init.patch",
         "055-wapp-dpp-redact-debug-header.patch",
-        "059-wapp-dpp-redact-dpp-wired-source.patch"
+        "059-wapp-dpp-redact-dpp-wired-source.patch",
+        "056-libmapd-interface-ctrl-source.patch",
+        "056-libmapd-interface-ctrl-header.patch"
       ],
       "scope": "EasyMesh Build/Prepare ordered vendor patch series",
       "post_normalize_order": [
