@@ -171,7 +171,7 @@ define Build/Compile
 endef
 
 define Package/easymesh-n60/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/sbin $(1)/usr/lib $(1)/etc $(1)/etc/map $(1)/etc/init.d $(1)/etc/uci-defaults
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/sbin $(1)/usr/lib $(1)/etc $(1)/etc/map $(1)/etc/init.d $(1)/etc/rc.wps $(1)/etc/uci-defaults
 	# The vendor archive ships the MAP R3 Enrollee defaults; install them so WAPP can initialize DPP without a test Configurator key.
 	test -s $(PKG_BUILD_DIR)/wappd/config_and_icon_files/dpp_cfg.txt
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/wappd/config_and_icon_files/dpp_cfg.txt $(1)/etc/dpp_cfg.txt
@@ -185,6 +185,8 @@ define Package/easymesh-n60/install
 	$(INSTALL_BIN) ./files/usr/sbin/generate-mapd-strng $(1)/usr/sbin/
 	$(INSTALL_BIN) ./files/usr/sbin/easymesh-n60-diagnose $(1)/usr/sbin/
 	$(INSTALL_BIN) ./files/usr/sbin/easymesh-n60-validate-wts $(1)/usr/sbin/
+	$(INSTALL_BIN) ./files/usr/sbin/easymesh-n60-led $(1)/usr/sbin/
+	$(INSTALL_BIN) ./files/etc/rc.wps/39-easymesh-n60 $(1)/etc/rc.wps/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/1905daemon/ethernet/libeth_1905ops.so $(1)/usr/lib/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/libmapd/libmapd_interface_client.so $(1)/usr/lib/
 	ln -sf libnl-tiny.so.1 $(1)/usr/lib/libnl-tiny.so

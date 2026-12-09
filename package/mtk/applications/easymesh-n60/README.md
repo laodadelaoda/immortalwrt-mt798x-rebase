@@ -59,3 +59,20 @@ Eight legacy ELF files are retained as audit references. They include OpenSSL 1.
 ## Verification boundary
 
 The vendor audit verifies archive SHA256 values, complete extracted-source inventories, locked patch order, zero-fuzz patch application, shared transforms, package dependency edges, WTS/DPP static contracts, MAC policy, radio profile, and startup ordering. Native Build/Prepare is not a compile or link test. Do not claim complete Linux 6.12.116 / OpenSSL 3 compatibility until the full Quick compile/link and required Full integration checks pass using the same immutable lock and attestation.
+
+
+## N60 Pro Mesh button and status LED
+
+GPIO 10 remains KEY_WPS_BUTTON and GPIO 31 remains the WPS/Mesh LED. The
+N60-specific rc.wps handler consumes the released event and invokes the MTK
+WAPP PBC command also used by MAPD's native wireless-onboarding path
+(`wappctrl ra0 wps_pbc`). It does not change the Controller + Root role and
+does not fall through to generic hostapd WPS setup.
+
+The LED monitor queries MAPD through its native `dump_topology_v1` interface.
+A remote entry with Device role `02` is treated as an Agent only when MAPD
+includes it in the current topology. The local Controller entry is role
+`01`. WPS/PBC acceptance alone never sets the steady connected indication.
+The LED blinks during a bounded onboarding window and is steady only while
+at least one Agent is present in MAPD's topology. If MAPD cannot provide a
+valid topology, the monitor does not claim a connected state.
