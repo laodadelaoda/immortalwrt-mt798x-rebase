@@ -806,7 +806,7 @@ chirp_block = controller_body[chirp_open + 1:chirp_close]
 onboard_block = controller_body[onboard_open + 1:onboard_close]
 
 resets = list(re.finditer(
-    r"wapp->dpp->dpp_allowed_roles\\s*=\\s*0\\s*;",
+    r"wapp->dpp->dpp_allowed_roles\s*=\s*0\s*;",
     controller_body,
 ))
 unconditional_resets = [
