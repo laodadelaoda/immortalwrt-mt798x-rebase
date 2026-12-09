@@ -20,6 +20,7 @@ set_led() { echo "$1" > "$LED/brightness" 2>/dev/null; }
 
 while :; do
     agent_online=0
+    rm -f "$TOPOLOGY"
     if /usr/sbin/mapd_cli /tmp/mapd_ctrl dump_topology_v1 "$TOPOLOGY" >/dev/null 2>&1 &&
        [ -s "$TOPOLOGY" ] &&
        grep -Eq '"Device role"[[:space:]]*:[[:space:]]*"02"' "$TOPOLOGY"; then
