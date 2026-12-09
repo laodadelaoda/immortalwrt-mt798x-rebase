@@ -107,7 +107,7 @@ jobs:
           fi
 
       - name: Quick build EasyMesh and MTK driver stack
-        if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'quick'
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_mode == 'quick')
         shell: bash
         run: |
           set +e

@@ -220,6 +220,8 @@
         "050-mapd-client-mon-abi-callers.patch",
         "051-mapd-ap-est-unlink-query-buffer-size.patch",
         "052-mapd-interface-ctrl-abi-layout.patch",
+        "054-mapd-interface-ctrl-source.patch",
+        "054-mapd-cli-source.patch",
         "053-p1905-managerd-socket-fd-init.patch",
         "055-wapp-dpp-redact-debug-header.patch",
         "059-wapp-dpp-redact-dpp-wired-source.patch"

@@ -127,6 +127,12 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
         indent + "/* A Controller role change must not depend on an active\n" +
         indent + " * Enrollee chirp or onboarding session. */\n"
     )
+    if existing and transition[:existing[0].start()].endswith(reset_comment):
+        require(transition.count(reset_comment) == 1 and
+                transition.count(reset_stmt) == 1,
+                "canonical Controller reset comment or statement is duplicated")
+        print("TRANSFORM PASS: Controller role reset already canonical; source unchanged")
+        return
     if existing:
         statement = existing[0]
         # Replace the previous generated comment (or add the canonical one)
@@ -161,6 +167,15 @@ def finalize(root: Path) -> None:
     wapp = root / "wappd"
     enforce_map_dpp_error_propagation(wapp)
     enforce_map_controller_role_reset(wapp)
+
+    # Exercise the R3 role conversion twice on the same extracted source tree.
+    # The second pass must recognize the canonical reset and perform no write.
+    role_path = wapp / "map/map_1905.c"
+    role_after_first_pass = role_path.read_bytes()
+    enforce_map_controller_role_reset(wapp)
+    require(role_path.read_bytes() == role_after_first_pass,
+            "R3 Controller role transform is not idempotent on a repeated run")
+    print("TRANSFORM PASS: R3 Controller role conversion is idempotent (second pass unchanged)")
 
     # Packed attributes are removed only from these two in-memory list nodes.
     path = wapp / "include/map_1905.h"

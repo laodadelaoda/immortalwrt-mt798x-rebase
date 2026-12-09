@@ -1,0 +1,58 @@
+--- a/mapd/mapd_ctrl/mapd_cli.c
++++ b/mapd/mapd_ctrl/mapd_cli.c
+@@ -688,8 +688,8 @@
+ {
+ 	char cmd[32] = {"radar"};
+ 	char response_buf[16] = {0};;
+-	char response_len = sizeof(response_buf);
+-	if (mapd_interface_ctrl_request(ctrl, cmd, os_strlen(cmd), response_buf, (size_t *)&response_len, NULL) < 0)
++	size_t response_len = sizeof(response_buf);
++	if (mapd_interface_ctrl_request(ctrl, cmd, os_strlen(cmd), response_buf, &response_len, NULL) < 0)
+ 		return -1;
+ 	return 0;
+ }
+@@ -697,8 +697,8 @@
+ {
+ 	char cmd[32] = {"restart_ch_planning"};
+ 	char response_buf[16] = {0};
+-	char response_len = sizeof(response_buf);
+-	if (mapd_interface_ctrl_request(ctrl, cmd, os_strlen(cmd), response_buf, (size_t *)&response_len, NULL) < 0)
++	size_t response_len = sizeof(response_buf);
++	if (mapd_interface_ctrl_request(ctrl, cmd, os_strlen(cmd), response_buf, &response_len, NULL) < 0)
+ 		return -1;
+ 	return 0;
+ }
+@@ -707,13 +707,13 @@
+ {
+ 	char *cmd;
+ 	char response_buf[16] = {0};
+-	char response_len = sizeof(response_buf);
++	size_t response_len = sizeof(response_buf);
+ 
+ 	if (argc && *argv[0] == '1')
+ 		cmd = "ENABLE_CHANNEL_PLANNING";
+ 	else
+ 		cmd = "DISABLE_CHANNEL_PLANNING";
+-	if (mapd_interface_ctrl_request(ctrl, cmd, os_strlen(cmd), response_buf, (size_t *)&response_len, NULL) < 0)
++	if (mapd_interface_ctrl_request(ctrl, cmd, os_strlen(cmd), response_buf, &response_len, NULL) < 0)
+ 		return -1;
+ 	return 0;
+ }
+@@ -1313,7 +1313,8 @@
+ {
+ 	char *buf = NULL;
+ 	int index_org = atoi(argv[0]);
+-	int buf_len = 0, ret = 0;
++	size_t buf_len = 10240;
++	int ret = 0;
+ 
+ 	if (index_org < 0)
+ 		return -1;
+@@ -1322,7 +1323,6 @@
+ 	if (!buf)
+ 		return -1;
+ 
+-	buf_len = 10240;
+ 	ret = mapd_interface_sp_get_rule(ctrl, index_org, buf, &buf_len);
+ 	if (!ret) {
+ 		printf("%s\n", buf);
