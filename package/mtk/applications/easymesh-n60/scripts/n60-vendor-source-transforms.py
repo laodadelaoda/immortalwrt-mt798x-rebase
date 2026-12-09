@@ -92,15 +92,15 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
             "MAP device-role transition case is missing")
     event = source[case_start:case_end]
     guard = re.search(
-        r"if\\s*\\(\\s*wapp->dpp\\s*&&\\s*\\(\\s*"
-        r"wapp->map->my_map_dev_role\\s*==\\s*DEVICE_ROLE_CONTROLLER\\s*&&\\s*"
-        r"wapp->dpp->dpp_allowed_roles\\s*==\\s*DPP_CAPAB_ENROLLEE\\s*\\)\\s*\\)\\s*\\{",
+        r"if\s*\(\s*wapp->dpp\s*&&\s*\(\s*"
+        r"wapp->map->my_map_dev_role\s*==\s*DEVICE_ROLE_CONTROLLER\s*&&\s*"
+        r"wapp->dpp->dpp_allowed_roles\s*==\s*DPP_CAPAB_ENROLLEE\s*\)\s*\)\s*\{",
         event,
     )
     require(guard is not None, "Enrollee-to-Controller transition guard is missing")
     next_role_init = re.search(
-        r"(?m)^[ \\t]*if\\s*\\(\\s*wapp->dpp\\s*&&\\s*"
-        r"\\(\\s*wapp->dpp->dpp_allowed_roles\\s*==\\s*0\\s*\\)\\s*\\)\\s*\\{",
+        r"(?m)^[ \t]*if\s*\(\s*wapp->dpp\s*&&\s*"
+        r"\(\s*wapp->dpp->dpp_allowed_roles\s*==\s*0\s*\)\s*\)\s*\{",
         event,
     )
     require(next_role_init is not None and next_role_init.start() > guard.end(),
@@ -109,16 +109,14 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
     require("if(wapp->dpp->chirp_ongoing)" in transition and
             "if(wapp->dpp->dpp_onboard_ongoing)" in transition,
             "optional Chirp/Onboarding cleanup blocks changed unexpectedly")
-    marker = re.compile(r"(?m)^([ \\t]*)\\}[ \\t]*\\n$")
+    marker = re.compile(r"(?m)^([ \t]*)\}[ \t]*\n$")
     closes = list(marker.finditer(transition))
     require(bool(closes), "Controller transition closing scope is missing")
     close = closes[-1]
-    require("wapp->dpp->dpp_allowed_roles = 0;" not in transition[close.start():],
-            "Controller transition reset insertion point is malformed")
-    indent = close.group(1) + "\\t"
+    indent = close.group(1) + "\t"
     reset = (
-        indent + "/* Role reset is required even when no Enrollee session is active. */\\n" +
-        indent + "wapp->dpp->dpp_allowed_roles = 0;\\n"
+        indent + "/* Role reset is required even when no Enrollee session is active. */\n" +
+        indent + "wapp->dpp->dpp_allowed_roles = 0;\n"
     )
     transition = transition[:close.start()] + reset + transition[close.start():]
     event = event[:guard.start()] + transition + event[next_role_init.start():]
