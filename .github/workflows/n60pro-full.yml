@@ -108,6 +108,7 @@ jobs:
         run: make -j"$(nproc)" download
 
       - name: Full firmware build
+        id: build
         shell: bash
         run: |
           set +e
