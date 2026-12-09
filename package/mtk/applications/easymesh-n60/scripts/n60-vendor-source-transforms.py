@@ -82,9 +82,60 @@ def enforce_map_dpp_error_propagation(wapp: Path) -> None:
     print("TRANSFORM PASS: MAP DPP parser failures propagate as MAP_ERROR")
 
 
+def enforce_map_controller_role_reset(wapp: Path) -> None:
+    """Reset the DPP role on every Enrollee-to-Controller transition."""
+    path = wapp / "map/map_1905.c"
+    source = path.read_text(encoding="utf-8")
+    case_start = source.find("case WAPP_UPDATE_MAP_DEVICE_ROLE:")
+    case_end = source.find("case WAPP_USER_SET_AVOID_SCAN_CAC:", case_start)
+    require(case_start >= 0 and case_end > case_start,
+            "MAP device-role transition case is missing")
+    event = source[case_start:case_end]
+    guard = re.search(
+        r"if\\s*\\(\\s*wapp->dpp\\s*&&\\s*\\(\\s*"
+        r"wapp->map->my_map_dev_role\\s*==\\s*DEVICE_ROLE_CONTROLLER\\s*&&\\s*"
+        r"wapp->dpp->dpp_allowed_roles\\s*==\\s*DPP_CAPAB_ENROLLEE\\s*\\)\\s*\\)\\s*\\{",
+        event,
+    )
+    require(guard is not None, "Enrollee-to-Controller transition guard is missing")
+    next_role_init = re.search(
+        r"(?m)^[ \\t]*if\\s*\\(\\s*wapp->dpp\\s*&&\\s*"
+        r"\\(\\s*wapp->dpp->dpp_allowed_roles\\s*==\\s*0\\s*\\)\\s*\\)\\s*\\{",
+        event,
+    )
+    require(next_role_init is not None and next_role_init.start() > guard.end(),
+            "DPP role reinitialization boundary is missing")
+    transition = event[guard.start():next_role_init.start()]
+    require("if(wapp->dpp->chirp_ongoing)" in transition and
+            "if(wapp->dpp->dpp_onboard_ongoing)" in transition,
+            "optional Chirp/Onboarding cleanup blocks changed unexpectedly")
+    marker = re.compile(r"(?m)^([ \\t]*)\\}[ \\t]*\\n$")
+    closes = list(marker.finditer(transition))
+    require(bool(closes), "Controller transition closing scope is missing")
+    close = closes[-1]
+    require("wapp->dpp->dpp_allowed_roles = 0;" not in transition[close.start():],
+            "Controller transition reset insertion point is malformed")
+    indent = close.group(1) + "\\t"
+    reset = (
+        indent + "/* Role reset is required even when no Enrollee session is active. */\\n" +
+        indent + "wapp->dpp->dpp_allowed_roles = 0;\\n"
+    )
+    transition = transition[:close.start()] + reset + transition[close.start():]
+    event = event[:guard.start()] + transition + event[next_role_init.start():]
+    source = source[:case_start] + event + source[case_end:]
+    path.write_text(source, encoding="utf-8")
+    verify_start = source.find("case WAPP_UPDATE_MAP_DEVICE_ROLE:")
+    verify_end = source.find("case WAPP_USER_SET_AVOID_SCAN_CAC:", verify_start)
+    verified = source[verify_start:verify_end]
+    require(verified.count("wapp->dpp->dpp_allowed_roles = 0;") == 3,
+            "Controller role transition must retain both conditional resets and add one unconditional reset")
+    print("TRANSFORM PASS: unconditional MAP Enrollee-to-Controller DPP role reset")
+
+
 def finalize(root: Path) -> None:
     wapp = root / "wappd"
     enforce_map_dpp_error_propagation(wapp)
+    enforce_map_controller_role_reset(wapp)
 
     # Packed attributes are removed only from these two in-memory list nodes.
     path = wapp / "include/map_1905.h"
