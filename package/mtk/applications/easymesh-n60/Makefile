@@ -98,6 +98,7 @@ define Build/Prepare
 		apply_patch_strict "./patches/$$$$patch_name" "$$$$patch_root"; \
 	done; \
 	python3 ./scripts/n60-vendor-source-transforms.py finalize "$(PKG_BUILD_DIR)"; \
+	python3 ./scripts/n60-vendor-source-transforms.py generate-wts "$(PKG_BUILD_DIR)/mapd/wts_bss_info_config" "$(PKG_BUILD_DIR)/wts_bss_info_config"; \
 	HOST_OPENSSL_INCLUDE_DIR="$(shell /usr/bin/env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_LIBDIR -u PKG_CONFIG_PATH /usr/bin/pkg-config --variable=includedir openssl)"; \
 	HOST_OPENSSL_LIB_DIR="$(shell /usr/bin/env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_LIBDIR -u PKG_CONFIG_PATH /usr/bin/pkg-config --variable=libdir openssl)"; \
 	test -s "$$$$HOST_OPENSSL_INCLUDE_DIR/openssl/evp.h" || { echo "Missing host OpenSSL development headers for production HMAC regression" >&2; exit 1; }; \
@@ -190,7 +191,8 @@ define Package/easymesh-n60/install
 	$(INSTALL_DATA) ./files/etc/map/mapd_cfg $(1)/etc/map/
 	$(INSTALL_DATA) ./files/etc/map/mapd_user.cfg $(1)/etc/map/
 	$(INSTALL_DATA) ./files/etc/map/1905d.cfg $(1)/etc/map/
-	$(INSTALL_DATA) ./files/etc/map/wts_bss_info_config $(1)/etc/map/
+	# Generated from the matching MAPD vendor source; keep N60's dual-band profile in sync with MAPD upgrades.
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/wts_bss_info_config $(1)/etc/map/
 	$(INSTALL_DATA) ./files/etc/ethernet_cfg.txt $(1)/etc/
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/wappd/config_and_icon_files/wapp_ap.conf $(1)/etc/wapp_ap.conf
 	# N60 Pro uses both MTK radios; WAPP's conf_list parser separates files with semicolons.

@@ -412,6 +412,51 @@ def verify_lock(repo: Path, downloads: Path | None = None) -> None:
     print(f"BUILD INPUTS OK: EasyMesh sources={len(required_ids)}, "
           f"patches={len(ordered)}, unique_targets={len(target_owners)}")
 
+
+def generate_wts(source: Path, destination: Path) -> None:
+    """Derive N60's dual-band WTS profile from the matching MAPD source file."""
+    require(source.is_file(), f"vendor MAPD WTS source missing: {source}")
+    raw = source.read_bytes()
+    require(b"\\r" not in raw, "vendor MAPD WTS source contains unexpected CR characters")
+    lines = raw.decode("utf-8").splitlines(keepends=True)
+    require(bool(lines) and lines[0].strip() == "#ucc_bss_info",
+            "vendor MAPD WTS header mismatch")
+    selected = []
+    counts = {"8x": 0, "11x": 0, "12x": 0, "13x": 0}
+    records = 0
+    for line in lines[1:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        fields = stripped.split()
+        require(len(fields) >= 12, f"malformed vendor WTS record: {stripped}")
+        index_token = fields[0].split(",")
+        require(len(index_token) == 2 and index_token[1] == "ff:ff:ff:ff:ff:ff",
+                f"invalid vendor WTS index/MAC: {fields[0]}")
+        try:
+            index = int(index_token[0], 10)
+        except ValueError:
+            raise SystemExit(f"FAIL: invalid vendor WTS index: {fields[0]}")
+        records += 1
+        require(index == records, f"vendor WTS index sequence mismatch at record {records}")
+        opclass = fields[1]
+        require(opclass in counts, f"unsupported vendor WTS operating class: {opclass}")
+        counts[opclass] += 1
+        if opclass in ("8x", "11x", "12x"):
+            selected.append(line if line.endswith("\\n") else line + "\\n")
+    require(records == 16 and counts == {"8x": 4, "11x": 4, "12x": 4, "13x": 4},
+            f"unexpected vendor WTS profile: records={records}, counts={counts}")
+    require(len(selected) == 12, "N60 dual-band WTS selection did not produce 12 records")
+    output = lines[0] + "".join(selected)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(output, encoding="utf-8", newline="")
+    written = destination.read_text(encoding="utf-8")
+    require(written == output, "generated N60 WTS file differs from selected MAPD source records")
+    require("13x " not in written and "6G" not in written and "6g" not in written,
+            "generated N60 WTS unexpectedly contains 6 GHz records")
+    print("WTS SOURCE PASS: copied MAPD 8x/11x/12x records unchanged; excluded 13x (6 GHz)")
+
+
 def main() -> None:
     if len(sys.argv) >= 2 and sys.argv[1] == "verify-lock":
         if len(sys.argv) not in (3, 5):
@@ -426,9 +471,13 @@ def main() -> None:
         require(repo.is_dir(), f"repository root does not exist: {repo}")
         verify_lock(repo, downloads)
         return
+    if len(sys.argv) == 4 and sys.argv[1] == "generate-wts":
+        source, destination = Path(sys.argv[2]), Path(sys.argv[3])
+        generate_wts(source, destination)
+        return
     if len(sys.argv) != 3 or sys.argv[1] not in ("normalize", "finalize"):
         raise SystemExit(
-            "usage: n60-vendor-source-transforms.py {normalize|finalize|verify-lock} PATH"
+            "usage: n60-vendor-source-transforms.py {normalize|finalize|generate-wts|verify-lock} PATH [DESTINATION]"
         )
     phase, root_arg = sys.argv[1], sys.argv[2]
     root = Path(root_arg)

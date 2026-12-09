@@ -1,5 +1,5 @@
 #!/bin/sh
-# Validate the exact dual-band N60 WTS input before WAPP/P1905 parse it.
+# Validate the MAPD-source-derived dual-band N60 WTS profile before WAPP/P1905 parse it.
 set -eu
 
 file="${1:-/etc/map/wts_bss_info_config}"
@@ -58,6 +58,6 @@ END {
         bad = 1
     }
     if (bad) exit 1
-    print "WTS validation passed: 12 records, 4 each for 2.4 GHz / 5 GHz low / 5 GHz high; no 6 GHz records"
+    print "WTS validation passed: 12 MAPD-derived records, 4 each for 2.4 GHz / 5 GHz low / 5 GHz high; no 6 GHz records"
 }
 ' "$file"
