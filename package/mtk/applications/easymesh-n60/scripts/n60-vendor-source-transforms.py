@@ -133,10 +133,14 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
         # without moving the reset or changing either optional cleanup block.
         prior = transition[:statement.start()]
         prior_lines = prior.splitlines(keepends=True)
-        if (len(prior_lines) >= 2 and
-                prior_lines[-2].startswith(indent + "/*") and
-                prior_lines[-1].startswith(indent + " *") and
+        if (prior_lines and
+                prior_lines[-1].startswith(indent + "/*") and
                 prior_lines[-1].rstrip().endswith("*/")):
+            prior = "".join(prior_lines[:-1])
+        elif (len(prior_lines) >= 2 and
+              prior_lines[-2].startswith(indent + "/*") and
+              prior_lines[-1].startswith(indent + " *") and
+              prior_lines[-1].rstrip().endswith("*/")):
             prior = "".join(prior_lines[:-2])
         transition = prior + reset_comment + transition[statement.start():]
     else:
