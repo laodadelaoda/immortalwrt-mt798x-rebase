@@ -366,6 +366,8 @@ def verify_lock(repo: Path, downloads: Path | None = None) -> None:
             "EasyMesh patch inventory differs from Lock: "
             f"unlocked={sorted(set(actual)-set(ordered))}; "
             f"missing={sorted(set(ordered)-set(actual))}")
+    post_roots = patch_set.get("post_normalize_root_suffixes", {})
+    target_owners = {}
     for name in ordered:
         patch_path = patch_dir / name
         require(patch_path.is_file(), f"locked EasyMesh patch missing: {name}")
@@ -393,9 +395,22 @@ def verify_lock(repo: Path, downloads: Path | None = None) -> None:
         require(pending_old is None, f"{name}: --- header has no matching +++ header")
         require(len(targets) == 1,
                 f"{name}: expected exactly one target file, found {sorted(targets)}")
-        print(f"PATCH FILE SCOPE OK: {name} -> {next(iter(targets))}")
 
-    print(f"BUILD INPUTS OK: EasyMesh sources={len(required_ids)}, patches={len(ordered)}")
+        # Compare effective paths, including post-normalize patch roots. This
+        # makes the invariant global across both patch phases: one vendor source
+        # file has exactly one authoritative patch in the complete EasyMesh set.
+        target = next(iter(targets))
+        root_suffix = post_roots.get(name, "")
+        effective_target = str(Path(root_suffix) / target) if root_suffix else target
+        previous = target_owners.get(effective_target)
+        require(previous is None,
+                f"{name}: target {effective_target!r} is already modified by {previous}; "
+                "merge both changes into one patch for this source file")
+        target_owners[effective_target] = name
+        print(f"PATCH FILE SCOPE OK: {name} -> {effective_target}")
+
+    print(f"BUILD INPUTS OK: EasyMesh sources={len(required_ids)}, "
+          f"patches={len(ordered)}, unique_targets={len(target_owners)}")
 
 def main() -> None:
     if len(sys.argv) >= 2 and sys.argv[1] == "verify-lock":
