@@ -147,7 +147,7 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
                 len(reset_re.findall(transition)) == 1,
                 "Controller role reset comment/statement canonicalization failed")
     else:
-        reset = reset_comment + indent + "wapp->dpp->dpp_allowed_roles = 0;\\n"
+        reset = reset_comment + indent + "wapp->dpp->dpp_allowed_roles = 0;\n"
         transition = transition[:close.start()] + reset + transition[close.start():]
     event = event[:guard.start()] + transition + event[next_role_init.start():]
     source = source[:case_start] + event + source[case_end:]
