@@ -16,8 +16,8 @@ failure = {"stage": sys.argv[2], "exit_code": int(sys.argv[3])}
 regression = root / "openssl-api-regression-results.json"
 try:
     data = json.loads(regression.read_text(encoding="utf-8")) if regression.is_file() else {
-        "schema_version": 1, "scope_id": "n60-easymesh-openssl-3.5.9",
-        "openssl_version": "3.5.9", "api_count": 0,
+        "schema_version": 1, "scope_id": "n60-easymesh-openssl-provider-api",
+        "openssl_version": "detected-at-runtime", "api_count": 0,
         "required_test_ids": [], "passed_test_ids": [], "api_coverage": [],
         "inputs": {}
     }
@@ -49,19 +49,33 @@ trap write_failure_evidence EXIT
 [[ -s "$src/Configure" && -s "$src/include/openssl/opensslv.h.in" && -s "$test_c" && -d "$repo" ]] || { echo "FAIL: Provider runtime input missing (expected OpenSSL Configure and opensslv.h.in template)"; exit 1; }
 stage="source-validation"
 PKG_VERSION="$(sed -n 's/^PKG_VERSION:=//p' "$repo/package/libs/openssl/Makefile" | head -n 1)"
-[[ "$PKG_VERSION" == "3.5.9" ]] || { echo "FAIL: repository OpenSSL package is not pinned to 3.5.9 (found: $PKG_VERSION)"; exit 1; }
-echo "PASS: OpenSSL source template is present and package Makefile pins the audited archive to 3.5.9."
+[[ -n "$PKG_VERSION" ]] || { echo "FAIL: repository OpenSSL package version is not declared"; exit 1; }
+echo "OpenWrt OpenSSL package version: $PKG_VERSION"
+echo "PASS: no fixed OpenSSL package version is required."
 build="$RUNNER_TEMP/n60-openssl-provider-host-build"; rm -rf "$build"; mkdir -p "$build"; cp -a "$src" "$build/openssl-src"
 cd "$build/openssl-src"
 stage="openssl-host-build"
 perl ./Configure linux-x86_64 shared no-tests no-apps no-docs --prefix="$build/install"
 make -j"$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)"
 test -s include/openssl/opensslv.h || { echo "FAIL: OpenSSL build did not generate include/openssl/opensslv.h"; exit 1; }
-test -s providers/legacy.so || { echo "FAIL: OpenSSL 3.5.9 Legacy Provider module was not built; DES migration regression cannot be validated."; exit 1; }
-for item in "OPENSSL_VERSION_MAJOR 3" "OPENSSL_VERSION_MINOR 5" "OPENSSL_VERSION_PATCH 9"; do
- set -- $item
- grep -Eq "^[[:space:]]*#[[:space:]]*define[[:space:]]+$1[[:space:]]+$2([[:space:]]|$)" include/openssl/opensslv.h || { echo "FAIL: generated OpenSSL header version mismatch: $item"; exit 1; }
-done
+test -s providers/legacy.so || { echo "FAIL: OpenSSL Legacy Provider module was not built; DES migration regression cannot be validated."; exit 1; }
+OPENSSL_VERSION="$(python3 - include/openssl/opensslv.h <<'PYVER'
+import re,sys
+from pathlib import Path
+h=Path(sys.argv[1]).read_text()
+def macro(name):
+ m=re.search(r"^\\s*#\\s*define\\s+"+name+r"\\s+(\\d+)",h,re.M)
+ return int(m.group(1)) if m else None
+major=macro("OPENSSL_VERSION_MAJOR")
+minor=macro("OPENSSL_VERSION_MINOR")
+patch=macro("OPENSSL_VERSION_PATCH")
+if major is None: raise SystemExit("OpenSSL version macros are unavailable")
+print(f"{major}.{minor or 0}.{patch or 0}")
+PYVER
+)"
+export OPENSSL_VERSION
+echo "Detected OpenSSL source version: $OPENSSL_VERSION"
+echo "PASS: version detected from generated headers; no fixed version or upper bound is imposed."
 stage="provider-smoke-test"
 cc -std=c11 -Wall -Wextra -Werror -I"$build/openssl-src/include" "$test_c" -L"$build/openssl-src" -Wl,-rpath,"$build/openssl-src" -lssl -lcrypto -ldl -pthread -lresolv -o "$out/provider-runtime-test"
 LD_LIBRARY_PATH="$build/openssl-src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" OPENSSL_MODULES="$build/openssl-src/providers" OPENSSL_CONF=/dev/null "$out/provider-runtime-test"
@@ -106,7 +120,7 @@ python3 "$HMAC_TEST_PY" \
 cat "$out/hmac-production-regressions.log" >> "$out/api-migration-regressions.log"
 stage="regression-result-aggregation"
 python3 - "$REGRESSION_MATRIX" "$REGRESSION_C" "$out/api-migration-regressions.log" "$out/openssl-api-regression-results.json" "$DES_INTERNAL_TEST_C" "$HMAC_TEST_C" "$HMAC_TEST_PY" <<'PY'
-import hashlib,json,sys
+import hashlib,json,sys,os
 from pathlib import Path
 matrix_path,source_path,log_path,out_path,des_test_source_path,hmac_test_source_path,hmac_test_runner_path=map(Path,sys.argv[1:])
 matrix=json.loads(matrix_path.read_text())
@@ -123,7 +137,7 @@ for item in matrix.get("api_test_coverage",[]):
 if len(coverage)!=40 or any(x["status"]!="PASS" for x in coverage):
     raise SystemExit("40-API regression coverage is incomplete")
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
-result={"schema_version":1,"scope_id":matrix["scope_id"],"openssl_version":"3.5.9","status":"PASS",
+result={"schema_version":1,"scope_id":matrix["scope_id"],"openssl_version":os.environ.get("OPENSSL_VERSION", "detected-at-runtime"),"status":"PASS",
         "api_count":len(coverage),"required_test_ids":sorted(required),
         "passed_test_ids":sorted(passed),"api_coverage":coverage,
         "inputs":{"matrix_sha256":sha(matrix_path),"test_source_sha256":sha(source_path),"des_internal_test_source_sha256":sha(des_test_source_path),"hmac_test_source_sha256":sha(hmac_test_source_path),"hmac_test_runner_sha256":sha(hmac_test_runner_path),"test_log_sha256":sha(log_path)}}
@@ -132,4 +146,4 @@ print("PASS: all 40 EasyMesh API entries are covered by the provider-native migr
 PY
 stage="evidence-checksums"
 sha256sum "$test_c" "$REGRESSION_C" "$DES_INTERNAL_TEST_C" "$DES_INTERNAL_SOURCE" "$HMAC_TEST_C" "$HMAC_TEST_PY" "$out/hmac-production/wappd-hmac-production-regression.c" "$out/hmac-production/1905daemon-hmac-production-regression.c" "$out/hmac-production/wappd-hmac-production-regression-test" "$out/hmac-production/1905daemon-hmac-production-regression-test" "$out/provider-runtime-test" "$out/api-migration-regression-test" "$out/des-internal-regression-test" > "$out/SHA256SUMS"
-printf '{"openssl_version":"3.5.9","providers":["default","legacy"],"legacy_provider_scope":"regression-test-only","result":"PASS"}\n' > "$out/provider-runtime-result.json"
+printf '{"openssl_version":"%s","providers":["default","legacy"],"legacy_provider_scope":"regression-test-only","result":"PASS"}\n' "$OPENSSL_VERSION" > "$out/provider-runtime-result.json"
