@@ -133,7 +133,7 @@ define Build/Compile
 	OPENSSL_VERSION_HEADER="$(STAGING_DIR)/usr/include/openssl/opensslv.h"; \
 	test -s "$$$$OPENSSL_VERSION_HEADER" || { echo "Missing target OpenSSL version header: $$$$OPENSSL_VERSION_HEADER" >&2; exit 1; }; \
 	grep -Eq '^[[:space:]]*#[[:space:]]*define[[:space:]]+OPENSSL_VERSION_MAJOR[[:space:]]+[0-9]+([[:space:]]|$$)' "$$OPENSSL_VERSION_HEADER" || { echo "Target OpenSSL version macros are unavailable" >&2; exit 1; }; \
-	printf '%s\\n' '#include <openssl/evp.h>' '#include <openssl/core_names.h>' '#include <openssl/params.h>' 'int main(void) { EVP_MAC *m = EVP_MAC_fetch(0, "HMAC", 0); EVP_MAC_free(m); return 0; }' > "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c"; \
+	printf '%s\n' '#include <openssl/evp.h>' '#include <openssl/core_names.h>' '#include <openssl/params.h>' 'int main(void) { EVP_MAC *m = EVP_MAC_fetch(0, "HMAC", 0); EVP_MAC_free(m); return 0; }' > "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c"; \
 	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -Werror -c "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c" -o "$(PKG_BUILD_DIR)/openssl-provider-api-probe.o" || { echo "Target OpenSSL lacks required provider EVP_MAC API" >&2; exit 1; }; \
 	WAPP_COMPILE_LOG="$(PKG_BUILD_DIR)/wapp-compile.log"; \
 	$(MAKE) -C $(PKG_BUILD_DIR)/wappd \
