@@ -177,7 +177,10 @@ jobs:
 
           require_package() {
             package="$1"
-            if ! find "$package_dir" -type f \( -name "${package}_*.apk" -o -name "${package}_*.ipk" \) -print -quit | grep -q .; then
+            if ! find "$package_dir" "$target_dir/packages" -type f \
+              \( -name "${package}_*.apk" -o -name "${package}-*.apk" \
+                 -o -name "${package}_*.ipk" -o -name "${package}-*.ipk" \) \
+              -print -quit | grep -q .; then
               echo "Required package artifact missing: $package" >&2
               return 1
             fi
@@ -194,7 +197,15 @@ jobs:
           test -f .config
           echo "N60 Pro sysupgrade image, boot artifacts, EasyMesh, datconf and MTK driver packages verified."
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
-          find "$package_dir" -type f \( -name 'easymesh-n60_*' -o -name 'datconf_*' -o -name 'datconf-lua_*' -o -name 'kmod-mt_wifi_*' -o -name 'kmod-conninfra_*' -o -name 'kmod-warp_*' -o -name 'kmod-mapfilter_*' \) -printf '%P\n' | sort
+          find "$package_dir" "$target_dir/packages" -type f \
+            \( -name 'easymesh-n60_*' -o -name 'easymesh-n60-*' \
+               -o -name 'datconf_*' -o -name 'datconf-*' \
+               -o -name 'datconf-lua_*' -o -name 'datconf-lua-*' \
+               -o -name 'kmod-mt_wifi_*' -o -name 'kmod-mt_wifi-*' \
+               -o -name 'kmod-conninfra_*' -o -name 'kmod-conninfra-*' \
+               -o -name 'kmod-warp_*' -o -name 'kmod-warp-*' \
+               -o -name 'kmod-mapfilter_*' -o -name 'kmod-mapfilter-*' \) \
+            -printf '%P\n' | sort
 
       - name: Upload firmware and build diagnostics
         if: always()
