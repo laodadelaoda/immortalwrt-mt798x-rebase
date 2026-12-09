@@ -9,6 +9,13 @@
   * @msg_cb: Callback function for unsolicited messages or %NULL if not used
   * Returns: 0 on success, -1 on error (send or receive failed), -2 on timeout
   *
+@@ -326,5 +326,5 @@
+ int mapd_interface_Set_Steer(struct mapd_interface_ctrl *ctrl,char *set_steer);
+-#ifndef MAP_6E_SUPPORT
++#if !defined(MAP_6E_SUPPORT) && !defined(MAPD_PREBUILT_6E_ABI_LAYOUT)
+ #define MAX_SET_BSS_INFO_NUM 58
+ #else
+ #define MAX_SET_BSS_INFO_NUM 99
 @@ -364,7 +364,7 @@
  int mapd_interface_sp_move_rule_backward(struct mapd_interface_ctrl *ctrl,
  	unsigned char idx);
