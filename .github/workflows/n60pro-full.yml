@@ -107,6 +107,28 @@ jobs:
       - name: Download sources
         run: make -j"$(nproc)" download
 
+      - name: EasyMesh Quick build (clean package build)
+        id: quick
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          make package/mtk/applications/easymesh-n60/clean V=s 2>&1 | tee quick.log
+          quick_status=${PIPESTATUS[0]}
+          if [ "$quick_status" -eq 0 ]; then
+            make package/mtk/applications/easymesh-n60/compile V=s 2>&1 | tee -a quick.log
+            quick_status=${PIPESTATUS[0]}
+          fi
+          printf '%s\n' "$quick_status" > quick.exit
+          exit "$quick_status"
+
+      - name: Diagnose EasyMesh Quick failure
+        if: failure() && steps.quick.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          python3 scripts/patch-diagnostics.py quick.log --build-exit-file quick.exit
+          echo "EasyMesh Quick failed. Inspect the first error in quick.log and patch-diagnostics.md."
+
       - name: Full firmware build
         id: build
         shell: bash
@@ -118,34 +140,58 @@ jobs:
           printf '%s\n' "$build_status" > build.exit
           exit "$build_status"
 
-      - name: Diagnose the first build failure (failure only)
+      - name: Diagnose the first Full Build failure
         if: failure() && steps.build.outcome == 'failure'
         continue-on-error: true
         run: |
           python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
-          echo "Build failed. Review build.log and patch-diagnostics.md; unrelated audit checks are not run."
+          echo "Full Build failed. Inspect the first error in build.log and patch-diagnostics.md."
 
-      - name: Verify N60 Pro firmware outputs
+      - name: Verify N60 Pro firmware and required components
         shell: bash
         run: |
           set -euo pipefail
           target_dir="bin/targets/mediatek/filogic"
+          package_dir="bin/packages"
           test -d "$target_dir"
+          test -d "$package_dir"
+
           find "$target_dir" -maxdepth 1 -type f -name '*netcore_n60-pro*sysupgrade.itb' -print -quit | grep -q .
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \) -print -quit | grep -q .
           find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
-          test -f .config
-          echo "N60 Pro sysupgrade image and boot artifacts verified."
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
 
-      - name: Upload firmware and failure logs
+          require_package() {
+            package="$1"
+            if ! find "$package_dir" -type f \( -name "${package}_*.apk" -o -name "${package}_*.ipk" \) -print -quit | grep -q .; then
+              echo "Required package artifact missing: $package" >&2
+              return 1
+            fi
+          }
+
+          require_package easymesh-n60
+          require_package datconf
+          require_package datconf-lua
+          require_package kmod-mt_wifi
+          require_package kmod-conninfra
+          require_package kmod-warp
+          require_package kmod-mapfilter
+
+          test -f .config
+          echo "N60 Pro sysupgrade image, boot artifacts, EasyMesh, datconf and MTK driver packages verified."
+          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*' -o -name 'preloader.bin' -o -name 'bl31-uboot.fip' \) -printf '%f\n' | sort
+          find "$package_dir" -type f \( -name 'easymesh-n60_*' -o -name 'datconf_*' -o -name 'datconf-lua_*' -o -name 'kmod-mt_wifi_*' -o -name 'kmod-conninfra_*' -o -name 'kmod-warp_*' -o -name 'kmod-mapfilter_*' \) -printf '%P\n' | sort
+
+      - name: Upload firmware and build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: n60pro-full-firmware-and-build-log-${{ github.sha }}
           path: |
             bin/targets/mediatek/filogic/
+            bin/packages/
             .config
+            quick.log
+            quick.exit
             build.log
             build.exit
             patch-diagnostics.md
