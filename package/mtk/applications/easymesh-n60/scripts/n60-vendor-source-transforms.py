@@ -118,7 +118,7 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
     # tree. Treat this as an idempotent transformation: detect the one reset
     # at Controller-guard scope instead of appending another copy each time.
     reset_stmt = indent + "wapp->dpp->dpp_allowed_roles = 0;"
-    reset_re = re.compile(r"(?m)^" + re.escape(reset_stmt) + r"[ \\t]*$")
+    reset_re = re.compile(r"(?m)^" + re.escape(reset_stmt) + r"[ \t]*$")
     existing = list(reset_re.finditer(transition))
     require(len(existing) <= 1,
             "duplicate unconditional Controller role resets already exist")
@@ -132,17 +132,15 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
         # Replace the previous generated comment (or add the canonical one)
         # without moving the reset or changing either optional cleanup block.
         prior = transition[:statement.start()]
-        comment_re = re.compile(
-            r"(?m)^" + re.escape(indent) +
-            r"/\\*[^\\n]*\\n" + re.escape(indent) +
-            r" \\*[^\\n]*\\*/\\n$"
-        )
-        comment_match = comment_re.search(prior)
-        if comment_match:
-            prior = prior[:comment_match.start()]
+        prior_lines = prior.splitlines(keepends=True)
+        if (len(prior_lines) >= 2 and
+                prior_lines[-2].startswith(indent + "/*") and
+                prior_lines[-1].startswith(indent + " *") and
+                prior_lines[-1].rstrip().endswith("*/")):
+            prior = "".join(prior_lines[:-2])
         transition = prior + reset_comment + transition[statement.start():]
     else:
-        reset = reset_comment + indent + "wapp->dpp->dpp_allowed_roles = 0;\\n"
+        reset = reset_comment + indent + "wapp->dpp->dpp_allowed_roles = 0;\n"
         transition = transition[:close.start()] + reset + transition[close.start():]
     event = event[:guard.start()] + transition + event[next_role_init.start():]
     source = source[:case_start] + event + source[case_end:]
