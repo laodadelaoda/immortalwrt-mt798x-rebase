@@ -127,30 +127,27 @@ def enforce_map_controller_role_reset(wapp: Path) -> None:
         indent + "/* A Controller role change must not depend on an active\n" +
         indent + " * Enrollee chirp or onboarding session. */\n"
     )
-    if existing and transition[:existing[0].start()].endswith(reset_comment):
-        require(transition.count(reset_comment) == 1 and
-                transition.count(reset_stmt) == 1,
-                "canonical Controller reset comment or statement is duplicated")
+    if (existing and transition[:existing[0].start()].endswith(reset_comment) and
+            transition.count(reset_comment) == 1 and
+            transition.count(reset_stmt) == 1):
         print("TRANSFORM PASS: Controller role reset already canonical; source unchanged")
         return
     if existing:
-        statement = existing[0]
-        # Replace the previous generated comment (or add the canonical one)
-        # without moving the reset or changing either optional cleanup block.
-        prior = transition[:statement.start()]
-        prior_lines = prior.splitlines(keepends=True)
-        if (prior_lines and
-                prior_lines[-1].startswith(indent + "/*") and
-                prior_lines[-1].rstrip().endswith("*/")):
-            prior = "".join(prior_lines[:-1])
-        elif (len(prior_lines) >= 2 and
-              prior_lines[-2].startswith(indent + "/*") and
-              prior_lines[-1].startswith(indent + " *") and
-              prior_lines[-1].rstrip().endswith("*/")):
-            prior = "".join(prior_lines[:-2])
-        transition = prior + reset_comment + transition[statement.start():]
+        # Canonicalize the explanatory comment in-place. Earlier versions could
+        # leave an extra identical comment behind; the second finalize pass then
+        # rejected the tree instead of repairing it. Preserve the reset statement
+        # and both optional cleanup blocks, but retain exactly one adjacent comment.
+        transition = transition.replace(reset_comment, "")
+        statement = reset_re.search(transition)
+        require(statement is not None and len(reset_re.findall(transition)) == 1,
+                "Controller role reset statement is ambiguous during canonicalization")
+        transition = (transition[:statement.start()] + reset_comment +
+                      transition[statement.start():])
+        require(transition.count(reset_comment) == 1 and
+                len(reset_re.findall(transition)) == 1,
+                "Controller role reset comment/statement canonicalization failed")
     else:
-        reset = reset_comment + indent + "wapp->dpp->dpp_allowed_roles = 0;\n"
+        reset = reset_comment + indent + "wapp->dpp->dpp_allowed_roles = 0;\\n"
         transition = transition[:close.start()] + reset + transition[close.start():]
     event = event[:guard.start()] + transition + event[next_role_init.start():]
     source = source[:case_start] + event + source[case_end:]
