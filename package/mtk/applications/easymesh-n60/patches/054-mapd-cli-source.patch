@@ -56,3 +56,4 @@
  	ret = mapd_interface_sp_get_rule(ctrl, index_org, buf, &buf_len);
  	if (!ret) {
  		printf("%s\n", buf);
+ 	}
