@@ -1,6 +1,6 @@
 --- a/wappd/map/map_1905.c
 +++ b/wappd/map/map_1905.c
-@@ -6327,6 +6327,12 @@
+@@ -6327,4 +6327,10 @@
  		case WAPP_UPDATE_MAP_DEVICE_ROLE:
  			wapp->map->my_map_dev_role=map_msg->body[0];
 +			/* Keep WAPP's agent-only state synchronized with MAPD role changes. */
