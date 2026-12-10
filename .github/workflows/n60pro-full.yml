@@ -12,10 +12,10 @@ on:
           - full
   push:
     branches:
-      - n60pro-25.12-chasey-latest-easymesh
+      - n60pro-25.12-chasey-latest-easymesh-auto-full
   pull_request:
     branches:
-      - n60pro-25.12-chasey-latest-easymesh
+      - n60pro-25.12-chasey-latest-easymesh-auto-full
 
 permissions:
   actions: read
