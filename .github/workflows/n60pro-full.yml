@@ -99,51 +99,6 @@ jobs:
       - name: Download sources
         run: make -j"$(nproc)" download
 
-      - name: Prepare OpenWrt host tools for Quick build
-        shell: bash
-        run: |
-          set -euo pipefail
-          make -j"$(nproc)" tools/install V=s 2>&1 | tee host-tools.log
-          test -x staging_dir/host/bin/sed
-
-      - name: Prepare target toolchain for standalone Quick build
-        shell: bash
-        run: |
-          set -euo pipefail
-          make -j"$(nproc)" toolchain/install V=s 2>&1 | tee toolchain.log
-          find staging_dir/toolchain-* -name 'libgcc_s.so*' -print -quit | grep -q .
-
-      - name: Prepare target kernel and modules for Quick dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          make -j"$(nproc)" target/linux/compile V=s 2>&1 | tee kernel.log
-          kernel_config="$(find build_dir/target-* -path '*/linux-*/.config' -type f -print -quit)"
-          test -n "$kernel_config"
-          test -s "$kernel_config"
-
-      - name: EasyMesh Quick build (clean package build)
-        id: quick
-        shell: bash
-        run: |
-          set +e
-          set -o pipefail
-          make package/mtk/applications/easymesh-n60/clean V=s 2>&1 | tee quick.log
-          quick_status=${PIPESTATUS[0]}
-          if [ "$quick_status" -eq 0 ]; then
-            make package/mtk/applications/easymesh-n60/compile V=s 2>&1 | tee -a quick.log
-            quick_status=${PIPESTATUS[0]}
-          fi
-          printf '%s\n' "$quick_status" > quick.exit
-          exit "$quick_status"
-
-      - name: Diagnose EasyMesh Quick failure
-        if: failure() && steps.quick.outcome == 'failure'
-        continue-on-error: true
-        run: |
-          python3 scripts/patch-diagnostics.py quick.log --build-exit-file quick.exit
-          echo "EasyMesh Quick failed. Inspect the first error in quick.log and patch-diagnostics.md."
-
       - name: Full firmware build
         id: build
         shell: bash
@@ -216,11 +171,6 @@ jobs:
             bin/targets/mediatek/filogic/
             bin/packages/
             .config
-            host-tools.log
-            toolchain.log
-            kernel.log
-            quick.log
-            quick.exit
             build.log
             build.exit
             patch-diagnostics.md
