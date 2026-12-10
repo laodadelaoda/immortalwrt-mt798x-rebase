@@ -66,7 +66,7 @@ def enforce_map_dpp_error_propagation(wapp: Path) -> None:
         "if (wapp->map && (wapp->map->map_version == DEV_TYPE_R3)\n"
         "\t\t\t\t&& (wapp->map->TurnKeyEnable == 1)) {\n"
         "\t\t\t\tif (dpp_read_config_file_for_connection(wapp) < 0) {\n"
-        "\t\t\t\t\tDBGPRINT(RT_DEBUG_ERROR, \"[%s] DPP configuration parsing failed\n\", __func__);\n"
+        "\t\t\t\t\tDBGPRINT(RT_DEBUG_ERROR, \"[%s] DPP configuration parsing failed\\n\", __func__);\n"
         "\t\t\t\t\tret = MAP_ERROR;\n"
         "\t\t\t\t\tbreak;\n"
         "\t\t\t\t}\n"
