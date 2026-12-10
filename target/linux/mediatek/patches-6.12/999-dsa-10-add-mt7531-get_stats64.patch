@@ -32,7 +32,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 index 5331379..796dd08 100644
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -794,6 +794,66 @@ mt7530_get_sset_count(struct dsa_switch *ds, int port, int sset)
+@@ -808,6 +808,66 @@ mt7530_get_sset_count(struct dsa_switch *ds, int port, int sset)
  	return ARRAY_SIZE(mt7530_mib);
  }
  
@@ -99,7 +99,7 @@ index 5331379..796dd08 100644
  static int
  mt7530_set_ageing_time(struct dsa_switch *ds, unsigned int msecs)
  {
-@@ -3193,6 +3253,7 @@ const struct dsa_switch_ops mt7530_switch_ops = {
+@@ -3134,6 +3194,7 @@ const struct dsa_switch_ops mt7530_switch_ops = {
  	.get_strings		= mt7530_get_strings,
  	.get_ethtool_stats	= mt7530_get_ethtool_stats,
  	.get_sset_count		= mt7530_get_sset_count,

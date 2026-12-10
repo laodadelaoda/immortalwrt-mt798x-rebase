@@ -1,0 +1,11 @@
+--- a/libmapd/include/mapd_interface_ctrl.h
++++ b/libmapd/include/mapd_interface_ctrl.h
+@@ -367,7 +367,7 @@
+ int mapd_interface_sp_move_rule_forward(struct mapd_interface_ctrl *ctrl,
+ 	unsigned char idx);
+ int mapd_interface_sp_get_rule(struct mapd_interface_ctrl *ctrl, unsigned char idx, char *rule_buf,
+-	int *rule_buf_len);
++	size_t *rule_buf_len);
+ int mapd_interface_sp_enable_dynamic_rule(struct mapd_interface_ctrl *ctrl,
+ 	unsigned char enable, unsigned char prior);
+ int mapd_interface_sp_set_dscp_tbl(struct mapd_interface_ctrl *ctrl,

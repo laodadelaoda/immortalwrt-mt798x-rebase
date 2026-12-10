@@ -26,7 +26,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 index c60e22ea270e1..d66d926a71e16 100644
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -185,14 +185,18 @@ mt7530_mii_read(struct mt7530_priv *priv, u32 reg)
+@@ -213,14 +213,18 @@ mt7530_mii_read(struct mt7530_priv *priv, u32 reg)
  	return val;
  }
  
@@ -47,7 +47,7 @@ index c60e22ea270e1..d66d926a71e16 100644
  }
  
  static u32
-@@ -249,7 +253,9 @@ mt7530_fdb_cmd(struct mt7530_priv *priv, enum mt7530_fdb_cmd cmd, u32 *rsp)
+@@ -277,7 +281,9 @@ mt7530_fdb_cmd(struct mt7530_priv *priv, enum mt7530_fdb_cmd cmd, u32 *rsp)
  
  	/* Set the command operating upon the MAC address entries */
  	val = ATC_BUSY | ATC_MAT(0) | cmd;
@@ -58,7 +58,7 @@ index c60e22ea270e1..d66d926a71e16 100644
  
  	mt7530_mutex_lock(priv);
  
-@@ -1632,7 +1638,9 @@ mt7530_vlan_cmd(struct mt7530_priv *priv, enum mt7530_vlan_cmd cmd, u16 vid)
+@@ -1425,7 +1431,9 @@ mt7530_vlan_cmd(struct mt7530_priv *priv, enum mt7530_vlan_cmd cmd, u16 vid)
  	int ret;
  
  	val = VTCR_BUSY | VTCR_FUNC(cmd) | vid;

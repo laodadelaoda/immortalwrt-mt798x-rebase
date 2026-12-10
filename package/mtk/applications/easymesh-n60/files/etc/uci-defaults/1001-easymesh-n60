@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+
+DAT0=/etc/wireless/mediatek/mt7986-ax6000.dbdc.b0.dat
+DAT1=/etc/wireless/mediatek/mt7986-ax6000.dbdc.b1.dat
+MAPD=/etc/map/mapd_cfg
+P1905=/etc/map/1905d.cfg
+
+for f in "$DAT0" "$DAT1"; do
+    [ -f "$f" ] || continue
+    sed -i 's/^MapMode=0$/MapMode=1/' "$f"
+done
+
+# These files are installed by easymesh-n60. Fail visibly instead of
+# attempting the obsolete /etc/map/mapd.cfg fallback.
+if [ ! -f "$MAPD" ] || [ ! -f "$P1905" ]; then
+    logger -t easymesh "required MAP configuration missing: $MAPD or $P1905"
+    exit 1
+fi
+
+set_value() {
+    file="$1"
+    key="$2"
+    value="$3"
+    if grep -q "^${key}=" "$file"; then
+        sed -i "s|^${key}=.*|${key}=${value}|" "$file"
+    else
+        printf '%s=%s\n' "$key" "$value" >> "$file"
+    fi
+}
+
+# Preserve the vendor default: DeviceRole=0 enables MAPD's native
+# automatic Controller/Agent role detection. Explicit 1 (Controller)
+# and 2 (Agent) selections remain supported.
+if ! grep -Eq '^DeviceRole=[012]$' "$MAPD"; then
+    set_value "$MAPD" DeviceRole 0
+fi
+device_role="$(sed -n 's/^DeviceRole=//p' "$MAPD" | tail -n 1)"
+case "$device_role" in
+    1)
+        set_value "$P1905" map_root 1
+        set_value "$P1905" map_agent 0
+        ;;
+    0|2)
+        # Auto starts P1905 in Agent state; MAPD's native election may
+        # promote it to Controller after topology/role detection.
+        set_value "$P1905" map_root 0
+        set_value "$P1905" map_agent 1
+        ;;
+    *)
+        logger -t easymesh "invalid DeviceRole=$device_role in $MAPD; restoring vendor Auto default"
+        set_value "$MAPD" DeviceRole 0
+        set_value "$P1905" map_root 0
+        set_value "$P1905" map_agent 1
+        ;;
+esac
+
+/etc/init.d/easymesh enable
+
+exit 0

@@ -1,0 +1,167 @@
+--- a/mapd/mapd_interface/mapd_interface_ctrl.c
++++ b/mapd/mapd_interface/mapd_interface_ctrl.c
+@@ -129,7 +129,13 @@
+     const char *_cmd;
+     char *cmd_buf = NULL;
+     size_t _cmd_len;
++    size_t reply_capacity;
+ 
++    if (!ctrl || ctrl->s < 0 || !cmd || !reply || !reply_len ||
++        *reply_len == 0)
++        return -1;
++
++    reply_capacity = *reply_len;
+     _cmd = cmd;
+     _cmd_len = cmd_len;
+     errno = 0;
+@@ -170,7 +176,7 @@
+         if (res < 0)
+             return res;
+         if (FD_ISSET(ctrl->s, &rfds)) {
+-            res = recv(ctrl->s, reply, *reply_len, 0);
++            res = recv(ctrl->s, reply, reply_capacity, 0);
+             if (res < 0)
+                 return res;
+             if (res > 0 && reply[0] == '<') {
+@@ -179,11 +185,13 @@
+                  * request. Use msg_cb to report this to the
+                  * caller. */
+                 if (msg_cb) {
+-                    /* Make sure the message is nul terminated. */
+-                    if ((size_t) res == *reply_len)
+-                        res = (*reply_len) - 1;
+-                    reply[res] = '\0';
+-                    msg_cb(reply, res);
++                    size_t msg_len = (size_t) res;
++
++                    /* Reserve one byte for the callback's NUL terminator. */
++                    if (msg_len >= reply_capacity)
++                        msg_len = reply_capacity - 1;
++                    reply[msg_len] = '\0';
++                    msg_cb(reply, msg_len);
+                 }
+                 continue;
+             }
+@@ -228,8 +236,13 @@
+ int mapd_interface_ctrl_recv(struct mapd_interface_ctrl *ctrl, char *reply, size_t *reply_len)
+ {
+ 	int res;
++	size_t reply_capacity;
+ 
+-	res = recv(ctrl->s, reply, *reply_len, 0);
++	if (!ctrl || ctrl->s < 0 || !reply || !reply_len || *reply_len == 0)
++		return -1;
++	reply_capacity = *reply_len;
++
++	res = recv(ctrl->s, reply, reply_capacity, 0);
+ 	if (res < 0)
+ 		return res;
+ 	*reply_len = res;
+@@ -1114,8 +1127,9 @@
+ int mapd_interface_sp_add_rule(struct mapd_interface_ctrl *ctrl, char *str_rule, int len)
+ {
+ 	char *cmd = NULL;
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 
+ 	cmd = os_malloc(len + 13);
+ 
+@@ -1150,8 +1164,9 @@
+ int mapd_interface_sp_set_rule(struct mapd_interface_ctrl *ctrl, char *str_rule, int len)
+ {
+ 	char *cmd = NULL;
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 
+ 	cmd = os_malloc(len + 13);
+ 
+@@ -1185,8 +1200,9 @@
+ 
+ int mapd_interface_sp_rm_rule(struct mapd_interface_ctrl *ctrl, unsigned char idx)
+ {
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 	char cmd[32] = {0x00};
+ 
+ 	ret = os_snprintf(cmd, sizeof(cmd), "sp_rm_rule %d", idx);
+@@ -1205,8 +1221,9 @@
+ int mapd_interface_sp_reorder_rule(struct mapd_interface_ctrl *ctrl,
+ 	unsigned char org_idx, unsigned char new_idx)
+ {
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 	char cmd[32] = {0x00};
+ 
+ 	ret = os_snprintf(cmd, sizeof(cmd), "sp_reorder_rule %d %d", org_idx, new_idx);
+@@ -1225,8 +1242,9 @@
+ int mapd_interface_sp_move_rule_forward(struct mapd_interface_ctrl *ctrl,
+ 	unsigned char idx)
+ {
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 	char cmd[32] = {0x00};
+ 
+ 	ret = os_snprintf(cmd, sizeof(cmd), "sp_move_rule_forward %d", idx);
+@@ -1245,8 +1263,9 @@
+ int mapd_interface_sp_move_rule_backward(struct mapd_interface_ctrl *ctrl,
+ 	unsigned char idx)
+ {
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 	char cmd[32] = {0x00};
+ 
+ 	ret = os_snprintf(cmd, sizeof(cmd), "sp_move_rule_backward %d", idx);
+@@ -1263,7 +1282,7 @@
+ }
+ 
+ int mapd_interface_sp_get_rule(struct mapd_interface_ctrl *ctrl, unsigned char idx, char *rule_buf,
+-	int *rule_buf_len)
++	size_t *rule_buf_len)
+ {
+ 	int ret = 0;
+ 	char cmd[32] = {0x00};
+@@ -1281,8 +1300,9 @@
+ int mapd_interface_sp_enable_dynamic_rule(struct mapd_interface_ctrl *ctrl,
+ 	unsigned char enable, unsigned char prior)
+ {
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 	char cmd[32] = {0x00};
+ 
+ 	ret = os_snprintf(cmd, sizeof(cmd), "sp_enable_dynamic_rule %d %d", enable, prior);
+@@ -1302,8 +1322,9 @@
+ 	char *dscp_tbl)
+ {
+ 	char *cmd = NULL;
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 
+ 	cmd = os_malloc(os_strlen(dscp_tbl) + 17);
+ 
+@@ -1337,8 +1358,9 @@
+ 
+ int mapd_interface_sp_config_done(struct mapd_interface_ctrl *ctrl)
+ {
+-	int ret = 0, reply_len = 8;
++	int ret = 0;
+ 	char reply[8] = {0x00};
++	size_t reply_len = sizeof(reply);
+ 	char cmd[32] = {0x00};
+ 
+ 	ret = os_snprintf(cmd, sizeof(cmd), "sp_done");

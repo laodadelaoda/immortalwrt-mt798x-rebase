@@ -40,7 +40,7 @@ take effect until a network restart was triggered in user space.
 
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -5733,11 +5733,42 @@ static void mtk_uninit(struct net_device
+@@ -5737,11 +5737,42 @@ static void mtk_uninit(struct net_device
  	mtk_rx_irq_disable(eth, ~0);
  }
  
@@ -84,7 +84,7 @@ take effect until a network restart was triggered in user space.
  	int i;
  
  	old_mtu = dev->mtu;
-@@ -5756,12 +5787,21 @@ static int mtk_change_mtu(struct net_dev
+@@ -5760,12 +5791,21 @@ static int mtk_change_mtu(struct net_dev
  	for (i = 0; i < ARRAY_SIZE(eth->ppe); i++)
  		mtk_ppe_update_mtu(eth->ppe[i], max_mtu);
  
@@ -106,7 +106,7 @@ take effect until a network restart was triggered in user space.
  	return 0;
  }
  
-@@ -6045,10 +6085,12 @@ static int mtk_cleanup(struct mtk_eth *e
+@@ -6049,10 +6089,12 @@ static int mtk_cleanup(struct mtk_eth *e
  {
  	mtk_sgmii_destroy(eth);
  	mtk_unreg_dev(eth);
@@ -120,7 +120,7 @@ take effect until a network restart was triggered in user space.
  	return 0;
  }
  
-@@ -7207,6 +7249,7 @@ static int mtk_probe(struct platform_dev
+@@ -7211,6 +7253,7 @@ static int mtk_probe(struct platform_dev
  
  	eth->msg_enable = netif_msg_init(mtk_msg_level, MTK_DEFAULT_MSG_ENABLE);
  	INIT_WORK(&eth->pending_work, mtk_pending_work);

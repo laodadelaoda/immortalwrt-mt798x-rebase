@@ -4,6 +4,9 @@
 # See /LICENSE for more information.
 
 include $(TOPDIR)/rules.mk
+
+# Keep native OpenWrt package patching as strict as Vendor Audit.
+export PATCH := patch --fuzz=0
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=mt_wifi
@@ -32,10 +35,11 @@ PKG_SOURCE:=mt79xx_20250408-705eb4.tar.xz
 PKG_SOURCE_URL:=$(REPO_URL)
 PKG_HASH:=b029d7b43c498193092dc6a3c857361c8835ce34bb306561c550ac0539784a78
 PKG_VERSION:=7.6.7.3
+PKG_RELEASE:=2
 PATCH_DIR:=patches-7673
 endif
 
-PKG_BUILD_DEPENDS:=warp
+PKG_BUILD_DEPENDS:=warp conninfra
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)
 PKG_KCONFIG:= \
@@ -314,10 +318,21 @@ define KernelPackage/mt_wifi/config
 endef
 
 define Build/Compile
+	@test -s "$(KERNEL_BUILD_DIR)/symvers/warp.symvers" || { \
+		echo "ERROR: WARP symvers export is missing; mt_wifi warp_proxy dependency is incomplete."; \
+		exit 1; \
+	}
+	@if [ "$(CONFIG_MTK_CONNINFRA_APSOC)" = "y" ]; then \
+		test -s "$(KERNEL_BUILD_DIR)/symvers/conninfra.symvers" || { \
+			echo "ERROR: conninfra symvers export is missing; build dependency closure is incomplete."; \
+			exit 1; \
+		}; \
+	fi
 	+$(MAKE) $(PKG_JOBS) -C "$(LINUX_DIR)" \
 		$(KERNEL_MAKE_FLAGS) \
 		M="$(PKG_BUILD_DIR)/mt_wifi_ap" \
 		LINUX_DIR="$(KERNEL_BUILD_DIR)" \
+		KBUILD_EXTRA_SYMBOLS="$(KERNEL_BUILD_DIR)/symvers/warp.symvers $(if $(CONFIG_MTK_CONNINFRA_APSOC),$(KERNEL_BUILD_DIR)/symvers/conninfra.symvers)" \
 		$(foreach c, $(PKG_KCONFIG),$(if $(CONFIG_MTK_$c),CONFIG_$(c)=$(CONFIG_MTK_$(c)))) \
 		modules
 endef

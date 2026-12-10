@@ -209,7 +209,7 @@ index fb7be4b..2484792 100644
  	mtk_rx_clean(eth, &eth->rx_ring_qdma, false);
  
  	if (eth->hwlro) {
-@@ -5460,9 +5462,30 @@ static int mtk_sgmii_init(struct mtk_eth *eth)
+@@ -5464,9 +5466,30 @@ static int mtk_sgmii_init(struct mtk_eth *eth)
  	return 0;
  }
  
@@ -241,7 +241,7 @@ index fb7be4b..2484792 100644
  	struct device_node *mac_np;
  	struct mtk_eth *eth;
  	int err, i;
-@@ -5482,20 +5505,6 @@ static int mtk_probe(struct platform_device *pdev)
+@@ -5486,20 +5509,6 @@ static int mtk_probe(struct platform_device *pdev)
  	if (MTK_HAS_CAPS(eth->soc->caps, MTK_SOC_MT7628))
  		eth->ip_align = NET_IP_ALIGN;
  
@@ -262,7 +262,7 @@ index fb7be4b..2484792 100644
  	if (MTK_HAS_CAPS(eth->soc->caps, MTK_36BIT_DMA)) {
  		err = dma_set_mask(&pdev->dev, DMA_BIT_MASK(36));
  		if (!err)
-@@ -5572,15 +5581,19 @@ static int mtk_probe(struct platform_device *pdev)
+@@ -5576,15 +5585,19 @@ static int mtk_probe(struct platform_device *pdev)
  			goto err_destroy_sgmii;
  		}
  		if (MTK_HAS_CAPS(eth->soc->caps, MTK_SRAM)) {

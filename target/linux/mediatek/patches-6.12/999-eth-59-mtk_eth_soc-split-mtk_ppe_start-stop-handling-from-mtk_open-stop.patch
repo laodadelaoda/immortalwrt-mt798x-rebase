@@ -46,7 +46,7 @@ diff --git a/drivers/net/ethernet/mediatek/mtk_eth_soc.c b/drivers/net/ethernet/
 index a82bfab..95cfe45 100644
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -4810,9 +4810,6 @@ static int mtk_open(struct net_device *dev)
+@@ -4814,9 +4814,6 @@ static int mtk_open(struct net_device *dev)
  		if (err)
  			return err;
  
@@ -56,7 +56,7 @@ index a82bfab..95cfe45 100644
  		for (i = 0; i < MTK_MAX_DEVS; i++) {
  			if (!eth->netdev[i])
  				continue;
-@@ -4994,9 +4991,6 @@ static int mtk_stop(struct net_device *dev)
+@@ -4998,9 +4995,6 @@ static int mtk_stop(struct net_device *dev)
  
  	mtk_dma_free(eth);
  
@@ -66,7 +66,7 @@ index a82bfab..95cfe45 100644
  	return 0;
  }
  
-@@ -6124,6 +6118,9 @@ static void mtk_pending_work(struct work_struct *work)
+@@ -6128,6 +6122,9 @@ static void mtk_pending_work(struct work_struct *work)
  		__set_bit(i, &restart);
  	}
  
@@ -76,7 +76,7 @@ index a82bfab..95cfe45 100644
  	usleep_range(15000, 16000);
  
  	if (eth->dev->pins)
-@@ -6131,6 +6128,9 @@ static void mtk_pending_work(struct work_struct *work)
+@@ -6135,6 +6132,9 @@ static void mtk_pending_work(struct work_struct *work)
  				     eth->dev->pins->default_state);
  	mtk_hw_init(eth, true);
  
@@ -86,7 +86,7 @@ index a82bfab..95cfe45 100644
  	/* restart DMA and enable IRQs */
  	for (i = 0; i < MTK_MAX_DEVS; i++) {
  		if (!eth->netdev[i] || !test_bit(i, &restart))
-@@ -7562,6 +7562,9 @@ static int mtk_probe(struct platform_device *pdev)
+@@ -7566,6 +7566,9 @@ static int mtk_probe(struct platform_device *pdev)
  		err = mtk_ppe_internal_debugfs_init(eth);
  		if (err)
  			goto err_deinit_ppe;
@@ -96,7 +96,7 @@ index a82bfab..95cfe45 100644
  	}
  
  	/* we run 2 devices on the same DMA ring so we need a dummy device
-@@ -7662,6 +7665,9 @@ static void mtk_remove(struct platform_device *pdev)
+@@ -7677,6 +7680,9 @@ static void mtk_remove(struct platform_device *pdev)
  			mtk_usxgmii_pcs_put(mac->usxgmii_pcs);
  	}
  
