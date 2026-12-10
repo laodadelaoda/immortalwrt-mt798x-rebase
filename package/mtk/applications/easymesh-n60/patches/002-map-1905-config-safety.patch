@@ -1,4 +1,15 @@
 --- a/wappd/map/map_1905.c
+@@ -6327,6 +6327,12 @@
+ 		case WAPP_UPDATE_MAP_DEVICE_ROLE:
+ 			wapp->map->my_map_dev_role=map_msg->body[0];
++			/* Keep WAPP's agent-only state synchronized with MAPD role changes. */
++			if (wapp->map->my_map_dev_role == DEVICE_ROLE_CONTROLLER)
++				wapp->map->is_agnt = 0;
++			else if (wapp->map->my_map_dev_role == DEVICE_ROLE_AGENT ||
++				 wapp->map->my_map_dev_role == DEVICE_ROLE_UNCONFIGURED)
++				wapp->map->is_agnt = 1;
+ #ifdef MAP_R3
+ 			char value[10] = {0};
 +++ b/wappd/map/map_1905.c
 @@ -35,6 +35,7 @@
   * any receiver's applicable license agreements with MediaTek Inc.
