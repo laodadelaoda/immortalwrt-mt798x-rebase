@@ -29,10 +29,33 @@ set_value() {
     fi
 }
 
-# N60 Pro is provisioned as the wired EasyMesh Root / Controller.
-set_value "$MAPD" DeviceRole 1
-set_value "$P1905" map_root 1
-set_value "$P1905" map_agent 0
+# Keep the factory default as the wired Root / Controller, but honor an
+# explicit vendor DeviceRole=0 (automatic) or DeviceRole=2 (fixed Agent).
+if ! grep -Eq '^DeviceRole=[012]
+
+/etc/init.d/easymesh enable
+
+exit 0
+ "$MAPD"; then
+    set_value "$MAPD" DeviceRole 1
+fi
+device_role="$(sed -n 's/^DeviceRole=//p' "$MAPD" | tail -n 1)"
+case "$device_role" in
+    1)
+        set_value "$P1905" map_root 1
+        set_value "$P1905" map_agent 0
+        ;;
+    0|2)
+        set_value "$P1905" map_root 0
+        set_value "$P1905" map_agent 1
+        ;;
+    *)
+        logger -t easymesh "invalid DeviceRole=$device_role in $MAPD; restoring Controller default"
+        set_value "$MAPD" DeviceRole 1
+        set_value "$P1905" map_root 1
+        set_value "$P1905" map_agent 0
+        ;;
+esac
 
 /etc/init.d/easymesh enable
 
