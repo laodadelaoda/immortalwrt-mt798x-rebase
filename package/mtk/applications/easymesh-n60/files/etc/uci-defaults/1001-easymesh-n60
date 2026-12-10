@@ -31,12 +31,7 @@ set_value() {
 
 # Keep the factory default as the wired Root / Controller, but honor an
 # explicit vendor DeviceRole=0 (automatic) or DeviceRole=2 (fixed Agent).
-if ! grep -Eq '^DeviceRole=[012]
-
-/etc/init.d/easymesh enable
-
-exit 0
- "$MAPD"; then
+if ! grep -Eq '^DeviceRole=[012]$' "$MAPD"; then
     set_value "$MAPD" DeviceRole 1
 fi
 device_role="$(sed -n 's/^DeviceRole=//p' "$MAPD" | tail -n 1)"
