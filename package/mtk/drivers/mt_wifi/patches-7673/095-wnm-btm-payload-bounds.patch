@@ -6,7 +6,7 @@
 @@ -55,3 +55,3 @@
 -	if (!net_dev || !peer_mac_addr || !btm_query)
 -		return;
--	if (btm_query_len > (0xFFFF - sizeof(struct wnm_event) - sizeof(struct btm_query_data)))
+-	if (btm_query_len > (0xFF - sizeof(*query_data)))
 +	if (!net_dev || !peer_mac_addr || (!btm_query && btm_query_len) ||
 +	    btm_query_len > MAX_MGMT_PKT_LEN ||
 +	    btm_query_len > 0xffU - sizeof(*query_data))
