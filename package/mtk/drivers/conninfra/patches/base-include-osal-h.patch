@@ -9,7 +9,7 @@
  void FlashWrite(char *name, unsigned char *p, unsigned long a, unsigned long b);
  
  unsigned int osal_strlen(const char *str);
-@@ -396,6 +396,7 @@
+@@ -396,5 +396,6 @@
  
  void osal_dump_thread_state(const unsigned char *name);
  void osal_op_history_init(struct osal_op_history *log_history, int queue_size);
