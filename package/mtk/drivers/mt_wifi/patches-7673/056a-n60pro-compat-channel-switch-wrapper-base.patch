@@ -25,14 +25,14 @@ upstream 057 can apply its complete validation and iteration fix unchanged.
  
 -				if ((UINT)len_subelement + 2 > ch_sw_wrp_len) {
 -					MTWF_DBG(NULL, DBG_CAT_CHN, CATCHN_CHN, DBG_LVL_ERROR,
--						"Insufficient CH SW WRAP len EID=%d!!\\n", *subelement);
+-						"Insufficient CH SW WRAP len EID=%d!!\n", *subelement);
 -					break;
 -				}
 -
  				if (*subelement == IE_WIDE_BW_CH_SWITCH) {
 -					if (len_subelement != sizeof(ie_list->cmm_ies.wb_info)) {
 -						MTWF_DBG(pAd, DBG_CAT_MLME, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
--							"Invalid wide bandwidth switch length=%u\\n", len_subelement);
+-							"Invalid wide bandwidth switch length=%u\n", len_subelement);
 -						break;
 -					}
  					subelement += 2;
@@ -40,7 +40,8 @@ upstream 057 can apply its complete validation and iteration fix unchanged.
 -						       sizeof(ie_list->cmm_ies.wb_info));
 +					NdisMoveMemory(&ie_list->cmm_ies.wb_info, subelement, len_subelement);
  					MTWF_DBG(pAd, DBG_CAT_MLME, DBG_SUBCAT_ALL, DBG_LVL_DEBUG,
- 						"%s:%d Rx IE_WIDE_BW_CH_SWITCH, width:%u, CCFS0:%u, CCFS1%u\\n", __func__,
+-						"%s:%d Rx IE_WIDE_BW_CH_SWITCH, width:%u, CCFS0:%u, CCFS1%u\\n", __func__,
++						"%s:%d Rx IE_WIDE_BW_CH_SWITCH, width:%u, CCFS0:%u, CCFS1%u\n", __func__,
  						__LINE__, ie_list->cmm_ies.wb_info.new_ch_width, ie_list->cmm_ies.wb_info.center_freq_1,
  						ie_list->cmm_ies.wb_info.center_freq_2);
  					break;
