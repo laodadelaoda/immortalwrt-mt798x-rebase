@@ -13,9 +13,11 @@ on:
   push:
     branches:
       - n60pro-25.12-chasey-easymesh
+      - n60pro-25.12-chasey-latest-easymesh-rebase-20261215
   pull_request:
     branches:
       - n60pro-25.12-chasey-easymesh
+      - n60pro-25.12-chasey-latest-easymesh-rebase-20261215
 
 permissions:
   actions: read
