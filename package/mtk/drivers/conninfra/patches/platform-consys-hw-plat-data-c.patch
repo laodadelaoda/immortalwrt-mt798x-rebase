@@ -1,0 +1,22 @@
+--- a/platform/consys_hw_plat_data.c
++++ b/platform/consys_hw_plat_data.c
+@@ -6,7 +6,7 @@
+ *                    E X T E R N A L   R E F E R E N C E S
+ ********************************************************************************
+ */
+-#include <linux/of_device.h>
++#include <linux/mod_devicetable.h>
+ 
+ #include "consys_hw.h"
+ 
+@@ -23,6 +23,10 @@
+ 		.compatible = "mediatek,mt7986-consys",
+ 		.data = (void*)&mt7986_plat_data,
+ 	},
++	{
++		.compatible = "mediatek,mt7986-wmac",
++		.data = (void*)&mt7986_plat_data,
++	},
+ 	{}
+ };
+ #endif

@@ -1,0 +1,23 @@
+--- a/mt_wifi/embedded/ap/ap_cfg.c
++++ b/mt_wifi/embedded/ap/ap_cfg.c
+@@ -15213,8 +15213,19 @@
+ 			}
+ 		}
+
+-		if (!isDuplicate)
++		if (!isDuplicate) {
++			/*
++			 * ACLAddEntry accepts a semicolon-separated batch. Do not
++			 * commit a partial batch when the table fills mid-request.
++			 */
++			if (pacl->Num >= (MAX_NUM_OF_ACL_LIST - 1)) {
++				MTWF_DBG(pAd, DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_WARN,
++					 "The AccessControlList is full; rejecting ACL batch.\n");
++				os_free_mem(pacl);
++				return FALSE;
++			}
+ 			NdisMoveMemory(pacl->Entry[pacl->Num++].Addr, &macAddr, MAC_ADDR_LEN);
++		}
+
+ 		if (pacl->Num == MAX_NUM_OF_ACL_LIST) {
+ 			MTWF_DBG(pAd, DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_WARN,
