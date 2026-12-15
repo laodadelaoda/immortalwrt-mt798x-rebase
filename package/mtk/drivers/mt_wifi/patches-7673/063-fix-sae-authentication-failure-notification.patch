@@ -16,11 +16,12 @@ Signed-off-by: chasey-dev <ellenyoung0912@gmail.com>
 ---
 --- a/mt_wifi/embedded/security/sae.c
 +++ b/mt_wifi/embedded/security/sae.c
-@@ -1184,6 +1184,7 @@ UCHAR sae_handle_auth(
+@@ -1192,6 +1192,7 @@ UCHAR sae_handle_auth(
  			break;
  		} else if (res == SAE_SILENTLY_DISCARDED) {
  			delete_sae_instance(pSaeIns);
 +			pSaeIns = NULL;
  			goto unfinished;
  		} else if (res != MLME_SUCCESS) {
+ 			if ((pSaeIns->state == SAE_NOTHING) || (pSaeIns->state == SAE_COMMITTED)) {
  			if ((pSaeIns->state == SAE_NOTHING) || (pSaeIns->state == SAE_COMMITTED)) {
