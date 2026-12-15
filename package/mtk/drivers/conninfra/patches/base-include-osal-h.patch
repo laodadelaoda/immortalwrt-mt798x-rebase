@@ -16,4 +16,3 @@
 +void osal_op_history_deinit(struct osal_op_history *log_history);
  void osal_op_history_save(struct osal_op_history *log_history, P_OSAL_OP pOp);
  void osal_op_history_print(struct osal_op_history *log_history, char *name);
-/*******************************************************************************
