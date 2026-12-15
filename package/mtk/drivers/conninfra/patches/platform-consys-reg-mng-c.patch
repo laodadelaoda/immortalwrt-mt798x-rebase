@@ -34,9 +34,7 @@
  	}
  
  	*value = (unsigned int)CONSYS_REG_READ(vir_addr) & mask;
-@@ -125,10 +129,10 @@
- {
- 	void __iomem *vir_addr = NULL;
+@@ -127,8 +132,8 @@
  
  	vir_addr = ioremap(addr, 0x100);
  	if (!vir_addr) {
