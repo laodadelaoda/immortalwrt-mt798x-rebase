@@ -34,7 +34,7 @@
  	}
  
  	*value = (unsigned int)CONSYS_REG_READ(vir_addr) & mask;
-@@ -125,10 +130,10 @@
+@@ -125,10 +129,10 @@
  {
  	void __iomem *vir_addr = NULL;
  
