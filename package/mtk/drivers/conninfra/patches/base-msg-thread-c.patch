@@ -2,7 +2,7 @@
 +++ b/base/msg_thread.c
 @@ -681,6 +681,12 @@
  	if (r) {
- 		pr_err("osal_thread_run(evt_thread 0x%p) fail(%d)\n",
+ 		pr_err("osal_thread_run(evt_thread 0x%p) fail(%d)\\n",
  				p_thread, r);
 +		osal_thread_destroy(p_thread);
 +		osal_op_history_deinit(&ctx->op_history);
@@ -13,7 +13,7 @@
  		return -2;
  	}
  	return r;
-@@ -697,5 +703,7 @@
+@@ -697,6 +703,8 @@
  		return -1;
  	}
  
@@ -21,3 +21,4 @@
 +
  	for (i = 0; i < MSG_THREAD_OP_BUF_SIZE; i++)
  		osal_signal_deinit(&(ctx->op_q_inst[i].signal));
+ 
