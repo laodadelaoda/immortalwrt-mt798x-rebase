@@ -8,7 +8,7 @@
  #include <linux/sched.h>
  #include <linux/sched/clock.h>
  #include <linux/kallsyms.h>
-@@ -98,4 +98,17 @@
+@@ -98,5 +98,20 @@
 -void FlashRead(char *name, unsigned char *value, unsigned long offset, unsigned long size)
 +int FlashRead(char *name, unsigned char *value, unsigned long offset, unsigned long size)
  {
