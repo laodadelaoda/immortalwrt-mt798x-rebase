@@ -8,7 +8,7 @@ PKG_NAME:=mapfilter
 PKG_VERSION:=7.6.7.3
 PKG_RELEASE:=1
 PKG_SOURCE:=mapfilter-96f2afed.tar.bz2
-PKG_SOURCE_URL:=https://raw.githubusercontent.com/immortalwrt-mt798x/immortalwrt/refs/heads/openwrt-21.02/dl
+PKG_SOURCE_URL:=https://github.com/laodadelaoda/immortalwrt-mt798x-rebase/releases/download/dl-sources-7.6.7.3
 PKG_HASH:=3928c6614b84e74f1f1762cee61de8e422299e792f5f363dc369dfc0ed0f1714
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)
 
@@ -29,12 +29,12 @@ define KernelPackage/mapfilter/description
 endef
 
 define Build/Compile
-$(MAKE) -C "$(LINUX_DIR)" \
-$(KERNEL_MAKE_FLAGS) \
-CONFIG_MAP_FILTER_SUPPORT=m \
-M="$(PKG_BUILD_DIR)" \
-modules
+	$(MAKE) -C "$(LINUX_DIR)" \
+		$(KERNEL_MAKE_FLAGS) \
+		CONFIG_MAP_FILTER_SUPPORT=m \
+		M="$(PKG_BUILD_DIR)" \
+		modules
 	test -s "$(PKG_BUILD_DIR)/mapfilter.ko" || { echo "MAPFILTER module was not produced" >&2; exit 1; }
 endef
 
-$(eval $(call KernelPackage/mapfilter))
+$(eval $(call KernelPackage,mapfilter))
