@@ -331,7 +331,6 @@
         "054-fix-pmf-session-teardown-on-auth.patch",
         "055-fix-sae-instance-cleanup.patch",
         "056-fix-iapp-update-before-port-authorization.patch",
-        "056a-n60pro-compat-channel-switch-wrapper-base.patch",
         "057-fix-channel-switch-wrapper-parsing.patch",
         "058-fix-gas-request-validation-and-peer-setup.patch",
         "059-fix-gas-initial-response-size.patch",
