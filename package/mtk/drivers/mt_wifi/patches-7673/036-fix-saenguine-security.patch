@@ -193,6 +193,7 @@ index 61cbc95..8969320 100644
  	if (Event->EventType == GAS_RSP && Event->u.GAS_RSP_DATA.QueryRspLen > pGASCtrl->MMPDUSize) {
  		MTWF_DBG(pAd, DBG_CAT_PROTO, CATPROTO_WNM, DBG_LVL_WARN, "Data is too big\n");diff --git a/mt_wifi/embedded/common/rrm_sanity.c b/mt_wifi/embedded/common/rrm_sanity.c
 index 6f92a7a..8bc1b5a 100644
+diff --git a/mt_wifi/embedded/common/rrm_sanity.c b/mt_wifi/embedded/common/rrm_sanity.c
 --- a/mt_wifi/embedded/common/rrm_sanity.c
 +++ b/mt_wifi/embedded/common/rrm_sanity.c
 @@ -50,7 +50,10 @@ BOOLEAN RRM_PeerNeighborReqSanity(
