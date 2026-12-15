@@ -327,6 +327,7 @@
         "054-fix-pmf-session-teardown-on-auth.patch",
         "055-fix-sae-instance-cleanup.patch",
         "056-fix-iapp-update-before-port-authorization.patch",
+        "056a-n60pro-compat-channel-switch-wrapper-base.patch",
         "057-fix-channel-switch-wrapper-parsing.patch",
         "058-fix-gas-request-validation-and-peer-setup.patch",
         "059-fix-gas-initial-response-size.patch",
@@ -360,7 +361,7 @@
         "116-mask-unsupported-6g-rfic-capability.patch",
         "117-mt7986-acl-batch-overflow-status.patch"
       ],
-      "scope": "MT Wi-Fi 7.6.7.3 functional fixes plus explicitly named diagnostic-only adjustments",
+      "scope": "Chasey MT Wi-Fi 7.6.7.3 upstream patches are immutable; N60 Pro compatibility overlays are separately named and applied at their required positions.",
       "application_stage_order": 2
     },
     {
