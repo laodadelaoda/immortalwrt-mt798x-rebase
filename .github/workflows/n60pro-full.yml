@@ -126,6 +126,39 @@ jobs:
           fi
           find build_dir -type f \( -name '*.rej' -o -name '*.orig' -o -path '*/.pc/applied-patches' \) -print 2>/dev/null | sort > mt-wifi-patch-failure-index.txt || true
 
+      - name: Replay conninfra patch series with zero fuzz
+        id: conninfra_patch_replay
+        shell: bash
+        env:
+          QUILT_PATCH_OPTS: --fuzz=0
+        run: |
+          set -euo pipefail
+          make package/mtk/drivers/conninfra/prepare QUILT_PATCH_OPTS=--fuzz=0 V=s 2>&1 | tee conninfra-patch-replay.log
+          echo "All conninfra patches applied by the native OpenWrt package prepare path with fuzz=0."
+
+      - name: Preserve conninfra patch failure context
+        if: always() && steps.conninfra_patch_replay.outcome == 'failure'
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -u
+          mkdir -p conninfra-patch-failure-context
+          find build_dir -type d -name conninfra -print0 2>/dev/null > conninfra-source-dirs.list || true
+          if [ -s conninfra-source-dirs.list ]; then
+            tar --null -czf conninfra-patch-failure-context/source-trees.tar.gz -T conninfra-source-dirs.list
+          fi
+          find build_dir -type f \\( -name 'msg_thread.c' -o -name '*.rej' -o -name '*.orig' \\) -print0 2>/dev/null > conninfra-patch-failure-files.list || true
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              */base/msg_thread.c|*.rej|*.orig)
+                mkdir -p "conninfra-patch-failure-context/$(dirname "$file")"
+                cp -a "$file" "conninfra-patch-failure-context/$file"
+                ;;
+            esac
+          done < conninfra-patch-failure-files.list
+          find conninfra-patch-failure-context -type f -print | sort > conninfra-patch-failure-index.txt
+          echo "Conninfra patch replay failed; preserved the post-failure source tree, base/msg_thread.c and reject/original files where present."
+
       - name: Full firmware build
         id: build
         shell: bash
@@ -204,6 +237,11 @@ jobs:
             mt-wifi-patch-failure-index.txt
             mt-wifi-patch-failure-files.txt
             mt-wifi-source-dirs.list
+            conninfra-patch-replay.log
+            conninfra-patch-failure-context/
+            conninfra-patch-failure-files.list
+            conninfra-patch-failure-index.txt
+            conninfra-source-dirs.list
             build.exit
             patch-diagnostics.md
             patch-diagnostics.json
