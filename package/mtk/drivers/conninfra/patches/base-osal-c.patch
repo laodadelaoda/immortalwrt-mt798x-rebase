@@ -8,40 +8,12 @@
  #include <linux/sched.h>
  #include <linux/sched/clock.h>
  #include <linux/kallsyms.h>
-@@ -48,6 +49,8 @@
- #endif /* CONFIG_MTD */
- #include "osal.h"
- 
-+int mt_eeprom_read_wifi(loff_t from, size_t len, unsigned char *buf);
-+
- /*******************************************************************************
- *                              C O N S T A N T S
- ********************************************************************************
-@@ -94,25 +97,24 @@
- 	return 0;
- }
- 
+@@ -98,4 +98,17 @@
 -void FlashRead(char *name, unsigned char *value, unsigned long offset, unsigned long size)
--{
--#ifdef CONFIG_MTD
 +int FlashRead(char *name, unsigned char *value, unsigned long offset, unsigned long size)
-+{
- 	int ret;
--	size_t rdlen;
--	struct mtd_info *mtd;
--
--	mtd = get_mtd_device_nm(name);
--	if (IS_ERR(mtd)) {
--		pr_err("Can't get mtd device!\n");
--		return;
--	} else {
--		ret = mtd_read(mtd, offset, size, &rdlen, value);
--		if (rdlen != size) {
--			pr_err("mtd_read: rdlen is not equal to size!\n");
--		}
--		put_mtd_device(mtd);
--	}
--#endif /* CONFIG_WIFI_MTD */
+ {
+-	mt_eeprom_read_wifi(offset, size, value);
++	int ret;
 +
 +	if (!value && size)
 +		return -EINVAL;
@@ -52,14 +24,13 @@
 +	ret = mt_eeprom_read_wifi(offset, size, value);
 +	if (ret) {
 +		memset(value, 0, size);
-+		pr_err("failed to read EEPROM name=%s offset=0x%lx size=0x%lx ret=%d\n",
++		pr_err("failed to read EEPROM name=%s offset=0x%lx size=0x%lx ret=%d\\n",
 +		       name ? name : "(null)", offset, size, ret);
 +	}
 +
 +	return ret;
  }
  
- void FlashWrite(char *name, unsigned char *p, unsigned long a, unsigned long b)
 @@ -1486,8 +1488,14 @@
  			entry->param_2,
  			entry->param_3);
