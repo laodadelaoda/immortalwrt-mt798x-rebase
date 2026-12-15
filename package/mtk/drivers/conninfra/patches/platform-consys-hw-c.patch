@@ -1,14 +1,14 @@
 --- a/platform/consys_hw.c
 +++ b/platform/consys_hw.c
-@@ -19,6 +19,7 @@
- #define pr_fmt(fmt) KBUILD_MODNAME "@(%s:%d) " fmt, __func__, __LINE__
+@@ -20,6 +20,7 @@
  
  
+ #include <linux/clk.h>
 +#include <linux/errno.h>
  #include <linux/delay.h>
  #include <linux/of_device.h>
  #include <linux/of_reserved_mem.h>
-@@ -94,6 +96,7 @@
+@@ -95,6 +96,7 @@ struct consys_hw_env conn_hw_env[AIDE_NUM_MAX];
  
  const struct consys_hw_ops_struct *consys_hw_ops;
  struct platform_device *g_pdev;
@@ -16,12 +16,14 @@
  
  int g_conninfra_wakeup_ref_cnt;
  
-@@ -517,64 +520,93 @@
+@@ -518,73 +520,89 @@ int consys_hw_pmic_event_cb(unsigned int id, unsigned int event)
  
  int mtk_conninfra_probe(struct platform_device *pdev)
  {
 -	int ret = -1;
--
++	int ret;
+ 	struct clk *mcu_clk, *ap_conn_clk;
+ 
 -	if (pdev)
 -		g_pdev = pdev;
 -	else {
@@ -29,9 +31,6 @@
 -		return -1;
 -	}
 -
-+	int ret;
-+	struct clk *mcu_clk, *ap_conn_clk;
-+
 +	conninfra_probe_status = -ENODEV;
 +	if (!pdev) {
 +		ret = -EINVAL;
@@ -44,6 +43,18 @@
 -		pr_err("Get platform data fail.\n");
 -		return -2;
 -	}
+-
+-	mcu_clk = devm_clk_get(&pdev->dev, "mcu");
+-	if (IS_ERR(mcu_clk))
+-		pr_err("mcu clock not found\n");
+-	if (clk_prepare_enable(mcu_clk))
+-		pr_err("mcu clock configuration failed\n");
+-
+-	ap_conn_clk = devm_clk_get(&pdev->dev, "ap2conn");
+-	if (IS_ERR(ap_conn_clk))
+-		pr_err("ap2conn clock not found\n");
+-	if (clk_prepare_enable(ap_conn_clk))
+-		pr_err("ap2conn clock configuration failed\n");
 -
 -	if (consys_hw_ops == NULL)
 -		consys_hw_ops = (const struct consys_hw_ops_struct*)g_conninfra_plat_data->hw_ops;
@@ -144,12 +155,7 @@
  	return ret;
  }
  
--int mtk_conninfra_remove(struct platform_device *pdev)
-+void mtk_conninfra_remove(struct platform_device *pdev)
- {
- 	int ret;
- 
-@@ -586,8 +618,6 @@
+@@ -600,8 +618,6 @@
  
  	if (consys_hw_ops->consys_plt_clk_detach)
  		consys_hw_ops->consys_plt_clk_detach();
@@ -158,7 +164,7 @@
  
  	ret = consys_reg_mng_deinit();
  	pr_info("consys_reg_mng_deinit ret=%d\n", ret);
-@@ -637,21 +665,32 @@
+@@ -649,21 +665,32 @@
  
  int mtk_conninfra_drv_init(struct conninfra_dev_cb *dev_cb)
  {
