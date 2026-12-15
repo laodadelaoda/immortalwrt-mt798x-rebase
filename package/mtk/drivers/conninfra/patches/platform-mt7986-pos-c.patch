@@ -1,5 +1,8 @@
 --- a/platform/mt7986/mt7986_pos.c
 +++ b/platform/mt7986/mt7986_pos.c
+@@ -78 +78 @@
+-const static char* g_spi_system_name[SYS_SPI_MAX] = {
++static const char *g_spi_system_name[SYS_SPI_MAX] = {
 @@ -137,7 +137,13 @@
  {
  	unsigned short eeFlashId = 0;
