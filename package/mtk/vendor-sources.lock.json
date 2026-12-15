@@ -260,9 +260,10 @@
       "directory": "package/mtk/applications/datconf/patches",
       "application_order": [
         "001-add-ucode-mod-build.patch",
+        "001a-n60pro-optional-ucode.patch",
         "002-update-cmake-minimum-required.patch"
       ],
-      "scope": "datconf package patch series",
+      "scope": "Chasey datconf upstream patches are immutable; the N60 Pro BUILD_UCODE policy is a separate overlay.",
       "application_stage_order": 5
     },
     {
