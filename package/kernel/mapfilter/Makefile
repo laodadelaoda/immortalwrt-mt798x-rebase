@@ -17,7 +17,6 @@ include $(INCLUDE_DIR)/package.mk
 define KernelPackage/mapfilter
   SUBMENU:=Network Support
   TITLE:=MTK MAP netfilter support
-  KCONFIG:=CONFIG_MAP_FILTER_SUPPORT
   FILES:=$(PKG_BUILD_DIR)/mapfilter.ko
   AUTOLOAD:=$(call AutoLoad,50,mapfilter)
   DEPENDS:=+kmod-nf-conntrack +kmod-nf-nat
