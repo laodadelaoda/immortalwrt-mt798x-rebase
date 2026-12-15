@@ -18,7 +18,7 @@
  
  	return ret;
  }
-@@ -107,10 +109,12 @@
+@@ -107,10 +109,13 @@
  {
  	void __iomem *vir_addr = NULL;
  
