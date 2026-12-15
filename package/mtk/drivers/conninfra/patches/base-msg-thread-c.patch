@@ -2,7 +2,7 @@
 +++ b/base/msg_thread.c
 @@ -681,6 +681,12 @@
  	if (r) {
- 		pr_err("osal_thread_run(evt_thread 0x%p) fail(%d)\\n",
+ 		pr_err("osal_thread_run(evt_thread 0x%p) fail(%d)\n",
  				p_thread, r);
 +		osal_thread_destroy(p_thread);
 +		osal_op_history_deinit(&ctx->op_history);
