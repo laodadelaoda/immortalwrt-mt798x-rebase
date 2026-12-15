@@ -349,13 +349,7 @@ diff --git a/mt_wifi/embedded/security/sae.c b/mt_wifi/embedded/security/sae.c
  	NdisReleaseSpinLock(&pSaeCfg->sae_cfg_lock);
  	return;
  }
-@@ -1180,6 +1189,7 @@
- 			break;
- 		} else if (res == SAE_SILENTLY_DISCARDED) {
- 			delete_sae_instance(pSaeIns);
-+			pSaeIns = NULL;
- 			goto unfinished;
- 		} else if (res != MLME_SUCCESS) {
+
  			if ((pSaeIns->state == SAE_NOTHING) || (pSaeIns->state == SAE_COMMITTED)) {
 @@ -1569,9 +1579,7 @@
  
