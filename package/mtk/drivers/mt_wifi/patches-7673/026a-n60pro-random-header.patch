@@ -1,0 +1,18 @@
+From: N60 Pro compatibility layer
+Subject: [PATCH] mtk: mt_wifi: include random API declaration
+
+Preserve the N60 Pro-specific compatibility correction separately from
+the immutable Chasey upstream patch.
+
+--- a/mt_wifi/embedded/common/rt_os_util.c
++++ b/mt_wifi/embedded/common/rt_os_util.c
+@@ -14,8 +14,9 @@
+ 
+ #define RTMP_MODULE_OS
+ #define RTMP_MODULE_OS_UTIL
+ 
++#include <linux/random.h>
+ #include "rt_config.h"
+ #include "rtmp_comm.h"
+ #include "rt_os_util.h"
+ #include "rtmp_osabl.h"
