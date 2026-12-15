@@ -147,7 +147,7 @@ jobs:
           if [ -s conninfra-source-dirs.list ]; then
             tar --null -czf conninfra-patch-failure-context/source-trees.tar.gz -T conninfra-source-dirs.list
           fi
-          find build_dir -type f \\( -name 'msg_thread.c' -o -name '*.rej' -o -name '*.orig' \\) -print0 2>/dev/null > conninfra-patch-failure-files.list || true
+          find build_dir -type f \( -name 'msg_thread.c' -o -name '*.rej' -o -name '*.orig' \) -print0 2>/dev/null > conninfra-patch-failure-files.list || true
           while IFS= read -r -d '' file; do
             case "$file" in
               */base/msg_thread.c|*.rej|*.orig)
