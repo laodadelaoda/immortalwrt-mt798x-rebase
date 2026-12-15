@@ -31,8 +31,10 @@ endef
 define Build/Compile
 $(MAKE) -C "$(LINUX_DIR)" \
 $(KERNEL_MAKE_FLAGS) \
+CONFIG_MAP_FILTER_SUPPORT=m \
 M="$(PKG_BUILD_DIR)" \
 modules
+	test -s "$(PKG_BUILD_DIR)/mapfilter.ko" || { echo "MAPFILTER module was not produced" >&2; exit 1; }
 endef
 
-$(eval $(call KernelPackage,mapfilter))
+$(eval $(call KernelPackage/mapfilter))
