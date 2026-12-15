@@ -22,10 +22,10 @@
  {
  	void __iomem *vir_addr = NULL;
  
- 	vir_addr = ioremap(addr, 0x100);
-+	if (!value)
+ +	if (!value)
 +		return -EINVAL;
 +
+ 	vir_addr = ioremap(addr, 0x100);
  	if (!vir_addr) {
 -		pr_err("ioremap fail\n");
 -		return -1;
