@@ -18,7 +18,7 @@
  
  	return ret;
  }
-@@ -107,9 +109,12 @@
+@@ -107,10 +109,12 @@
  {
  	void __iomem *vir_addr = NULL;
  
@@ -26,7 +26,6 @@
 +	if (!value)
 +		return -EINVAL;
 +
-+	vir_addr = ioremap(addr, 0x100);
  	if (!vir_addr) {
 -		pr_err("ioremap fail\n");
 -		return -1;
@@ -35,12 +34,11 @@
  	}
  
  	*value = (unsigned int)CONSYS_REG_READ(vir_addr) & mask;
-@@ -125,9 +130,9 @@
+@@ -125,10 +130,10 @@
  {
  	void __iomem *vir_addr = NULL;
  
  	vir_addr = ioremap(addr, 0x100);
-+	vir_addr = ioremap(addr, 0x100);
  	if (!vir_addr) {
 -		pr_err("ioremap fail\n");
 -		return -1;
