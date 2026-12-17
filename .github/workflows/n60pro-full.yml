@@ -81,6 +81,7 @@ jobs:
           require_config CONFIG_PACKAGE_kmod-warp
           require_config CONFIG_PACKAGE_kmod-mapfilter
           require_config CONFIG_PACKAGE_easymesh-n60
+          require_config CONFIG_PACKAGE_luci-app-easymesh-n60
           require_config CONFIG_PACKAGE_datconf
           require_config CONFIG_PACKAGE_datconf-lua
           require_config CONFIG_MTK_FIRST_IF_MT7986
@@ -217,6 +218,7 @@ jobs:
           }
 
           require_package easymesh-n60
+          require_package luci-app-easymesh-n60
           require_package datconf
           require_package datconf-lua
           require_package kmod-mt_wifi
