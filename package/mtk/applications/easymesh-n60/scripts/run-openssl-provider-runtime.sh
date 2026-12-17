@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ $# -eq 4 ]] || { echo "usage: $0 <openssl-source> <test.c> <evidence-dir> <repo-root>" >&2; exit 2; }
-src="$(realpath "$1")"; test_c="$(realpath "$2")"; out="$3"; repo="$(realpath "$4")"
-mkdir -p "$out"; exec > >(tee "$out/provider-runtime.log") 2>&1
+src="$(realpath "$1")"; test_c="$(realpath "$2")"; repo="$(realpath "$4")"
+mkdir -p "$3"; out="$(cd "$3" && pwd -P)"; exec > >(tee "$out/provider-runtime.log") 2>&1
 stage="input-validation"
 write_failure_evidence() {
     local rc=$?
