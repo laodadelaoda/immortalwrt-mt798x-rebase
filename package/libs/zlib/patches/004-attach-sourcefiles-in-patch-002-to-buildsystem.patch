@@ -1,6 +1,6 @@
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -124,27 +124,59 @@
+@@ -124,27 +124,60 @@
 -set(ZLIB_PRIVATE_HDRS
 -    crc32.h
 -    deflate.h
