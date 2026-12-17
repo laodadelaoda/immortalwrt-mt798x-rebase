@@ -10,6 +10,7 @@
 #include <openssl/params.h>
 #include <openssl/provider.h>
 #include <openssl/ssl.h>
+#include <openssl/x509.h>
 
 /* Test-only symbol alias: exercise the deprecated reference implementation
  * without suppressing compiler diagnostics for deprecated declarations. */
