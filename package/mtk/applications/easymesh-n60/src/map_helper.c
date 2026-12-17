@@ -67,39 +67,10 @@ int logDisable = 1;
 
 int luaopen_map_helper(lua_State *L)
 {
-	lua_register(L,"c_get_device_role",getDeviceRole);
-	lua_register(L,"c_trigger_mandate_steering_on_agent",triggerMandateSteeringOnAgent);
-	lua_register(L,"c_trigger_back_haul_steering_on_agent",triggerBackhaulSteeringOnAgent);
-	lua_register(L,"c_trigger_wps_fh_agent",triggerWpsFhAgent);
+	/* N60 Pro LuCI exposes only the native MAPD topology and onboarding APIs.
+	 * Role election and driver/profile configuration remain owned by MAPD. */
 	lua_register(L,"c_trigger_multi_ap_on_boarding",triggerMultiApOnBoarding);
-	lua_register(L,"c_trigger_uplink_ap_selection",triggerUplinkApSelection);
 	lua_register(L,"c_get_runtime_topology",getRuntimeTopology);
-	lua_register(L,"c_get_client_capabilities",getClientCapabilities);
-	lua_register(L,"c_get_bh_connection_status",getBhConnectionStatus);
-	lua_register(L,"c_apply_ap_steer_rssi_th",applyApSteerRssiTh);
-	lua_register(L,"c_apply_channel_utilization_th",applyChannelUtilizationTh);
-	lua_register(L,"c_apply_bss_config_renew",applyBssConfigRenew);
-	lua_register(L,"c_get_ap_bh_inf_list",getApBhInfList);
-	lua_register(L,"c_get_ap_fh_inf_list",getApFhInfList);
-	lua_register(L,"c_apply_wifi_bh_priority",applyWifiBhPriority);
-	lua_register(L,"c_apply_force_ch_switch",applyForceChSwitch);
-	lua_register(L,"c_apply_user_preferred_channel",applyUserPreChannel);
-	lua_register(L,"c_trigger_channel_planning_r2",triggerChPlanningR2);
-	lua_register(L,"c_trigger_de_dump",triggerDeDump);
-	lua_register(L,"c_get_data_element",getDataElement);
-	lua_register(L,"c_trigger_channel_scan",triggerChannelScan);
-	lua_register(L,"c_get_channel_stats",getChannelStats);
-	lua_register(L,"c_get_channel_planning_score",getChannelPlanningScore);
-	lua_register(L,"c_get_user_preferred_channel",getUserPreferredChannel);
-
-#ifdef MAP_R3
-	lua_register(L,"c_get_sp_rule_list",getSpRuleList);
-	lua_register(L,"c_del_sp_rule",delSpRule);
-	lua_register(L,"c_sp_rule_reorder",reorderSpRule);
-	lua_register(L,"c_sp_rule_move",moveSpRule);
-	lua_register(L,"c_sp_rule_add",addSpRule);
-	lua_register(L,"c_sp_config_done",applySpConfig);
-#endif
 	return 0;
 }
 
