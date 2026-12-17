@@ -33,15 +33,15 @@
 			</tr>
 			<tr>
 				<td>WAPP</td>
-				<td colspan="2"><%=wapp_running and translate("Running") or translate("Stopped")%></td>
+				<td colspan="2"><% if wapp_running then %><%:Running%><% else %><%:Stopped%><% end %></td>
 			</tr>
 			<tr>
 				<td>P1905</td>
-				<td colspan="2"><%=p1905_running and translate("Running") or translate("Stopped")%></td>
+				<td colspan="2"><% if p1905_running then %><%:Running%><% else %><%:Stopped%><% end %></td>
 			</tr>
 			<tr>
 				<td>MAPD</td>
-				<td colspan="2"><%=mapd_running and translate("Running") or translate("Stopped")%></td>
+				<td colspan="2"><% if mapd_running then %><%:Running%><% else %><%:Stopped%><% end %></td>
 			</tr>
 		</table>
 	</fieldset>
