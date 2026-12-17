@@ -42,6 +42,7 @@ local function load_topology()
 		return result
 	end
 
+	fs.unlink("/tmp/dump.txt")
 	local ok, response = pcall(c_get_runtime_topology)
 	if not ok or type(response) ~= "table" or response.status ~= "SUCCESS" or
 		type(response.luaTopologyInfo) ~= "string" then
@@ -89,13 +90,14 @@ function index()
 		return
 	end
 
-	local page = entry({"admin", "network", "easymesh"},
-		call("action_status"), _("EasyMesh"), 85)
+	entry({"admin", "mtk"}, firstchild(), _("MTK"), 90)
+	local page = entry({"admin", "mtk", "multi_ap"},
+		call("action_status"), _("EasyMesh"), 5)
 	page.dependent = false
 
-	entry({"admin", "network", "easymesh", "service"},
+	entry({"admin", "mtk", "multi_ap", "service"},
 		post("action_service")).leaf = true
-	entry({"admin", "network", "easymesh", "onboard"},
+	entry({"admin", "mtk", "multi_ap", "onboard"},
 		post("action_onboard")).leaf = true
 end
 
@@ -136,7 +138,7 @@ function action_service()
 		sys.call("/etc/init.d/easymesh disable >/dev/null 2>&1")
 	end
 
-	http.redirect(dispatcher.build_url("admin", "network", "easymesh"))
+	http.redirect(dispatcher.build_url("admin", "mtk", "multi_ap"))
 end
 
 function action_onboard()

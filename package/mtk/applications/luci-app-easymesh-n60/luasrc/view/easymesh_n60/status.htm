@@ -19,7 +19,7 @@
 					<% end %>
 				</td>
 				<td>
-					<form method="post" action="<%=luci.dispatcher.build_url("admin", "network", "easymesh", "service")%>">
+					<form method="post" action="<%=luci.dispatcher.build_url("admin", "mtk", "multi_ap", "service")%>">
 						<input type="hidden" name="token" value="<%=luci.dispatcher.context.authtoken%>" />
 						<% if service_enabled then %>
 							<input type="hidden" name="action" value="disable" />
@@ -80,7 +80,7 @@
 	<fieldset class="cbi-section">
 		<legend><%:Wireless onboarding%></legend>
 		<p><%:Start the native MediaTek MAPD wireless onboarding procedure. A successful request means MAPD accepted it; it does not mean a remote Agent has joined the mesh.%></p>
-		<form method="post" action="<%=luci.dispatcher.build_url("admin", "network", "easymesh", "onboard")%>">
+		<form method="post" action="<%=luci.dispatcher.build_url("admin", "mtk", "multi_ap", "onboard")%>">
 			<input type="hidden" name="token" value="<%=luci.dispatcher.context.authtoken%>" />
 			<input class="cbi-button cbi-button-apply" type="submit" value="<%:Start MAPD wireless onboarding%>" <% if not wapp_running then %>disabled="disabled"<% end %> />
 		</form>
@@ -111,7 +111,7 @@
 			<p><em><%:Topology is not available. Check that WAPP, P1905 and MAPD are running and that MAPD has completed initialization.%></em></p>
 		<% end %>
 		<p>
-			<a href="<%=luci.dispatcher.build_url("admin", "network", "easymesh")%>"><%:Refresh status%></a>
+			<a href="<%=luci.dispatcher.build_url("admin", "mtk", "multi_ap")%>"><%:Refresh status%></a>
 		</p>
 	</fieldset>
 </div>

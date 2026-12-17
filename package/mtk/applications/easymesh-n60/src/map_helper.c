@@ -417,6 +417,7 @@ int getRuntimeTopology(lua_State *L)
 		}
 		goto out;
 	}
+	topo_buf[fsize] = '\0';
 	if(fclose(fptr)){
 		perror("fclose error");
 		goto out;
