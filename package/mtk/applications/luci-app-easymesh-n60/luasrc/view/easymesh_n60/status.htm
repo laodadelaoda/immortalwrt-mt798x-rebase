@@ -1,0 +1,119 @@
+<%+header%>
+
+<h2><%:EasyMesh%></h2>
+<p class="cbi-map-descr">
+	<%:Native MediaTek EasyMesh status for Netcore N60 Pro. MAPD controls Controller/Agent role selection.%>
+</p>
+
+<div class="cbi-map">
+	<fieldset class="cbi-section">
+		<legend><%:Service%></legend>
+		<table class="table">
+			<tr>
+				<td><%:EasyMesh service%></td>
+				<td>
+					<% if service_enabled then %>
+						<strong><%:Enabled%></strong>
+					<% else %>
+						<strong><%:Disabled%></strong>
+					<% end %>
+				</td>
+				<td>
+					<form method="post" action="<%=luci.dispatcher.build_url("admin", "network", "easymesh", "service")%>">
+						<input type="hidden" name="token" value="<%=luci.dispatcher.context.authtoken%>" />
+						<% if service_enabled then %>
+							<input type="hidden" name="action" value="disable" />
+							<input class="cbi-button cbi-button-reset" type="submit" value="<%:Stop and disable%>" />
+						<% else %>
+							<input type="hidden" name="action" value="enable" />
+							<input class="cbi-button cbi-button-apply" type="submit" value="<%:Enable and start%>" />
+						<% end %>
+					</form>
+				</td>
+			</tr>
+			<tr>
+				<td>WAPP</td>
+				<td colspan="2"><%=wapp_running and translate("Running") or translate("Stopped")%></td>
+			</tr>
+			<tr>
+				<td>P1905</td>
+				<td colspan="2"><%=p1905_running and translate("Running") or translate("Stopped")%></td>
+			</tr>
+			<tr>
+				<td>MAPD</td>
+				<td colspan="2"><%=mapd_running and translate("Running") or translate("Stopped")%></td>
+			</tr>
+		</table>
+	</fieldset>
+
+	<fieldset class="cbi-section">
+		<legend><%:Device role%></legend>
+		<table class="table">
+			<tr>
+				<td><%:Configured role policy%></td>
+				<td>
+					<% if role_config == "0" then %>
+						<strong><%:Auto (DeviceRole=0)%></strong>
+					<% elseif role_config == "1" then %>
+						<%:Fixed Controller (DeviceRole=1)%>
+					<% elseif role_config == "2" then %>
+						<%:Fixed Agent (DeviceRole=2)%>
+					<% else %>
+						<%:Invalid or unavailable%> (<%=pcdata(role_config)%>)
+					<% end %>
+				</td>
+			</tr>
+			<tr>
+				<td><%:Current MAPD role%></td>
+				<td><%=pcdata(runtime_role)%></td>
+			</tr>
+			<tr>
+				<td><%:P1905 AL interface%></td>
+				<td><%=pcdata(al_iface)%></td>
+			</tr>
+		</table>
+		<p class="cbi-section-descr">
+			<%:Role election is owned by MAPD. This page does not provide manual Controller/Agent overrides or change DeviceRole.%>
+		</p>
+	</fieldset>
+
+	<fieldset class="cbi-section">
+		<legend><%:Wireless onboarding%></legend>
+		<p><%:Start the existing MediaTek WAPP PBC onboarding procedure on ra0. A successful PBC request does not mean that a remote Agent has joined the mesh.%></p>
+		<form method="post" action="<%=luci.dispatcher.build_url("admin", "network", "easymesh", "onboard")%>">
+			<input type="hidden" name="token" value="<%=luci.dispatcher.context.authtoken%>" />
+			<input class="cbi-button cbi-button-apply" type="submit" value="<%:Start WAPP PBC pairing%>" <% if not wapp_running then %>disabled="disabled"<% end %> />
+		</form>
+	</fieldset>
+
+	<fieldset class="cbi-section">
+		<legend><%:EasyMesh topology%></legend>
+		<% if topology_available then %>
+			<table class="table">
+				<tr>
+					<th><%:AL MAC%></th>
+					<th><%:Role%></th>
+					<th><%:MAP version%></th>
+					<th><%:Distance%></th>
+					<th><%:Upstream device%></th>
+				</tr>
+				<% for _, device in ipairs(topology) do %>
+					<tr>
+						<td><%=pcdata(device.mac)%><% if device.is_local then %> (<%:This device%>)<% end %></td>
+						<td><%=pcdata(device.role)%></td>
+						<td><%=pcdata(device.map_version)%></td>
+						<td><%=pcdata(device.distance)%></td>
+						<td><%=pcdata(device.upstream)%></td>
+					</tr>
+				<% end %>
+			</table>
+		<% else %>
+			<p><em><%:Topology is not available. Check that WAPP, P1905 and MAPD are running and that MAPD has completed initialization.%></em></p>
+		<% end %>
+		<p>
+			<a href="<%=luci.dispatcher.build_url("admin", "network", "easymesh")%>"><%:Refresh status%></a>
+		</p>
+	</fieldset>
+</div>
+
+<%+footer%>
