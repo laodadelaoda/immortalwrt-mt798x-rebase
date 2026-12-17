@@ -1,9 +1,6 @@
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -93,34 +93,67 @@ set(ZLIB_PUBLIC_HDRS
-     ${CMAKE_CURRENT_BINARY_DIR}/zconf.h
-     zlib.h
- )
+@@ -124,27 +124,59 @@
 -set(ZLIB_PRIVATE_HDRS
 -    crc32.h
 -    deflate.h
@@ -13,8 +10,8 @@
 -    inflate.h
 -    inftrees.h
 -    trees.h
--    zutil.h
--)
+-    zutil.h)
+-
 -set(ZLIB_SRCS
 -    adler32.c
 -    compress.c
@@ -30,69 +27,64 @@
 -    inffast.c
 -    trees.c
 -    uncompr.c
--    zutil.c
--)
-+
+-    zutil.c)
 +if(ARMv8)
 +    set(ZLIB_PRIVATE_HDRS
-+	crc32.h
-+	deflate.h
-+	gzguts.h
-+	inffast.h
-+	inffixed.h
-+	inflate.h
-+	inftrees.h
-+	trees.h
-+	zutil.h
-+	contrib/arm/chunkcopy.h
++        crc32.h
++        deflate.h
++        gzguts.h
++        inffast.h
++        inffixed.h
++        inflate.h
++        inftrees.h
++        trees.h
++        zutil.h
++        contrib/arm/chunkcopy.h
 +    )
 +    set(ZLIB_SRCS
-+	adler32.c
-+	compress.c
-+	crc32.c
-+	deflate.c
-+	gzclose.c
-+	gzlib.c
-+	gzread.c
-+	gzwrite.c
-+	infback.c
-+	inftrees.c
-+	contrib/arm/inflate.c
-+	contrib/arm/inffast.c
-+	trees.c
-+	uncompr.c
-+	zutil.c
++        adler32.c
++        compress.c
++        crc32.c
++        deflate.c
++        gzclose.c
++        gzlib.c
++        gzread.c
++        gzwrite.c
++        infback.c
++        inftrees.c
++        contrib/arm/inflate.c
++        contrib/arm/inffast.c
++        trees.c
++        uncompr.c
++        zutil.c
 +    )
-+    else()
++else()
 +    set(ZLIB_PRIVATE_HDRS
-+	crc32.h
-+	deflate.h
-+	gzguts.h
-+	inffast.h
-+	inffixed.h
-+	inflate.h
-+	inftrees.h
-+	trees.h
-+	zutil.h
++        crc32.h
++        deflate.h
++        gzguts.h
++        inffast.h
++        inffixed.h
++        inflate.h
++        inftrees.h
++        trees.h
++        zutil.h
 +    )
 +    set(ZLIB_SRCS
-+	adler32.c
-+	compress.c
-+	crc32.c
-+	deflate.c
-+	gzclose.c
-+	gzlib.c
-+	gzread.c
-+	gzwrite.c
-+	inflate.c
-+	infback.c
-+	inftrees.c
-+	inffast.c
-+	trees.c
-+	uncompr.c
-+	zutil.c
++        adler32.c
++        compress.c
++        crc32.c
++        deflate.c
++        gzclose.c
++        gzlib.c
++        gzread.c
++        gzwrite.c
++        inflate.c
++        infback.c
++        inftrees.c
++        inffast.c
++        trees.c
++        uncompr.c
++        zutil.c
 +    )
 +endif()
- 
- if(NOT MINGW)
-     set(ZLIB_DLL_SRCS
