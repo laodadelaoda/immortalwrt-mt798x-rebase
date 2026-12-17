@@ -97,9 +97,9 @@ void log_c(int line, char *fmt,...)
 				perror("fputc error");
 				if(fclose(fp)){
 					perror("fclose error");
-					return -1;
+					return;
 				}
-				return -1;
+				return;
 			}
 		}
 		else{
@@ -117,9 +117,9 @@ void log_c(int line, char *fmt,...)
 						perror("fputc error");
 						if(fclose(fp)){
 							perror("fclose error");
-							return -1;
+							return;
 						}
-						return -1;
+						return;
 					}
 			}
 		}
@@ -130,13 +130,13 @@ void log_c(int line, char *fmt,...)
 		perror("fputc error");
 		if(fclose(fp)){
 			perror("fclose error");
-			return -1;
+			return;
 		}
-		return -1;
+		return;
 	}
 	if(fclose(fp)){
         	perror("fclose error");
-          	return -1;
+          	return;
         }
 }
 
