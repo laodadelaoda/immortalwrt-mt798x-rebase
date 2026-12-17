@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=easymesh-n60
 PKG_VERSION:=7.6.7.3
 PKG_RELEASE:=37
-PKG_BUILD_DEPENDS:=datconf openssl libnl-tiny liblua
+PKG_BUILD_DEPENDS:=datconf openssl libnl-tiny lua
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
