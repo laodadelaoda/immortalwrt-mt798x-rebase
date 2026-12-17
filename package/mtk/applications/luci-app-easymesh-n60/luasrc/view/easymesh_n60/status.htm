@@ -79,10 +79,10 @@
 
 	<fieldset class="cbi-section">
 		<legend><%:Wireless onboarding%></legend>
-		<p><%:Start the existing MediaTek WAPP PBC onboarding procedure on ra0. A successful PBC request does not mean that a remote Agent has joined the mesh.%></p>
+		<p><%:Start the native MediaTek MAPD wireless onboarding procedure. A successful request means MAPD accepted it; it does not mean a remote Agent has joined the mesh.%></p>
 		<form method="post" action="<%=luci.dispatcher.build_url("admin", "network", "easymesh", "onboard")%>">
 			<input type="hidden" name="token" value="<%=luci.dispatcher.context.authtoken%>" />
-			<input class="cbi-button cbi-button-apply" type="submit" value="<%:Start WAPP PBC pairing%>" <% if not wapp_running then %>disabled="disabled"<% end %> />
+			<input class="cbi-button cbi-button-apply" type="submit" value="<%:Start MAPD wireless onboarding%>" <% if not wapp_running then %>disabled="disabled"<% end %> />
 		</form>
 	</fieldset>
 

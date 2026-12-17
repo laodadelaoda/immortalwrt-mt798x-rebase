@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=easymesh-n60
 PKG_VERSION:=7.6.7.3
 PKG_RELEASE:=37
-PKG_BUILD_DEPENDS:=datconf openssl libnl-tiny
+PKG_BUILD_DEPENDS:=datconf openssl libnl-tiny liblua
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
@@ -130,6 +130,13 @@ define Build/Compile
 		CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -DSUPPORT_MULTI_AP -DMAP_R2 -DMAP_R3 -Werror -g" \
 		LDFLAGS="$(TARGET_LDFLAGS)" \
 		all; \
+	LUA_INCLUDE_DIR="$(STAGING_DIR)/usr/include"; \
+	test -s "$$$$LUA_INCLUDE_DIR/lua.h" || { echo "Missing target Lua 5.1 headers: $$$$LUA_INCLUDE_DIR/lua.h" >&2; exit 1; }; \
+	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -Wall -shared -fPIC -DMAP_R3 \
+		-I"$$$$LUA_INCLUDE_DIR" -I"$(PKG_BUILD_DIR)/libmapd/include" \
+		"$(TOPDIR)/package/mtk/applications/easymesh-n60/src/map_helper.c" \
+		-L"$(PKG_BUILD_DIR)/libmapd" -Wl,-rpath-link,"$(PKG_BUILD_DIR)/libmapd" \
+		-lmapd_interface_client -o "$(PKG_BUILD_DIR)/map_helper.so"; \
 	printf '%s\n' '#include <openssl/evp.h>' '#include <openssl/core_names.h>' '#include <openssl/params.h>' 'int main(void) { EVP_MAC *m = EVP_MAC_fetch(0, "HMAC", 0); EVP_MAC_free(m); return 0; }' > "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c"; \
 	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -Werror -c "$(PKG_BUILD_DIR)/openssl-provider-api-probe.c" -o "$(PKG_BUILD_DIR)/openssl-provider-api-probe.o" || { echo "Target OpenSSL lacks required provider EVP_MAC API" >&2; exit 1; }; \
 	WAPP_COMPILE_LOG="$(PKG_BUILD_DIR)/wapp-compile.log"; \
@@ -167,11 +174,14 @@ define Build/Compile
 	test -x $(PKG_BUILD_DIR)/1905daemon/p1905_managerd; \
 	test -s $(PKG_BUILD_DIR)/1905daemon/ethernet/libeth_1905ops.so; \
 	test -s $(PKG_BUILD_DIR)/libmapd/libmapd_interface_client.so; \
+	test -s $(PKG_BUILD_DIR)/map_helper.so || { echo "Native MAPD Lua helper failed to build" >&2; exit 1; }; \
 	test -s $(PKG_BUILD_DIR)/wappd/config_and_icon_files/wapp_ap.conf || { echo "Missing vendor WAPP runtime config: $(PKG_BUILD_DIR)/wappd/config_and_icon_files/wapp_ap.conf" >&2; exit 1; }
 endef
 
 define Package/easymesh-n60/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/sbin $(1)/usr/lib $(1)/etc $(1)/etc/map $(1)/etc/init.d $(1)/etc/rc.wps $(1)/etc/uci-defaults
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/sbin $(1)/usr/lib $(1)/usr/lib/lua $(1)/usr/share/licenses/easymesh-n60 $(1)/etc $(1)/etc/map $(1)/etc/init.d $(1)/etc/rc.wps $(1)/etc/uci-defaults
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/map_helper.so $(1)/usr/lib/lua/
+	$(INSTALL_DATA) ./files/usr/share/licenses/easymesh-n60/Apache-2.0.txt $(1)/usr/share/licenses/easymesh-n60/
 	# The vendor archive ships the MAP R3 Enrollee defaults; install them so WAPP can initialize DPP without a test Configurator key.
 	test -s $(PKG_BUILD_DIR)/wappd/config_and_icon_files/dpp_cfg.txt
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/wappd/config_and_icon_files/dpp_cfg.txt $(1)/etc/dpp_cfg.txt

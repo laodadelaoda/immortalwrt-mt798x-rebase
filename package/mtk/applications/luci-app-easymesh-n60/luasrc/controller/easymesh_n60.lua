@@ -2,6 +2,7 @@ local http = require "luci.http"
 local sys = require "luci.sys"
 local fs = require "nixio.fs"
 local jsonc = require "luci.jsonc"
+require "map_helper"
 local dispatcher = require "luci.dispatcher"
 
 module("luci.controller.easymesh_n60", package.seeall)
@@ -37,25 +38,17 @@ end
 
 local function load_topology()
 	local result = {}
-	local path = "/tmp/easymesh-n60-luci-topology.json"
-
 	if not process_running("mapd") or not fs.access("/tmp/mapd_ctrl") then
 		return result
 	end
 
-	fs.unlink(path)
-	local rc = sys.call("/usr/sbin/mapd_cli /tmp/mapd_ctrl dump_topology_v1 " ..
-		path .. " >/dev/null 2>&1")
-	if rc ~= 0 then
+	local ok, response = pcall(c_get_runtime_topology)
+	if not ok or type(response) ~= "table" or response.status ~= "SUCCESS" or
+		type(response.luaTopologyInfo) ~= "string" then
 		return result
 	end
 
-	local raw = fs.readfile(path)
-	if not raw then
-		return result
-	end
-
-	local parsed = jsonc.parse(raw)
+	local parsed = jsonc.parse(response.luaTopologyInfo)
 	if type(parsed) ~= "table" or type(parsed["topology information"]) ~= "table" then
 		return result
 	end
@@ -147,8 +140,9 @@ function action_service()
 end
 
 function action_onboard()
-	if fs.access("/tmp/wapp_ctrl") and process_running("wapp") then
-		if sys.call("/usr/bin/wappctrl ra0 wps_pbc >/dev/null 2>&1") == 0 then
+	if fs.access("/tmp/mapd_ctrl") and process_running("mapd") then
+		local ok, response = pcall(c_trigger_multi_ap_on_boarding, "1")
+		if ok and type(response) == "table" and response.status == "SUCCESS" then
 			fs.writefile("/tmp/easymesh-n60-pairing", tostring(os.time() + 120) .. "\n")
 		end
 	end
