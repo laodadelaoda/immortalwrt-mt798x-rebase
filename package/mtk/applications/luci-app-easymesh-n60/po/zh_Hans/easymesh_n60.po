@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Content-Transfer-Encoding: 8bit\\n"
+"Language: zh_CN\\n"
+"Plural-Forms: nplurals=1; plural=0;\\n"
+
+msgid "MTK"
+msgstr "联发科"
+
+msgid "EasyMesh"
+msgstr "EasyMesh"
+
+msgid "Controller"
+msgstr "控制器"
+
+msgid "Agent"
+msgstr "代理节点"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Not available"
+msgstr "不可用"
+
+msgid "Native MediaTek EasyMesh status for Netcore N60 Pro. MAPD controls Controller/Agent role selection."
+msgstr "Netcore N60 Pro 原生联发科 EasyMesh 状态。控制器/代理节点角色由 MAPD 自动管理。"
+
+msgid "Service"
+msgstr "服务"
+
+msgid "EasyMesh service"
+msgstr "EasyMesh 服务"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Stop and disable"
+msgstr "停止并禁用"
+
+msgid "Enable and start"
+msgstr "启用并启动"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "未运行"
+
+msgid "Device role"
+msgstr "设备角色"
+
+msgid "Configured role policy"
+msgstr "配置的角色策略"
+
+msgid "Auto (DeviceRole=0)"
+msgstr "自动选择（DeviceRole=0）"
+
+msgid "Fixed Controller (DeviceRole=1)"
+msgstr "固定控制器（DeviceRole=1）"
+
+msgid "Fixed Agent (DeviceRole=2)"
+msgstr "固定代理节点（DeviceRole=2）"
+
+msgid "Invalid or unavailable"
+msgstr "无效或不可用"
+
+msgid "Current MAPD role"
+msgstr "MAPD 当前角色"
+
+msgid "P1905 AL interface"
+msgstr "P1905 AL 接口"
+
+msgid "Role election is owned by MAPD. This page does not provide manual Controller/Agent overrides or change DeviceRole."
+msgstr "角色选举由 MAPD 管理。本页面不提供手动切换控制器/代理节点的功能，也不会修改 DeviceRole。"
+
+msgid "Wireless onboarding"
+msgstr "无线配网"
+
+msgid "Start the native MediaTek MAPD wireless onboarding procedure. A successful request means MAPD accepted it; it does not mean a remote Agent has joined the mesh."
+msgstr "启动联发科 MAPD 原生无线配网流程。请求成功仅表示 MAPD 已接受请求，不代表远端代理节点已经加入 Mesh。"
+
+msgid "Start MAPD wireless onboarding"
+msgstr "启动 MAPD 无线配网"
+
+msgid "EasyMesh topology"
+msgstr "EasyMesh 拓扑"
+
+msgid "AL MAC"
+msgstr "AL MAC 地址"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "MAP version"
+msgstr "MAP 版本"
+
+msgid "Distance"
+msgstr "距离"
+
+msgid "Upstream device"
+msgstr "上游设备"
+
+msgid "This device"
+msgstr "本设备"
+
+msgid "Topology is not available. Check that WAPP, P1905 and MAPD are running and that MAPD has completed initialization."
+msgstr "拓扑信息不可用。请检查 WAPP、P1905 和 MAPD 是否正在运行，以及 MAPD 是否已完成初始化。"
+
+msgid "Refresh status"
+msgstr "刷新状态"
