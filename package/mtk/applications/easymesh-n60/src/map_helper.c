@@ -318,7 +318,7 @@ int getRuntimeTopology(lua_State *L)
 	char cmd[100] = {0};
 	char *reply = NULL;
 	const int reply_size = 40960;
-	size_t len = sizeof(reply);
+	size_t len = reply_size;
 	int ret = 0, index = 1;
 	int fsize = 0, fread_ret = 0;
 	FILE *fptr = NULL;
