@@ -132,7 +132,7 @@ define Build/Compile
 		all; \
 	LUA_INCLUDE_DIR="$(STAGING_DIR)/usr/include"; \
 	test -s "$$$$LUA_INCLUDE_DIR/lua.h" || { echo "Missing target Lua 5.1 headers: $$$$LUA_INCLUDE_DIR/lua.h" >&2; exit 1; }; \
-	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -Wall -shared -fPIC \
+	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -DSUPPORT_MULTI_AP -Wall -shared -fPIC \
 		-I"$$$$LUA_INCLUDE_DIR" -I"$(PKG_BUILD_DIR)/libmapd/include" \
 		"$(TOPDIR)/package/mtk/applications/easymesh-n60/src/map_helper.c" \
 		-L"$(PKG_BUILD_DIR)/libmapd" -Wl,-rpath-link,"$(PKG_BUILD_DIR)/libmapd" \
