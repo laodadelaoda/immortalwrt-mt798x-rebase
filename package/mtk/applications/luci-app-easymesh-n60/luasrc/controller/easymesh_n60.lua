@@ -149,5 +149,5 @@ function action_onboard()
 		end
 	end
 
-	http.redirect(dispatcher.build_url("admin", "network", "easymesh"))
+	http.redirect(dispatcher.build_url("admin", "mtk", "multi_ap"))
 end
