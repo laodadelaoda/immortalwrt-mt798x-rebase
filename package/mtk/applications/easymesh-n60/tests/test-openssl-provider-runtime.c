@@ -125,6 +125,168 @@ out:
     return ok;
 }
 
+
+static EVP_PKEY *make_p384_key(void)
+{
+    EVP_PKEY_CTX *ctx = NULL;
+    EVP_PKEY *key = NULL;
+    char group[] = "secp384r1";
+    OSSL_PARAM params[2];
+
+    ctx = EVP_PKEY_CTX_new_from_name(NULL, "EC", "provider=default");
+    if (ctx == NULL || EVP_PKEY_keygen_init(ctx) <= 0)
+        goto out;
+    params[0] = OSSL_PARAM_construct_utf8_string(OSSL_PKEY_PARAM_GROUP_NAME,
+                                                  group, 0);
+    params[1] = OSSL_PARAM_construct_end();
+    if (EVP_PKEY_CTX_set_params(ctx, params) <= 0 ||
+        EVP_PKEY_generate(ctx, &key) <= 0) {
+        EVP_PKEY_free(key);
+        key = NULL;
+    }
+out:
+    EVP_PKEY_CTX_free(ctx);
+    return key;
+}
+
+static X509 *make_p384_certificate(EVP_PKEY *key)
+{
+    X509 *cert = X509_new();
+
+    if (cert == NULL ||
+        X509_set_version(cert, 2) != 1 ||
+        ASN1_INTEGER_set(X509_get_serialNumber(cert), 1) != 1 ||
+        X509_gmtime_adj(X509_getm_notBefore(cert), 0) == NULL ||
+        X509_gmtime_adj(X509_getm_notAfter(cert), 3600) == NULL ||
+        X509_set_pubkey(cert, key) != 1 ||
+        X509_sign(cert, key, EVP_sha384()) <= 0) {
+        X509_free(cert);
+        return NULL;
+    }
+    return cert;
+}
+
+/* Return 1 for a completed handshake, 0 for a protocol-level fatal alert,
+ * and -1 if the in-memory handshake cannot make progress. */
+static int drive_tls_handshake(SSL *client, SSL *server)
+{
+    int i, cr, sr, ce = SSL_ERROR_NONE, se = SSL_ERROR_NONE;
+
+    for (i = 0; i < 1000; i++) {
+        cr = SSL_do_handshake(client);
+        if (cr <= 0)
+            ce = SSL_get_error(client, cr);
+        sr = SSL_do_handshake(server);
+        if (sr <= 0)
+            se = SSL_get_error(server, sr);
+
+        if (SSL_is_init_finished(client) && SSL_is_init_finished(server))
+            return 1;
+        if ((cr <= 0 && ce != SSL_ERROR_WANT_READ &&
+             ce != SSL_ERROR_WANT_WRITE) ||
+            (sr <= 0 && se != SSL_ERROR_WANT_READ &&
+             se != SSL_ERROR_WANT_WRITE))
+            return 0;
+    }
+    return -1;
+}
+
+static int test_tls13_handshake_case(const char *name,
+                                     const char *client_groups,
+                                     const char *server_groups,
+                                     int expect_success)
+{
+    SSL_CTX *client_ctx = NULL, *server_ctx = NULL;
+    SSL *client = NULL, *server = NULL;
+    BIO *client_bio = NULL, *server_bio = NULL;
+    EVP_PKEY *key = NULL;
+    X509 *cert = NULL;
+    int result, ok = 0;
+
+    ERR_clear_error();
+    key = make_p384_key();
+    C(key != NULL);
+    cert = make_p384_certificate(key);
+    C(cert != NULL);
+
+    client_ctx = SSL_CTX_new(TLS_client_method());
+    server_ctx = SSL_CTX_new(TLS_server_method());
+    C(client_ctx != NULL && server_ctx != NULL);
+    C(SSL_CTX_set_min_proto_version(client_ctx, TLS1_3_VERSION) == 1);
+    C(SSL_CTX_set_max_proto_version(client_ctx, TLS1_3_VERSION) == 1);
+    C(SSL_CTX_set_min_proto_version(server_ctx, TLS1_3_VERSION) == 1);
+    C(SSL_CTX_set_max_proto_version(server_ctx, TLS1_3_VERSION) == 1);
+    C(SSL_CTX_set_ciphersuites(client_ctx, "TLS_AES_256_GCM_SHA384") == 1);
+    C(SSL_CTX_set_ciphersuites(server_ctx, "TLS_AES_256_GCM_SHA384") == 1);
+    C(SSL_CTX_set1_groups_list(client_ctx, client_groups) == 1);
+    C(SSL_CTX_set1_groups_list(server_ctx, server_groups) == 1);
+    C(SSL_CTX_set1_sigalgs_list(client_ctx,
+                                "ecdsa_secp384r1_sha384") == 1);
+    C(SSL_CTX_set1_sigalgs_list(server_ctx,
+                                "ecdsa_secp384r1_sha384") == 1);
+    C(SSL_CTX_use_certificate(server_ctx, cert) == 1);
+    C(SSL_CTX_use_PrivateKey(server_ctx, key) == 1);
+    C(SSL_CTX_check_private_key(server_ctx) == 1);
+    SSL_CTX_set_verify(client_ctx, SSL_VERIFY_NONE, NULL);
+
+    client = SSL_new(client_ctx);
+    server = SSL_new(server_ctx);
+    C(client != NULL && server != NULL);
+    C(BIO_new_bio_pair(&client_bio, 0, &server_bio, 0) == 1);
+    SSL_set_bio(client, client_bio, client_bio);
+    client_bio = NULL;
+    SSL_set_bio(server, server_bio, server_bio);
+    server_bio = NULL;
+    SSL_set_connect_state(client);
+    SSL_set_accept_state(server);
+
+    result = drive_tls_handshake(client, server);
+    if (expect_success) {
+        C(result == 1);
+        C(SSL_version(client) == TLS1_3_VERSION);
+        C(SSL_version(server) == TLS1_3_VERSION);
+        C(SSL_get_negotiated_group(client) == NID_secp384r1);
+        C(SSL_get_negotiated_group(server) == NID_secp384r1);
+        printf("PASS: TLS 1.3 %s negotiated secp384r1 with TLS_AES_256_GCM_SHA384.\n",
+               name);
+    } else {
+        C(result == 0);
+        C(ERR_peek_last_error() != 0);
+        printf("PASS: TLS 1.3 %s was rejected with a protocol error (no common group).\n",
+               name);
+    }
+    ok = 1;
+out:
+    if (!ok)
+        fprintf(stderr, "FAIL: TLS 1.3 handshake case: %s\n", name);
+    BIO_free(client_bio);
+    BIO_free(server_bio);
+    SSL_free(client);
+    SSL_free(server);
+    SSL_CTX_free(client_ctx);
+    SSL_CTX_free(server_ctx);
+    X509_free(cert);
+    EVP_PKEY_free(key);
+    ERR_clear_error();
+    return ok;
+}
+
+static int test_tls13_suite_b_handshakes(void)
+{
+    /* Exact TLS 1.3 Suite B 192-bit profile: P-384, ECDSA P-384/SHA-384,
+     * and TLS_AES_256_GCM_SHA384. The second case forces a HelloRetryRequest
+     * from an initial P-256 key share to the mutually supported P-384 group. */
+    C(test_tls13_handshake_case("Suite B P-384",
+                                "secp384r1", "secp384r1", 1));
+    C(test_tls13_handshake_case("P-384 key-share retry",
+                                "prime256v1:secp384r1", "secp384r1", 1));
+    C(test_tls13_handshake_case("client without Suite B group",
+                                "prime256v1", "secp384r1", 0));
+    return 1;
+out:
+    return 0;
+}
+
 int main(void)
 {
     OSSL_PROVIDER *p = NULL;
@@ -181,6 +343,7 @@ int main(void)
     C((size_t)(n + tail) == sizeof(msg) - 1 &&
       memcmp(pt, msg, sizeof(msg) - 1) == 0);
     C(test_rsa_asn1_mapping());
+    C(test_tls13_suite_b_handshakes());
     puts("PASS: default Provider SHA256/AES-GCM, P-256 keygen and ECDSA sign/verify.");
     rc = 0;
 out:
