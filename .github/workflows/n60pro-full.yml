@@ -159,6 +159,21 @@ jobs:
           find conninfra-patch-failure-context -type f -print | sort > conninfra-patch-failure-index.txt
           echo "Conninfra patch replay failed; preserved the post-failure source tree, base/msg_thread.c and reject/original files where present."
 
+      - name: Run EasyMesh OpenSSL 3.5.10 provider and TLS 1.3 regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          make package/mtk/applications/easymesh-n60/prepare V=s
+          test -s dl/openssl-3.5.10.tar.gz
+          mkdir -p "$RUNNER_TEMP/n60-openssl-source"
+          tar -xzf dl/openssl-3.5.10.tar.gz -C "$RUNNER_TEMP/n60-openssl-source"
+          test -s "$RUNNER_TEMP/n60-openssl-source/openssl-3.5.10/Configure"
+          mkdir -p openssl-provider-runtime
+          bash package/mtk/applications/easymesh-n60/scripts/run-openssl-provider-runtime.sh \
+            "$RUNNER_TEMP/n60-openssl-source/openssl-3.5.10" \
+            package/mtk/applications/easymesh-n60/tests/test-openssl-provider-runtime.c \
+            openssl-provider-runtime "$GITHUB_WORKSPACE"
+
       - name: Full firmware build
         id: build
         shell: bash
@@ -245,5 +260,6 @@ jobs:
             build.exit
             patch-diagnostics.md
             patch-diagnostics.json
+            openssl-provider-runtime/
           if-no-files-found: warn
           retention-days: 14
