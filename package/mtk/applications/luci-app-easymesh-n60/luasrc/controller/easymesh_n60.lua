@@ -4,6 +4,7 @@ local fs = require "nixio.fs"
 local jsonc = require "luci.jsonc"
 require "map_helper"
 local dispatcher = require "luci.dispatcher"
+local translate = require("luci.i18n").translate
 
 module("luci.controller.easymesh_n60", package.seeall)
 
