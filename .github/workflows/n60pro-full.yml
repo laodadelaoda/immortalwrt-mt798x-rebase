@@ -82,6 +82,8 @@ jobs:
           require_config CONFIG_PACKAGE_kmod-mapfilter
           require_config CONFIG_PACKAGE_easymesh-n60
           require_config CONFIG_PACKAGE_luci-app-easymesh-n60
+          require_config CONFIG_LUCI_LANG_zh_Hans
+          require_config CONFIG_PACKAGE_luci-i18n-easymesh-n60-zh-cn
           require_config CONFIG_PACKAGE_datconf
           require_config CONFIG_PACKAGE_datconf-lua
           require_config CONFIG_MTK_FIRST_IF_MT7986
@@ -219,6 +221,8 @@ jobs:
 
           require_package easymesh-n60
           require_package luci-app-easymesh-n60
+          require_package luci-i18n-easymesh-n60-zh-cn
+          find build_dir staging_dir -type f -path '*/usr/lib/lua/luci/i18n/easymesh_n60.zh-cn.lmo' -print -quit | grep -q .
           require_package datconf
           require_package datconf-lua
           require_package kmod-mt_wifi
