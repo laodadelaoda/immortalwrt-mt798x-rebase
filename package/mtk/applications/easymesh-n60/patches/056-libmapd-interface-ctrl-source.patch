@@ -57,7 +57,7 @@
  	if (res < 0)
  		return res;
  	*reply_len = res;
-@@ -509,18 +522,23 @@
+@@ -509,20 +522,25 @@
  
  int mapd_interface_trigger_onboarding(struct mapd_interface_ctrl *ctrl, char *int_name)
  {
@@ -93,7 +93,7 @@
 +
 +	return 0;
  }
-@@ -587,23 +605,28 @@
+@@ -587,25 +605,30 @@
  }
  int mapd_interface_get_conn_status(struct mapd_interface_ctrl *ctrl, int *fhbss_status, int *bhsta_status)
  {
@@ -133,6 +133,8 @@
 +	*bhsta_status = (int)bhsta_value;
  	return 0;
  }
+ 
+ int mapd_interface_select_best_ap(struct mapd_interface_ctrl *ctrl)
 @@ -1502,8 +1525,9 @@
  int mapd_interface_sp_add_rule(struct mapd_interface_ctrl *ctrl, char *str_rule, int len)
  {
