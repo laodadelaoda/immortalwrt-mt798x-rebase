@@ -226,8 +226,7 @@
         "055-wapp-dpp-redact-debug-header.patch",
         "059-wapp-dpp-redact-dpp-wired-source.patch",
         "056-libmapd-interface-ctrl-source.patch",
-        "056-libmapd-interface-ctrl-header.patch",
-        "057-mapd-onboarding-status.patch"
+        "056-libmapd-interface-ctrl-header.patch"
       ],
       "scope": "EasyMesh Build/Prepare ordered vendor patch series",
       "post_normalize_order": [
