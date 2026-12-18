@@ -5,17 +5,17 @@
  int mapd_interface_trigger_onboarding(struct mapd_interface_ctrl *ctrl, char *int_name)
  {
 -	if(*int_name=='1'){
--		//printf("wifi interface select \\n");
+-		//printf("wifi interface select \n");
 -		if (system("wappctrl ra0 wps_pbc") != 0)
--			printf("%s %d system cmd error\\n", __func__, __LINE__);
+-			printf("%s %d system cmd error\n", __func__, __LINE__);
 -		return 0;
 -	}else if(*int_name=='0'){
--		//printf("eth interface select \\n");
+-		//printf("eth interface select \n");
 -		if (system("wappctrl ra0 map set_bh_type eth") != 0)
--		       printf("%s %d system cmd error\\n", __func__, __LINE__);
+-		       printf("%s %d system cmd error\n", __func__, __LINE__);
 -		return 0;
 -	}else{
--		//printf("no interface select\\n");
+-		//printf("no interface select\n");
 +	int ret;
 +
 +	if (!int_name)
@@ -30,7 +30,7 @@
  	}
 +
 +	if (ret != 0) {
-+		printf("%s %d system command failed (status=%d)\\n", __func__, __LINE__, ret);
++		printf("%s %d system command failed (status=%d)\n", __func__, __LINE__, ret);
 +		return -1;
 +	}
 +
@@ -51,7 +51,7 @@
 +
  	res = os_snprintf(cmd, sizeof(cmd), "CONN_STATUS");
  	if (os_snprintf_error(sizeof(cmd), res))
--		printf("%s %d snprintf error\\n", __func__, __LINE__);
+-		printf("%s %d snprintf error\n", __func__, __LINE__);
 +		return -1;
  
 -	size_t len1 = strlen(cmd);
@@ -68,7 +68,7 @@
 -	}
 -	*fhbss_status = buf[0];
 -	*bhsta_status = buf[4];
--	buf[len] = '\\0';
+-	buf[len] = '\0';
 +
 +	os_memcpy(&fhbss_value, buf, sizeof(fhbss_value));
 +	os_memcpy(&bhsta_value, buf + sizeof(fhbss_value), sizeof(bhsta_value));
