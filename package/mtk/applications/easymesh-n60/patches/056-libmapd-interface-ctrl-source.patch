@@ -93,6 +93,8 @@
 +
 +	return 0;
  }
+ 
+ int mapd_interface_trigger_bh_steer(struct mapd_interface_ctrl *ctrl, char *iface, char *bssid)
 @@ -587,25 +605,30 @@
  }
  int mapd_interface_get_conn_status(struct mapd_interface_ctrl *ctrl, int *fhbss_status, int *bhsta_status)
