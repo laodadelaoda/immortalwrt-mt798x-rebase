@@ -118,7 +118,32 @@
 	<fieldset class="cbi-section">
 		<legend><%:EasyMesh topology%></legend>
 		<% if topology_available then %>
-			<table class="table">
+			<style>
+				#easymesh-topology-table {
+					width: 100%;
+					table-layout: fixed;
+				}
+				#easymesh-topology-table th,
+				#easymesh-topology-table td {
+					text-align: left !important;
+					vertical-align: middle;
+				}
+				#easymesh-topology-table th:first-child,
+				#easymesh-topology-table td:first-child {
+					white-space: nowrap;
+				}
+				#easymesh-topology-table td:last-child {
+					overflow-wrap: anywhere;
+				}
+			</style>
+			<table class="table" id="easymesh-topology-table">
+				<colgroup>
+					<col style="width: 34%;" />
+					<col style="width: 16%;" />
+					<col style="width: 16%;" />
+					<col style="width: 12%;" />
+					<col style="width: 22%;" />
+				</colgroup>
 				<tr>
 					<th><%:AL MAC%></th>
 					<th><%:Role%></th>
