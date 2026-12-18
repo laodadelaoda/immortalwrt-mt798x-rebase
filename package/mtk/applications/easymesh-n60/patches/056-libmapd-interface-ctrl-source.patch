@@ -57,7 +57,7 @@
  	if (res < 0)
  		return res;
  	*reply_len = res;
-@@ -509,20 +509,25 @@
+@@ -509,18 +522,23 @@
  
  int mapd_interface_trigger_onboarding(struct mapd_interface_ctrl *ctrl, char *int_name)
  {
@@ -93,7 +93,7 @@
 +
 +	return 0;
  }
-@@ -587,24 +592,29 @@
+@@ -587,23 +605,28 @@
  }
  int mapd_interface_get_conn_status(struct mapd_interface_ctrl *ctrl, int *fhbss_status, int *bhsta_status)
  {
@@ -133,7 +133,7 @@
 +	*bhsta_status = (int)bhsta_value;
  	return 0;
  }
-@@ -1502,8 +1515,9 @@
+@@ -1502,8 +1525,9 @@
  int mapd_interface_sp_add_rule(struct mapd_interface_ctrl *ctrl, char *str_rule, int len)
  {
  	char *cmd = NULL;
@@ -144,7 +144,7 @@
  
  	cmd = os_malloc(len + 13);
  
-@@ -1538,8 +1552,9 @@
+@@ -1538,8 +1562,9 @@
  int mapd_interface_sp_set_rule(struct mapd_interface_ctrl *ctrl, char *str_rule, int len)
  {
  	char *cmd = NULL;
@@ -155,7 +155,7 @@
  
  	cmd = os_malloc(len + 13);
  
-@@ -1573,8 +1588,9 @@
+@@ -1573,8 +1598,9 @@
  
  int mapd_interface_sp_rm_rule(struct mapd_interface_ctrl *ctrl, unsigned char idx)
  {
@@ -166,7 +166,7 @@
  	char cmd[32] = {0x00};
  
  	ret = os_snprintf(cmd, sizeof(cmd), "sp_rm_rule %d", idx);
-@@ -1593,8 +1609,9 @@
+@@ -1593,8 +1619,9 @@
  int mapd_interface_sp_reorder_rule(struct mapd_interface_ctrl *ctrl,
  	unsigned char org_idx, unsigned char new_idx)
  {
@@ -177,7 +177,7 @@
  	char cmd[32] = {0x00};
  
  	ret = os_snprintf(cmd, sizeof(cmd), "sp_reorder_rule %d %d", org_idx, new_idx);
-@@ -1613,8 +1630,9 @@
+@@ -1613,8 +1640,9 @@
  int mapd_interface_sp_move_rule_forward(struct mapd_interface_ctrl *ctrl,
  	unsigned char idx)
  {
@@ -188,7 +188,7 @@
  	char cmd[32] = {0x00};
  
  	ret = os_snprintf(cmd, sizeof(cmd), "sp_move_rule_forward %d", idx);
-@@ -1633,8 +1651,9 @@
+@@ -1633,8 +1661,9 @@
  int mapd_interface_sp_move_rule_backward(struct mapd_interface_ctrl *ctrl,
  	unsigned char idx)
  {
@@ -199,7 +199,7 @@
  	char cmd[32] = {0x00};
  
  	ret = os_snprintf(cmd, sizeof(cmd), "sp_move_rule_backward %d", idx);
-@@ -1651,7 +1670,7 @@
+@@ -1651,7 +1680,7 @@
  }
  
  int mapd_interface_sp_get_rule(struct mapd_interface_ctrl *ctrl, unsigned char idx, char *rule_buf,
@@ -208,7 +208,7 @@
  {
  	int ret = 0;
  	char cmd[32] = {0x00};
-@@ -1669,8 +1688,9 @@
+@@ -1669,8 +1698,9 @@
  int mapd_interface_sp_enable_dynamic_rule(struct mapd_interface_ctrl *ctrl,
  	unsigned char enable, unsigned char prior)
  {
@@ -219,7 +219,7 @@
  	char cmd[32] = {0x00};
  
  	ret = os_snprintf(cmd, sizeof(cmd), "sp_enable_dynamic_rule %d %d", enable, prior);
-@@ -1690,8 +1710,9 @@
+@@ -1690,8 +1720,9 @@
  	char *dscp_tbl)
  {
  	char *cmd = NULL;
@@ -230,7 +230,7 @@
  
  	cmd = os_malloc(os_strlen(dscp_tbl) + 17);
  
-@@ -1725,8 +1746,9 @@
+@@ -1725,8 +1756,9 @@
  
  int mapd_interface_sp_config_done(struct mapd_interface_ctrl *ctrl)
  {
