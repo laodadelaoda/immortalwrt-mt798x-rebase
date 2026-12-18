@@ -57,6 +57,82 @@
  	if (res < 0)
  		return res;
  	*reply_len = res;
+@@ -509,20 +509,25 @@
+ 
+ int mapd_interface_trigger_onboarding(struct mapd_interface_ctrl *ctrl, char *int_name)
+ {
+-	if(*int_name=='1'){
+-		//printf("wifi interface select \n");
+-		if (system("wappctrl ra0 wps_pbc") != 0)
+-			printf("%s %d system cmd error\n", __func__, __LINE__);
+-		return 0;
+-	}else if(*int_name=='0'){
+-		//printf("eth interface select \n");
+-		if (system("wappctrl ra0 map set_bh_type eth") != 0)
+-		       printf("%s %d system cmd error\n", __func__, __LINE__);
+-		return 0;
+-	}else{
+-		//printf("no interface select\n");
++	int ret;
++
++	if (!int_name)
++		return -1;
++
++	if (*int_name == '1') {
++		ret = system("wappctrl ra0 wps_pbc");
++	} else if (*int_name == '0') {
++		ret = system("wappctrl ra0 map set_bh_type eth");
++	} else {
+ 		return -1;
+ 	}
++
++	if (ret != 0) {
++		printf("%s %d system command failed (status=%d)\n", __func__, __LINE__, ret);
++		return -1;
++	}
++
++	return 0;
+ }
+@@ -587,24 +592,29 @@
+ }
+ int mapd_interface_get_conn_status(struct mapd_interface_ctrl *ctrl, int *fhbss_status, int *bhsta_status)
+ {
+-	char cmd[15], buf[15];
++	char cmd[15], buf[sizeof(unsigned int) * 2];
++	unsigned int fhbss_value, bhsta_value;
+ 	int res, ret;
+ 	size_t len;
++
++	if (!ctrl || !fhbss_status || !bhsta_status)
++		return -1;
++
+ 	res = os_snprintf(cmd, sizeof(cmd), "CONN_STATUS");
+ 	if (os_snprintf_error(sizeof(cmd), res))
+-		printf("%s %d snprintf error\n", __func__, __LINE__);
++		return -1;
+ 
+-	size_t len1 = strlen(cmd);
+-	len = sizeof(buf) - 1;
+-	ret = mapd_interface_ctrl_request(ctrl, cmd, len1, buf, &len, NULL);
+-	if (ret == -2) {
++	len = sizeof(buf);
++	ret = mapd_interface_ctrl_request(ctrl, cmd, strlen(cmd), buf, &len, NULL);
++	if (ret == -2)
+ 		return -2;
+-	} else if (ret < 0) {
++	if (ret < 0 || len < sizeof(buf))
+ 		return -1;
+-	}
+-	*fhbss_status = buf[0];
+-	*bhsta_status = buf[4];
+-	buf[len] = '\0';
++
++	os_memcpy(&fhbss_value, buf, sizeof(fhbss_value));
++	os_memcpy(&bhsta_value, buf + sizeof(fhbss_value), sizeof(bhsta_value));
++	*fhbss_status = (int)fhbss_value;
++	*bhsta_status = (int)bhsta_value;
+ 	return 0;
+ }
 @@ -1502,8 +1515,9 @@
  int mapd_interface_sp_add_rule(struct mapd_interface_ctrl *ctrl, char *str_rule, int len)
  {
