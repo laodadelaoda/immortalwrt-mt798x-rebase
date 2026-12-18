@@ -70,6 +70,7 @@ int luaopen_map_helper(lua_State *L)
 	/* N60 Pro LuCI exposes only the native MAPD topology and onboarding APIs.
 	 * Role election and driver/profile configuration remain owned by MAPD. */
 	lua_register(L,"c_trigger_multi_ap_on_boarding",triggerMultiApOnBoarding);
+	lua_register(L,"c_get_multi_ap_conn_status",getMultiApConnStatus);
 	lua_register(L,"c_get_runtime_topology",getRuntimeTopology);
 	return 0;
 }
@@ -261,9 +262,9 @@ int triggerMultiApOnBoarding(lua_State *L)
 	}
 
 	ret = mapd_interface_trigger_onboarding(ctrl, ifmed); /* ifmed: 1 - Wireless and 0 - Ethernet */
-	if(ret == -1){
+	if(ret != 0){
 		lua_pushstring(L, "status");  /* push key */
-		lua_pushstring(L, "mapd_interface_trigger_onboarding API returned -1!");  /* push value */
+		lua_pushstring(L, "wappctrl wireless PBC command failed!");  /* push value */
 		lua_settable(L, -3);
 		log_c(__LINE__, "[map_helper] %s mapd_interface_trigger_onboarding API returned -1\n\n", __FUNCTION__);
 	}
@@ -308,6 +309,48 @@ int triggerUplinkApSelection(lua_State *L)
 		lua_settable(L, -3);
 	}
 	mapd_interface_ctrl_close(ctrl);
+	return 1;
+}
+
+
+int getMultiApConnStatus(lua_State *L)
+{
+	struct mapd_interface_ctrl *ctrl = NULL;
+	int fhbss_status = -1, bhsta_status = -1;
+	int ret;
+
+	lua_newtable(L);
+	ctrl = mapd_interface_ctrl_open("/tmp/mapd_ctrl");
+	if (!ctrl) {
+		lua_pushstring(L, "status");
+		lua_pushstring(L, "mapd_interface_ctrl_open failed!");
+		lua_settable(L, -3);
+		return 1;
+	}
+
+	ret = mapd_interface_get_conn_status(ctrl, &fhbss_status, &bhsta_status);
+	mapd_interface_ctrl_close(ctrl);
+
+	if (ret == -2) {
+		lua_pushstring(L, "status");
+		lua_pushstring(L, "Command Timed-out!");
+		lua_settable(L, -3);
+	} else if (ret != 0) {
+		lua_pushstring(L, "status");
+		lua_pushstring(L, "Unable to read MAPD connection status!");
+		lua_settable(L, -3);
+	} else {
+		lua_pushstring(L, "status");
+		lua_pushstring(L, "SUCCESS");
+		lua_settable(L, -3);
+		lua_pushstring(L, "fhbss_status");
+		lua_pushinteger(L, fhbss_status);
+		lua_settable(L, -3);
+		lua_pushstring(L, "bhsta_status");
+		lua_pushinteger(L, bhsta_status);
+		lua_settable(L, -3);
+	}
+
 	return 1;
 }
 

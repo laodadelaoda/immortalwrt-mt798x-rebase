@@ -79,10 +79,23 @@
 
 	<fieldset class="cbi-section">
 		<legend><%:Wireless onboarding%></legend>
-		<p><%:Start the native MediaTek MAPD wireless onboarding procedure. A successful request means MAPD accepted it; it does not mean a remote Agent has joined the mesh.%></p>
+		<% if onboarding_result then %>
+			<p><strong><%:Last onboarding request%>:</strong> <%=pcdata(onboarding_result)%></p>
+		<% end %>
+		<table class="table">
+			<tr>
+				<td><%:Fronthaul BSS status%></td>
+				<td><% if onboarding_status.available then %><%=pcdata(onboarding_status.fhbss_text)%> (<%=pcdata(tostring(onboarding_status.fhbss_status))%>)<% else %><%=pcdata(onboarding_status.error or translate("Status unavailable"))%><% end %></td>
+			</tr>
+			<tr>
+				<td><%:Backhaul STA status%></td>
+				<td><% if onboarding_status.available then %><%=pcdata(onboarding_status.bhsta_text)%> (<%=pcdata(tostring(onboarding_status.bhsta_status))%>)<% else %><%=pcdata(onboarding_status.error or translate("Status unavailable"))%><% end %></td>
+			</tr>
+		</table>
+		<p><%:Send the MediaTek WAPP wireless PBC command through the native MAPD control helper. This is not a channel scan; check the live WPS status and topology to confirm progress and Agent enrollment.%></p>
 		<form method="post" action="<%=luci.dispatcher.build_url("admin", "mtk", "multi_ap", "onboard")%>">
 			<input type="hidden" name="token" value="<%=luci.dispatcher.context.authtoken%>" />
-			<input class="cbi-button cbi-button-apply" type="submit" value="<%:Start MAPD wireless onboarding%>" <% if not wapp_running then %>disabled="disabled"<% end %> />
+			<input class="cbi-button cbi-button-apply" type="submit" value="<%:Start MAPD wireless onboarding%>" <% if not onboarding_available then %>disabled="disabled"<% end %> />
 		</form>
 	</fieldset>
 

@@ -112,3 +112,63 @@ msgstr "拓扑信息不可用。请检查 WAPP、P1905 和 MAPD 是否正在运�
 
 msgid "Refresh status"
 msgstr "刷新状态"
+
+msgid "Last onboarding request"
+msgstr "最近一次配网请求"
+
+msgid "Fronthaul BSS status"
+msgstr "前传 BSS 状态"
+
+msgid "Backhaul STA status"
+msgstr "回程 STA 状态"
+
+msgid "Send the MediaTek WAPP wireless PBC command through the native MAPD control helper. This is not a channel scan; check the live WPS status and topology to confirm progress and Agent enrollment."
+msgstr "通过 MTK 原生 MAPD 控制接口向 WAPP 发送无线 PBC 命令。此操作不是信道扫描；请查看实时 WPS 状态和拓扑，以确认配网进度及代理节点是否加入。"
+
+msgid "Command sent to WAPP; check the live WPS status below. This does not confirm that an Agent joined the mesh."
+msgstr "已向 WAPP 发送命令；请查看下方实时 WPS 状态。这不代表代理节点已经加入 Mesh。"
+
+msgid "MAPD control socket is unavailable."
+msgstr "MAPD 控制接口不可用。"
+
+msgid "WAPP is not running."
+msgstr "WAPP 未运行。"
+
+msgid "WAPP PBC command failed. Check WAPP logs and live status."
+msgstr "WAPP PBC 命令执行失败。请检查 WAPP 日志和实时状态。"
+
+msgid "Timed out while reading MAPD connection status."
+msgstr "读取 MAPD 连接状态超时。"
+
+msgid "Unable to read MAPD connection status."
+msgstr "无法读取 MAPD 连接状态。"
+
+msgid "Status unavailable"
+msgstr "状态不可用"
+
+msgid "Unknown status"
+msgstr "未知状态"
+
+msgid "Not configured"
+msgstr "未配置"
+
+msgid "WPS in progress"
+msgstr "WPS 进行中"
+
+msgid "Configured"
+msgstr "已配置"
+
+msgid "WPS failed"
+msgstr "WPS 失败"
+
+msgid "WPS succeeded"
+msgstr "WPS 成功"
+
+msgid "Backhaul link ready"
+msgstr "回程链路就绪"
+
+msgid "Configuration pending"
+msgstr "等待配置"
+
+msgid "Configuration complete"
+msgstr "配置完成"
