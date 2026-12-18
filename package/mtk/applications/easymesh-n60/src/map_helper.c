@@ -15,6 +15,7 @@ int triggerMandateSteeringOnAgent(lua_State *L);
 int triggerBackhaulSteeringOnAgent(lua_State *L);
 int triggerWpsFhAgent(lua_State *L);
 int triggerMultiApOnBoarding(lua_State *L);
+int getMultiApConnStatus(lua_State *L);
 int triggerUplinkApSelection(lua_State *L);
 int getRuntimeTopology(lua_State *L);
 int getClientCapabilities(lua_State *L);
