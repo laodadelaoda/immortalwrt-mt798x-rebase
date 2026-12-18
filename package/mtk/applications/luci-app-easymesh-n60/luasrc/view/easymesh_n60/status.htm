@@ -85,11 +85,27 @@
 		<table class="table">
 			<tr>
 				<td><%:Fronthaul BSS status%></td>
-				<td><% if onboarding_status.available then %><%=pcdata(onboarding_status.fhbss_text)%> (<%=pcdata(tostring(onboarding_status.fhbss_status))%>)<% else %><%=pcdata(onboarding_status.error or <%:Status unavailable%>)%><% end %></td>
+				<td>
+					<% if onboarding_status.available then %>
+						<%=pcdata(onboarding_status.fhbss_text)%> (<%=pcdata(tostring(onboarding_status.fhbss_status))%>)
+					<% elseif onboarding_status.error then %>
+						<%=pcdata(onboarding_status.error)%>
+					<% else %>
+						<%:Status unavailable%>
+					<% end %>
+				</td>
 			</tr>
 			<tr>
 				<td><%:Backhaul STA status%></td>
-				<td><% if onboarding_status.available then %><%=pcdata(onboarding_status.bhsta_text)%> (<%=pcdata(tostring(onboarding_status.bhsta_status))%>)<% else %><%=pcdata(onboarding_status.error or translate("Status unavailable"))%><% end %></td>
+				<td>
+					<% if onboarding_status.available then %>
+						<%=pcdata(onboarding_status.bhsta_text)%> (<%=pcdata(tostring(onboarding_status.bhsta_status))%>)
+					<% elseif onboarding_status.error then %>
+						<%=pcdata(onboarding_status.error)%>
+					<% else %>
+						<%:Status unavailable%>
+					<% end %>
+				</td>
 			</tr>
 		</table>
 		<p><%:Send the MediaTek WAPP wireless PBC command through the native MAPD control helper. This is not a channel scan; check the live WPS status and topology to confirm progress and Agent enrollment.%></p>
