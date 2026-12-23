@@ -1,0 +1,248 @@
+--- a/warp_main.c
++++ b/warp_main.c
+@@ -72,8 +72,6 @@
+ *
+ */
+ static const struct of_device_id warp_of_ids[] = {
+-	{	.compatible = "mediatek,wed", },
+-	{	.compatible = "mediatek,wed2", },
+ 	{	.compatible = "mediatek,wed3", },
+ 	{ },
+ };
+@@ -162,23 +160,31 @@
+ /*
+ *
+ */
++static int warp_probe(struct platform_device *pdev);
++
+ static struct wifi_hw *
+ warp_entry_acquire(u32 slot_id)
+ {
+ 	int i;
++	unsigned long flags;
+ 	struct warp_ctrl *warp_ctrl = warp_ctrl_get();
+ 	struct warp_entry *entry = NULL;
+ 
+-	/*check is acquired or not*/
++	/* Reserve one client per hardware slot before exposing the entry. */
++	spin_lock_irqsave(&warp_ctrl->warp_lock, flags);
+ 	for (i = 0; i < warp_ctrl->warp_num; i++) {
+ 		entry = &warp_ctrl->entry[i];
+-		if (entry->slot_id == slot_id) {
++		if (entry->slot_id == slot_id &&
++		    !entry->wifi.hw.priv && !entry->pdriver.probe) {
++			entry->pdriver.probe = warp_probe;
++			spin_unlock_irqrestore(&warp_ctrl->warp_lock, flags);
+ 			warp_dbg(WARP_DBG_OFF,
+-				 "%s(): bus slot:%d, hook to WARP, entry id=%d, entry: %p\n", __func__, i,
+-				 entry->idx, entry);
++				 "%s(): bus slot:%d, reserve WARP entry id=%d, entry: %p\n",
++				 __func__, i, entry->idx, entry);
+ 			return &entry->wifi.hw;
+ 		}
+ 	}
++	spin_unlock_irqrestore(&warp_ctrl->warp_lock, flags);
+ 	return NULL;
+ }
+ 
+@@ -189,21 +195,26 @@
+ warp_entry_release(struct warp_entry *warp)
+ {
+ 	struct wifi_entry *wifi;
++	struct warp_ctrl *warp_ctrl = warp_ctrl_get();
++	unsigned long flags;
++	u8 enable = 0;
++
+ 	wifi = &warp->wifi;
+-	u8 enable = 0;
+ 	/* wbsys irq return*/
+ 	wifi->ops->swap_irq(wifi->hw.priv, warp->wifi.hw.irq);
+ 	warp_bus_msi_set(warp->idx, &enable);
+ 
++	spin_lock_irqsave(&warp_ctrl->warp_lock, flags);
+ 	warp->wifi.hw.priv = NULL;
+ 	memset(&warp->pdriver, 0, sizeof(warp->pdriver));
++	spin_unlock_irqrestore(&warp_ctrl->warp_lock, flags);
+ }
+ 
+ /*
+ *
+ */
+ static struct warp_entry *
+-warp_entry_get_by_pdev(void *pdev)
++warp_entry_get_by_pdev(struct platform_device *pdev)
+ {
+ 	u8 i;
+ 	struct warp_ctrl *warp_ctrl = warp_ctrl_get();
+@@ -212,10 +223,12 @@
+ 	for (i = 0; i < warp_ctrl->warp_num; i++) {
+ 		entry = &warp_ctrl->entry[i];
+ 
+-		if (entry->pdev == NULL && entry->pdriver.probe != NULL) {
++		/* A platform driver must only claim the WARP entry that registered it. */
++		if (entry->pdev == NULL && entry->pdriver.probe != NULL &&
++		    &entry->pdriver.driver == pdev->dev.driver) {
+ 			entry->pdev = pdev;
+ 			warp_dbg(WARP_DBG_OFF, "%s(): return entry[%d] \n", __func__, i);
+-			return &warp_ctrl->entry[i];
++			return entry;
+ 		}
+ 	}
+ 
+@@ -352,8 +365,9 @@
+ 	warp = warp_entry_get_by_pdev(pdev);
+ 
+ 	if (warp == NULL) {
+-		warp_dbg(WARP_DBG_ERR, "%s(): probe fail since warp is full!\n", __func__);
+-		return -1;
++		/* This WED node belongs to a different registered WARP client. */
++		dev_dbg(&pdev->dev, "WARP entry is reserved by another client; skip this node\n");
++		return -ENODEV;
+ 	}
+ 
+ 	memset(&warp->wdma.res_ctrl, 0, sizeof(warp->wdma.res_ctrl));
+@@ -372,14 +386,14 @@
+ 			dev_info(&pdev->dev, "Using 32bit DMA for streaming map\n");
+ 		} else {
+ 			dev_err(&pdev->dev, "No usable streaming DMA configuration, aborting\n");
+-			return -1;
++			goto err_dma;
+ 		}
+ 	} else {
+ 		if (!dma_set_mask(&pdev->dev, DMA_BIT_MASK(32))) {
+ 			dev_info(&pdev->dev, "Using 32bit DMA for streaming map\n");
+ 		} else {
+ 			dev_err(&pdev->dev, "No usable streaming DMA configuration, aborting\n");
+-			return -1;
++			goto err_dma;
+ 		}
+ 	}
+ 
+@@ -391,7 +405,7 @@
+ 			dev_info(&pdev->dev, "Using 32bit DMA for coherent map\n");
+ 		} else {
+ 			dev_err(&pdev->dev, "No usable coherent DMA configuration, aborting\n");
+-			return -1;
++			goto err_dma;
+ 		}
+ 	} else {
+ 		if (!dma_set_coherent_mask(&pdev->dev, DMA_BIT_MASK(32))) {
+@@ -399,7 +413,7 @@
+ 		} else {
+ 
+ 			dev_err(&pdev->dev, "No usable coherent DMA configuration, aborting\n");
+-			return -1;
++			goto err_dma;
+ 		}
+ 	}
+ 
+@@ -447,6 +461,12 @@
+ #endif
+ 	warp_dbg(WARP_DBG_INF, "%s(): platform device probe is done\n", __func__);
+ 	return 0;
++
++err_dma:
++	/* DMA setup failed after reserving this entry; make it available again. */
++	warp_msg_deinit(warp->idx);
++	warp_entry_release_pdev(warp);
++	return -EIO;
+ }
+ 
+ 
+@@ -986,6 +1006,15 @@
+ 		slot_id = warp_get_pcie_slot((struct pci_dev *) dev);
+ 		if (wed_id)
+ 			slot_id = wed_id;
++	} else if (bus_type == BUS_TYPE_AXI) {
++		struct warp_ctrl *warp_ctrl = warp_ctrl_get();
++
++		if (wed_id >= warp_ctrl->warp_num) {
++			warp_dbg(WARP_DBG_ERR, "%s(): invalid AXI WED index %u (entries: %u)\n",
++				 __func__, (unsigned int)wed_id, warp_ctrl->warp_num);
++			return NULL;
++		}
++		slot_id = wed_get_slot_map(wed_id);
+ 	}
+ 	return warp_entry_acquire(slot_id);
+ }
+@@ -998,11 +1027,20 @@
+ warp_register_client(struct wifi_hw *hw, struct wifi_ops *ops)
+ {
+ 	int ret = 0;
++	unsigned long flags;
+ 	struct warp_ctrl *warp_ctrl = warp_ctrl_get();
+ 	struct platform_driver *pdriver;
+ 	struct wifi_entry *wifi = to_wifi_entry(hw);
+ 	struct warp_entry *warp = to_warp_entry(wifi);
+-	static char name[MAX_NAME_SIZE] = "";
++	static const struct of_device_id warp_of_ids_wed0[] = {
++		{ .compatible = "mediatek,wed", },
++		{ },
++	};
++	static const struct of_device_id warp_of_ids_wed2[] = {
++		{ .compatible = "mediatek,wed2", },
++		{ },
++	};
++	static char name[WARP_WED_NUM][MAX_NAME_SIZE] = {{0}};
+ 
+ 	if (!warp) {
+ 		warp_dbg(WARP_DBG_OFF,
+@@ -1013,22 +1051,53 @@
+ 	/*assign wifi ops*/
+ 	wifi->ops = ops;
+ 	/*assign & create a pdriver*/
+-	ret = snprintf(name, sizeof(name), "%s%d", WHNAT_PLATFORM_DEV_NAME,
+-			warp_ctrl->warp_driver_idx++);
++	if (warp->idx >= ARRAY_SIZE(name))
++		goto err;
++	ret = snprintf(name[warp->idx], sizeof(name[warp->idx]), "%s%d",
++			WHNAT_PLATFORM_DEV_NAME, warp->idx);
+ 	if (ret < 0)
+ 		goto err;
+ 
+ 	pdriver = &warp->pdriver;
+ 	pdriver->probe = warp_probe;
+ 	pdriver->remove = warp_remove;
+-	pdriver->driver.name = name;
++	pdriver->driver.name = name[warp->idx];
+ 	pdriver->driver.owner = THIS_MODULE;
+-	pdriver->driver.of_match_table = warp_of_ids;
++	switch (warp->slot_id) {
++	case 0:
++		pdriver->driver.of_match_table = warp_of_ids_wed0;
++		break;
++	case 1:
++		pdriver->driver.of_match_table = warp_of_ids_wed2;
++		break;
++	case 2:
++		pdriver->driver.of_match_table = warp_of_ids;
++		break;
++	default:
++		goto err;
++	}
+ 	warp_entry_proc_init(warp_ctrl, warp);
+ 	warp_increase_ref();
+ 
+-	return platform_driver_register(pdriver);
++	ret = platform_driver_register(pdriver);
++	if (ret) {
++		warp_entry_proc_exit(warp_ctrl, warp);
++		warp_decrease_ref();
++		spin_lock_irqsave(&warp_ctrl->warp_lock, flags);
++		wifi->ops = NULL;
++		wifi->hw.priv = NULL;
++		memset(&warp->pdriver, 0, sizeof(warp->pdriver));
++		spin_unlock_irqrestore(&warp_ctrl->warp_lock, flags);
++	}
++	return ret;
+ err:
++	if (warp) {
++		spin_lock_irqsave(&warp_ctrl->warp_lock, flags);
++		wifi->ops = NULL;
++		wifi->hw.priv = NULL;
++		memset(&warp->pdriver, 0, sizeof(warp->pdriver));
++		spin_unlock_irqrestore(&warp_ctrl->warp_lock, flags);
++	}
+ 	return -1;
+ }
+ EXPORT_SYMBOL(warp_register_client);

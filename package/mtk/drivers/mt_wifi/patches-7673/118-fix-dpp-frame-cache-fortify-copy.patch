@@ -1,0 +1,26 @@
+From: chasey-dev <ellenyoung0912@gmail.com>
+Subject: [PATCH] mtk: mt_wifi: use a flexible array for cached DPP frames
+
+wapp_dpp_action_frame is the DPP frame member of the wapp_event data
+union, and the event allocation already reserves trailing bytes for the
+received frame. Declaring frm as a zero-length array makes FORTIFY see a
+zero-sized destination at NdisCopyMemory(req_data->frm, ...), producing
+a field-spanning write warning for valid cached frames.
+
+Use a C99 flexible array member. The structure remains the same size and
+the existing event layout, allocation size, and DPP frame handling stay
+unchanged; the compiler can now recognize frm as trailing variable data.
+
+Signed-off-by: chasey-dev <ellenyoung0912@gmail.com>
+---
+--- a/mt_wifi/embedded/include/wapp/wapp_cmm_type.h
++++ b/mt_wifi/embedded/include/wapp/wapp_cmm_type.h
+@@ -868,7 +868,7 @@
+ 	u32 chan;
+ 	u32 frm_len;
+ 	u32 is_gas;
+-	u8 frm[0];
++	u8 frm[];
+ };
+ 
+ struct GNU_PACKED wapp_dpp_frm_tx_status {

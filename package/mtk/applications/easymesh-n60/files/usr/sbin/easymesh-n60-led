@@ -1,0 +1,51 @@
+#!/bin/sh
+# Mesh LED state comes from MAPD's 1905 topology, never from WPS completion.
+LED=""
+for candidate in /sys/class/leds/*wps*; do
+    [ -e "$candidate/brightness" ] || continue
+    LED="$candidate"
+    break
+done
+[ -n "$LED" ] || exit 0
+
+TOPOLOGY=/tmp/maptopo.json
+PAIRING=/tmp/easymesh-n60-pairing
+MAX="$(cat "$LED/max_brightness" 2>/dev/null)"
+case "$MAX" in ''|*[!0-9]*) MAX=1 ;; esac
+
+echo none > "$LED/trigger" 2>/dev/null || exit 0
+echo 0 > "$LED/brightness" 2>/dev/null
+
+set_led() { echo "$1" > "$LED/brightness" 2>/dev/null; }
+
+while :; do
+    agent_online=0
+    rm -f "$TOPOLOGY"
+    if /usr/sbin/mapd_cli /tmp/mapd_ctrl dump_topology_v1 "$TOPOLOGY" >/dev/null 2>&1 &&
+       [ -s "$TOPOLOGY" ] &&
+       grep -Eq '"Device role"[[:space:]]*:[[:space:]]*"02"' "$TOPOLOGY"; then
+        agent_online=1
+    fi
+
+    if [ "$agent_online" -eq 1 ]; then
+        rm -f "$PAIRING"
+        set_led "$MAX"
+        sleep 3
+        continue
+    fi
+
+    if [ -r "$PAIRING" ]; then
+        expiry="$(cat "$PAIRING" 2>/dev/null)"
+        now="$(date +%s 2>/dev/null)"
+        case "$expiry:$now" in *[!0-9:]*|:*) expiry=0; now=0 ;; esac
+        if [ "$now" -lt "$expiry" ]; then
+            set_led 0; sleep 1
+            set_led "$MAX"; sleep 1
+            continue
+        fi
+        rm -f "$PAIRING"
+    fi
+
+    set_led 0
+    sleep 3
+done

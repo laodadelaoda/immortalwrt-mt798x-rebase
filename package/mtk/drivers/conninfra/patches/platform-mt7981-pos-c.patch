@@ -1,0 +1,22 @@
+--- a/platform/mt7981/mt7981_pos.c
++++ b/platform/mt7981/mt7981_pos.c
+@@ -58,7 +58,7 @@
+ *                              C O N S T A N T S
+ ********************************************************************************
+ */
+-const static char* g_spi_system_name[SYS_SPI_MAX] = {
++static const char* g_spi_system_name[SYS_SPI_MAX] = {
+ 	"SYS_SPI_WF1",
+ 	"SYS_SPI_WF",
+ 	"SYS_SPI_BT",
+@@ -120,7 +120,9 @@
+ {
+ 	unsigned short eeFlashId = 0;
+ 
+-	FlashRead(MTD_WIFI_NM, (unsigned char*)&eeFlashId, EEPROM_CHIPID_OFFSET, sizeof(eeFlashId));
++	if (FlashRead(MTD_WIFI_NM, (unsigned char*)&eeFlashId,
++		      EEPROM_CHIPID_OFFSET, sizeof(eeFlashId)))
++		return false;
+ 
+ 	if (eeFlashId == consys_soc_chipid_get())
+ 		return true;

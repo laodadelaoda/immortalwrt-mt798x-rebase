@@ -1,0 +1,19 @@
+From: N60 Pro compatibility layer
+Subject: [PATCH] mtk: mt_wifi: correct legacy fs variable name
+
+Preserve the N60 Pro-specific compatibility correction separately from
+the immutable Chasey upstream patch.
+
+--- a/mt_wifi/embedded/ap/ap_cfg.c
++++ b/mt_wifi/embedded/ap/ap_cfg.c
+@@ -17789,9 +17789,9 @@
+ {
+ 	UCHAR fileName[64];
+ 	struct file *file_w;
+ #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 18, 0))
+- 	mm_segment_t	fs;
++ 	mm_segment_t	orig_fs;
+ #endif /* (LINUX_VERSION_CODE < KERNEL_VERSION(5, 18, 0)) */
+ 	UINT32 startaddr = 0,  endaddr = 0, addr = 0;
+ 	UINT32 macVal = 0;
+ 	UINT Idx;/* enable load from bin */
