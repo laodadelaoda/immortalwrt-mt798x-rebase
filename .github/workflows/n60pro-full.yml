@@ -14,10 +14,12 @@ on:
     branches:
       - n60pro-25.12-chasey-easymesh
       - n60pro-25.12-chasey-latest-easymesh-rebase-20261215
+      - n60pro-25.12-chasey-diff-20261223
   pull_request:
     branches:
       - n60pro-25.12-chasey-easymesh
       - n60pro-25.12-chasey-latest-easymesh-rebase-20261215
+      - n60pro-25.12-chasey-diff-20261223
 
 permissions:
   actions: read
