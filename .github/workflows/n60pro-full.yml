@@ -36,10 +36,24 @@ jobs:
     timeout-minutes: 360
     steps:
       - name: Checkout selected branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref }}
           fetch-depth: 1
+
+      - name: Install latest stable Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: latest
+          check-latest: true
+          package-manager-cache: false
+
+      - name: Verify Node.js and npm versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
 
       - name: Install build dependencies
         run: |
@@ -247,7 +261,7 @@ jobs:
 
       - name: Upload firmware and build diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: n60pro-full-firmware-and-build-log-${{ github.sha }}
           path: |
