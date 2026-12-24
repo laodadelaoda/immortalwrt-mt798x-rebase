@@ -1,0 +1,77 @@
+--- a/mapfilter/mtkmapfilter.c
++++ b/mapfilter/mtkmapfilter.c
+@@ -72 +72 @@
+-char *dev_type2str(unsigned char type)
++static char *dev_type2str(unsigned char type)
+@@ -86 +86 @@
+-char *primary_type2str(unsigned char primary)
++static char *primary_type2str(unsigned char primary)
+@@ -100 +100 @@
+-bool eth_addr_equal(unsigned char *addr1, unsigned char *addr2)
++static bool eth_addr_equal(unsigned char *addr1, unsigned char *addr2)
+@@ -111 +111 @@
+-bool is_zero_mac(unsigned char *mac)
++static bool is_zero_mac(unsigned char *mac)
+@@ -118 +118 @@
+-void hex_dump_all(char *str, unsigned char *pSrcBufVA, unsigned int SrcBufLen)
++static void hex_dump_all(char *str, unsigned char *pSrcBufVA, unsigned int SrcBufLen)
+@@ -135 +135 @@
+-unsigned short get_1905_message_type(unsigned char *msg)
++static unsigned short get_1905_message_type(unsigned char *msg)
+@@ -149 +149 @@
+-int get_cmdu_tlv_length(unsigned char *buf)
++static int get_cmdu_tlv_length(unsigned char *buf)
+@@ -163 +163 @@
+-unsigned char is_vendor_specific_topology_discovery(struct sk_buff *skb)
++static unsigned char is_vendor_specific_topology_discovery(struct sk_buff *skb)
+@@ -191 +191 @@
+-int add_discovery_inf_vstlv(struct sk_buff *skb, const unsigned char *rmac)
++static int add_discovery_inf_vstlv(struct sk_buff *skb, const unsigned char *rmac)
+@@ -267 +267 @@
+-void nt_timeout_func(
++static void nt_timeout_func(
+@@ -295 +295 @@
+-void dp_timeout_func(
++static void dp_timeout_func(
+@@ -310 +310 @@
+-int nt_get_intf(char *addr)
++static int nt_get_intf(char *addr)
+@@ -327 +327 @@
+-unsigned int map_basic_hook_fn_pre_rout(
++static unsigned int map_basic_hook_fn_pre_rout(
+@@ -409 +409 @@
+-unsigned int map_auto_role_select_hook_fn_pre_rout(
++static unsigned int map_auto_role_select_hook_fn_pre_rout(
+@@ -442 +442 @@
+-unsigned int map_basic_hook_fn_forward(
++static unsigned int map_basic_hook_fn_forward(
+@@ -462 +462 @@
+-void send_msg(char *msg, int pid)
++static void send_msg(char *msg, int pid)
+@@ -488 +488 @@
+-struct net_device *mt_dev_get_by_name(const char *name)
++static struct net_device *mt_dev_get_by_name(const char *name)
+@@ -544 +544 @@
+-int clear_map_net_device(void)
++static int clear_map_net_device(void)
+@@ -572 +572 @@
+-int update_map_net_device(struct local_itfs *dev_cfg)
++static int update_map_net_device(struct local_itfs *dev_cfg)
+@@ -603 +603 @@
+-int update_map_wan_tag_flag(unsigned char *mac, unsigned char status)
++static int update_map_wan_tag_flag(unsigned char *mac, unsigned char status)
+@@ -622 +622 @@
+-int set_primary_map_net_device(struct local_interface *inf, unsigned char primary)
++static int set_primary_map_net_device(struct local_interface *inf, unsigned char primary)
+@@ -670 +670 @@
+-int set_uplink_path(struct local_interface *in, struct local_interface *out)
++static int set_uplink_path(struct local_interface *in, struct local_interface *out)
+@@ -702 +702 @@
+-void show_mapfilter_version(void)
++static void show_mapfilter_version(void)
+@@ -735 +735 @@
+-int handle_map_command(struct map_netlink_message *cmd)
++static int handle_map_command(struct map_netlink_message *cmd)
+@@ -895 +895 @@
+-void recv_nlmsg(struct sk_buff *skb)
++static void recv_nlmsg(struct sk_buff *skb)
