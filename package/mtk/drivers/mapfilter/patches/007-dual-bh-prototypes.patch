@@ -1,6 +1,6 @@
 --- a/dual_bh.c
 +++ b/dual_bh.c
-@@ -24,7 +24,8 @@
+@@ -24,8 +24,9 @@
  
  #include "mtkmapfilter.h"
  #include "debug.h"
@@ -10,7 +10,8 @@
 +static unsigned int dual_bh_hook_fn_pre_rout(
  #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
  	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
-@@ -68,7 +69,7 @@
+ #else
+@@ -69,7 +70,7 @@
  }
  
  
@@ -18,7 +19,8 @@
 +static unsigned int  dual_bh_hook_fn_forward(
  #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
  	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
-@@ -150,7 +151,7 @@
+ #else
+@@ -151,7 +152,7 @@
  }
  
  
@@ -26,3 +28,4 @@
 +static unsigned int  dual_bh_hook_fn_local_out_post_routing(
  #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
  	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
+ #else
