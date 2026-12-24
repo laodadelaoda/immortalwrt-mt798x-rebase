@@ -1,5 +1,8 @@
 include $(TOPDIR)/rules.mk
 
+# Keep the vendor MAPFILTER compatibility patch strict and reproducible.
+export PATCH := patch --fuzz=0
+PATCH_DIR:=patches
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=mapfilter
