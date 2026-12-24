@@ -1,0 +1,8 @@
+--- a/mapfilter/mtkmapfilter.c
++++ b/mapfilter/mtkmapfilter.c
+@@ -118 +118 @@
+-static void hex_dump_all(char *str, unsigned char *pSrcBufVA, unsigned int SrcBufLen)
++static void __maybe_unused hex_dump_all(char *str, unsigned char *pSrcBufVA, unsigned int SrcBufLen)
+@@ -163 +163 @@
+-static unsigned char is_vendor_specific_topology_discovery(struct sk_buff *skb)
++static unsigned char __maybe_unused is_vendor_specific_topology_discovery(struct sk_buff *skb)
