@@ -5,14 +5,14 @@ import json
 import re
 from pathlib import Path
 
-ANSI = re.compile(r"\\x1b\\[[0-9;]*m")
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 PATTERNS = [
-    re.compile(r"\\b(?:fatal error|error):", re.I),
+    re.compile(r"\b(?:fatal error|error):", re.I),
     re.compile(r"undefined reference to|multiple definition of", re.I),
-    re.compile(r"Hunk #\\d+ FAILED|\\d+ out of \\d+ hunks FAILED|Patch failed!", re.I),
-    re.compile(r"ERROR: package .+ failed to build\\.", re.I),
+    re.compile(r"Hunk #\d+ FAILED|\d+ out of \d+ hunks FAILED|Patch failed!", re.I),
+    re.compile(r"ERROR: package .+ failed to build\.", re.I),
     re.compile(r"No rule to make target", re.I),
-    re.compile(r"make\\[\\d+\\]: \\*\\*\\*"),
+    re.compile(r"make\[\d+\]: \*\*\*"),
 ]
 IGNORE = (
     "recursive dependency detected",
@@ -53,7 +53,7 @@ def main():
         "evidence": evidence,
         "log": str(args.log),
     }
-    Path("patch-diagnostics.json").write_text(json.dumps(report, indent=2) + "\\n")
+    Path("patch-diagnostics.json").write_text(json.dumps(report, indent=2) + "\n")
     md = [
         "# Full Build diagnostics", "",
         f"- Result: {result}",
@@ -63,7 +63,7 @@ def main():
         "## Context", "",
     ]
     md.extend(f"- Line {item['line']}: {item['text']}" for item in evidence)
-    Path("patch-diagnostics.md").write_text("\\n".join(md) + "\\n")
+    Path("patch-diagnostics.md").write_text("\n".join(md) + "\n")
     print(f"{result}: {headline}")
 
 if __name__ == "__main__":
