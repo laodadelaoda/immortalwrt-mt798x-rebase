@@ -1,5 +1,5 @@
---- a/mapfilter/mtkmapfilter.c
-+++ b/mapfilter/mtkmapfilter.c
+--- a/mtkmapfilter.c
++++ b/mtkmapfilter.c
 @@ -72 +72 @@
 -char *dev_type2str(unsigned char type)
 +static char *dev_type2str(unsigned char type)
