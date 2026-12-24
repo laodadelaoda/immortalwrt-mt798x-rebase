@@ -1,0 +1,19 @@
+From: N60 Pro compatibility layer
+Subject: [PATCH] mtk: mt_wifi: index transport entry by tr_tb_idx
+
+Preserve the N60 Pro-specific compatibility correction separately from
+the immutable Chasey upstream patch.
+
+--- a/mt_wifi/embedded/common/cmm_data.c
++++ b/mt_wifi/embedded/common/cmm_data.c
+@@ -6778,9 +6778,9 @@
+ 		 * code used it to look up the source STA. That hash lookup can miss and
+ 		 * duplicates the RX-WCID lookup. pEntry is already the peer selected for
+ 		 * this RX WCID, so use it to keep port security bound to the RX peer.
+ 		 */
+-		tr_entry = &tr_ctl->tr_entry[pEntry->wcid];
++		tr_entry = &tr_ctl->tr_entry[pEntry->tr_tb_idx];
+ 		if ((tr_entry->PortSecured != WPA_802_1X_PORT_SECURED) &&
+ 			!RTMPCheckWPAframe(pAd, pEntry, pData, data_len, wdev_idx, eth_frame)) {
+ 			RELEASE_NDIS_PACKET(pAd, pRxBlk->pRxPacket, NDIS_STATUS_FAILURE);
+ 			return;
