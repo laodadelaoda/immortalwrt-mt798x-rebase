@@ -6,3 +6,6 @@
 @@ -163 +163 @@
 -static unsigned char is_vendor_specific_topology_discovery(struct sk_buff *skb)
 +static unsigned char __maybe_unused is_vendor_specific_topology_discovery(struct sk_buff *skb)
+@@ -462 +462 @@
+-static void send_msg(char *msg, int pid)
++static void __maybe_unused send_msg(char *msg, int pid)
