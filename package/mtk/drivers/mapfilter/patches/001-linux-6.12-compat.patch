@@ -54,11 +54,6 @@
  			break;
 --- a/mtkmapfilter.h
 +++ b/mtkmapfilter.h
-@@ -119,7 +119,7 @@
- };
- void send_broadcast_nlmsg(unsigned char *msg, int msg_len);
+@@ -122 +122 @@
 -struct map_net_device *get_map_net_dev_by_mac(unsigned char *mac);
 +struct map_net_device *get_map_net_dev_by_mac(const unsigned char *mac);
- struct map_net_device *create_map_net_device(struct local_interface *inf,
- 	struct net_device *dev, struct net_device *dest_dev, unsigned char primary);
- void free_map_net_device(struct rcu_head *head);
