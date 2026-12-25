@@ -1,0 +1,34 @@
+--- a/load_balance.c
++++ b/load_balance.c
+@@ -336 +336 @@
+-void distribute_new_session(struct session *psession);
++static void distribute_new_session(struct session *psession);
+@@ -589 +589 @@
+-struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
++static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
+@@ -669 +669 @@
+-struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
++static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
+@@ -708 +708 @@
+-void distribute_new_session(struct session *psession)
++static void distribute_new_session(struct session *psession)
+--- a/service_prioritization.c
++++ b/service_prioritization.c
+@@ -46 +46 @@
+-int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
++static int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
+@@ -48 +48 @@
+-int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask);
++static int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask);
+@@ -51 +51 @@
+-int dump_sp_debug_info(struct sp_context *ctx, char *buf);
++static int dump_sp_debug_info(struct sp_context *ctx, char *buf);
+@@ -795 +795 @@
+-int dump_sp_debug_info(struct sp_context *ctx, char *buf)
++static int dump_sp_debug_info(struct sp_context *ctx, char *buf)
+@@ -1080 +1080 @@
+-int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
++static int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
+@@ -1155 +1155 @@
+-int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask)
++static int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask)
