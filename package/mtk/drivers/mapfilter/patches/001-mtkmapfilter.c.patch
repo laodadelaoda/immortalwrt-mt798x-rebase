@@ -54,6 +54,9 @@
 @@ -486 +488 @@
 -struct net_device *mt_dev_get_by_name(const char *name)
 +static struct net_device *mt_dev_get_by_name(const char *name)
+@@ -500 +502 @@
+-struct map_net_device *get_map_net_dev_by_mac(unsigned char *mac)
++struct map_net_device *get_map_net_dev_by_mac(const unsigned char *mac)
 @@ -542 +544 @@
 -int clear_map_net_device(void)
 +static int clear_map_net_device(void)
@@ -79,10 +82,10 @@
 -void recv_nlmsg(struct sk_buff *skb)
 +static void recv_nlmsg(struct sk_buff *skb)
 @@ -909 +910,0 @@
--	.cb_mutex = NULL,
+-\t.cb_mutex = NULL,
 @@ -944 +945 @@
--		void __user *user, unsigned int len)
-+		sockptr_t user, unsigned int len)
+-\t\tvoid __user *user, unsigned int len)
++\t\tsockptr_t user, unsigned int len)
 @@ -951 +952 @@
--		if (copy_from_user(almac, user, ETH_ALEN) != 0) {
-+		if (copy_from_sockptr(almac, user, ETH_ALEN) != 0)
+-\t\tif (copy_from_user(almac, user, ETH_ALEN) != 0) {
++\t\tif (copy_from_sockptr(almac, user, ETH_ALEN) != 0) {
