@@ -6,9 +6,9 @@
  }
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
  
- unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
+ static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
  {
-@@ -493,25 +492,6 @@ unsigned int ts_local_in_process(struct sk_buff *skb)
+@@ -493,25 +492,6 @@ static unsigned int ts_local_in_process(struct sk_buff *skb)
  	return NF_ACCEPT;
  }
  
@@ -32,4 +32,4 @@
 -	}
 -}
  
- unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
+ static unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
