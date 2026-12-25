@@ -1,6 +1,6 @@
 --- a/traffic_separation.c
 +++ b/traffic_separation.c
-@@ -357,7 +357,6 @@
+@@ -357,7 +357,6 @@ static inline void remove_vlan_tag(struct sk_buff *skb)
  	skb_reset_transport_header(skb);
  	skb_reset_mac_len(skb);
  }
@@ -8,12 +8,10 @@
  
  unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
  {
-@@ -491,26 +490,6 @@
- 	}
- 
+@@ -493,25 +492,6 @@ unsigned int ts_local_in_process(struct sk_buff *skb)
  	return NF_ACCEPT;
--}
--
+ }
+ 
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
 -{
 -	unsigned char vlan_tci = 0;
@@ -32,6 +30,6 @@
 -	} else {
 -		return 1;
 -	}
- }
+-}
  
  unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
