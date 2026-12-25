@@ -91,6 +91,9 @@
  #endif
  {
  	struct wireless_radio *radio = NULL, *radio_overld = NULL, *radio_nonld = NULL;
+@@ -336 +336 @@
+-void distribute_new_session(struct session *psession);
++static void distribute_new_session(struct session *psession);
 @@ -535,7 +535,7 @@
  	del_timer_sync(&period_steer);
  }
@@ -109,6 +112,9 @@
  {
  	struct wireless_radio *radio = NULL;
  
+@@ -589 +589 @@
+-struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
++static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
 @@ -645,14 +645,14 @@
  }
  
@@ -126,6 +132,13 @@
  	u32 dip, u16 dport)
  {
  	struct session *psession = NULL;
+@@ -669 +669 @@
+-struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
++static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
+@@ -708 +708 @@
+-void distribute_new_session(struct session *psession)
++static void distribute_new_session(struct session *psession)
+
 @@ -733,7 +733,7 @@
  	}
  }
@@ -134,18 +147,4 @@
 +static u32 parse_skb_2_iptcp(struct sk_buff *skb, u32 *sip, u16 *sport, u32 *dip,
  	u16 *dport, unsigned char direction)
  {
- 	const struct iphdr *iph;
---- a/load_balance.c
-+++ b/load_balance.c
-@@ -336 +336 @@
--void distribute_new_session(struct session *psession);
-+static void distribute_new_session(struct session *psession);
-@@ -589 +589 @@
--struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
-+static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
-@@ -669 +669 @@
--struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
-+static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
-@@ -708 +708 @@
--void distribute_new_session(struct session *psession)
-+static void distribute_new_session(struct session *psession)
+ 	const struct iphdr *iph;
