@@ -1,13 +1,5 @@
 --- a/service_prioritization.c
 +++ b/service_prioritization.c
-@@ -286 +286 @@
--int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
-+static int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
-@@ -743 +743 @@
--int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
-+static int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
---- a/service_prioritization.c
-+++ b/service_prioritization.c
 @@ -46 +46 @@
 -int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
 +static int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
@@ -17,6 +9,12 @@
 @@ -51 +51 @@
 -int dump_sp_debug_info(struct sp_context *ctx, char *buf);
 +static int dump_sp_debug_info(struct sp_context *ctx, char *buf);
+@@ -286 +286 @@
+-int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
++static int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
+@@ -743 +743 @@
+-int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
++static int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
 @@ -795 +795 @@
 -int dump_sp_debug_info(struct sp_context *ctx, char *buf)
 +static int dump_sp_debug_info(struct sp_context *ctx, char *buf)
