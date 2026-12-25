@@ -1,8 +1,8 @@
 --- a/service_prioritization.c
 +++ b/service_prioritization.c
-@@ -283,7 +283,7 @@
+@@ -286 +286 @@
 -int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
 +static int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
-@@ -740,7 +740,7 @@
+@@ -743 +743 @@
 -int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
 +static int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
