@@ -1,35 +1,20 @@
 --- a/traffic_separation.c
 +++ b/traffic_separation.c
-@@ -357,7 +357,6 @@ static inline void remove_vlan_tag(struct sk_buff *skb)
+@@ -357,7 +357,7 @@
  	skb_reset_transport_header(skb);
  	skb_reset_mac_len(skb);
  }
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
++static unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
  
  static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
  {
-@@ -493,25 +492,6 @@ static unsigned int ts_local_in_process(struct sk_buff *skb)
+@@ -493,7 +493,7 @@
  	return NF_ACCEPT;
  }
  
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
--{
--	unsigned char vlan_tci = 0;
--
--	vlan_tci |= 0x0fff & vlan_id;
--	vlan_tci |= vlan_pcp << 13;
--
--	skb = vlan_insert_tag(skb, htons(ETH_P_8021Q), vlan_tci);
--	if (skb) {
--		skb->protocol = htons(ETH_P_8021Q);
--		skb->vlan_tci = 0;
--#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
--		__vlan_hwaccel_clear_tag(skb);
--#endif
--		return 0;
--	} else {
--		return 1;
--	}
--}
++static unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
+ {
+ 	unsigned char vlan_tci = 0;
  
- static unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
