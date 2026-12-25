@@ -85,13 +85,11 @@
  		return;
 @@ -359,7 +359,7 @@
  }
- unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
+-unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
  
--unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
-+static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
+ static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
  {
- 	unsigned short vid = 0;
- 	unsigned char vlan_in_header = 0;
 @@ -406,7 +406,7 @@
  	return NF_ACCEPT;
  }
@@ -180,10 +178,10 @@
  	skb_reset_mac_len(skb);
  }
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
-+static unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
  
  static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
  {
 @@ -496 +496 @@
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
-+static unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
