@@ -1,0 +1,151 @@
+--- a/load_balance.c
++++ b/load_balance.c
+@@ -69,7 +69,7 @@
+ static struct attribute_group lb_attr_group = {
+ 	.attrs = lb_sysfs,
+ };
+-unsigned int load_balance_hook_fn_pre_rout(
++static unsigned int load_balance_hook_fn_pre_rout(
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
+ 	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
+ #else
+@@ -118,7 +118,7 @@
+ 	return NF_ACCEPT;
+ }
+ 
+-unsigned int load_balance_hook_fn_forward(
++static unsigned int load_balance_hook_fn_forward(
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
+ 	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
+ #else
+@@ -184,7 +184,7 @@
+ }
+ 
+ 
+-unsigned int load_balance_hook_fn_local_out(
++static unsigned int load_balance_hook_fn_local_out(
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
+ 	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
+ #else
+@@ -255,7 +255,7 @@
+ 	},
+ };
+ 
+-struct session *get_most_heavy_session(struct session_context *ctx, unsigned char band)
++static struct session *get_most_heavy_session(struct session_context *ctx, unsigned char band)
+ {
+ 	int i = 0;
+ 	unsigned int max_len = 0;
+@@ -273,7 +273,7 @@
+ 	return psession_heavy;
+ }
+ 
+-struct session *get_less_heavy_session(struct session_context *ctx, unsigned char band)
++static struct session *get_less_heavy_session(struct session_context *ctx, unsigned char band)
+ {
+ 	int i = 0;
+ 	unsigned int min_len = (~0U);
+@@ -291,21 +291,21 @@
+ 	return psession_lessheavy;
+ }
+ 
+-unsigned char is_overloading(unsigned char util, unsigned char band)
++static unsigned char is_overloading(unsigned char util, unsigned char band)
+ {
+ 	unsigned char threshold = band & _5G ? OVERLOAD_THRESHOLD_5G : OVERLOAD_THRESHOLD_24G;
+ 
+ 	return (unsigned char)(util > threshold);
+ }
+ 
+-unsigned char is_lessloading(unsigned char util)
++static unsigned char is_lessloading(unsigned char util)
+ {	
+ 	return (unsigned char)(util < LOW_THRESHOLD_5G);
+ }
+ 
+ static void free_session(struct rcu_head *head);
+ 
+-struct wireless_radio *get_overloading_radio(unsigned char band)
++static struct wireless_radio *get_overloading_radio(unsigned char band)
+ {
+ 	struct wireless_radio *radio = NULL;
+ 
+@@ -319,7 +319,7 @@
+ 	return radio;
+ }
+ 
+-struct wireless_radio *get_non_overloading_radio(unsigned char band)
++static struct wireless_radio *get_non_overloading_radio(unsigned char band)
+ {
+ 	struct wireless_radio *radio = NULL;
+ 
+@@ -336,9 +336,9 @@
+ void distribute_new_session(struct session *psession);
+ 
+ #if (LINUX_VERSION_CODE > KERNEL_VERSION(4,14,0))
+-void apcli_load_balance_period(struct timer_list *timer)
++static void apcli_load_balance_period(struct timer_list *timer)
+ #else
+-void apcli_load_balance_period(unsigned long _data)
++static void apcli_load_balance_period(unsigned long _data)
+ #endif
+ {
+ 	struct wireless_radio *radio = NULL, *radio_overld = NULL, *radio_nonld = NULL;
+@@ -535,7 +535,7 @@
+ 	del_timer_sync(&period_steer);
+ }
+ 
+-struct wireless_radio *get_radio(unsigned char *radio_id)
++static struct wireless_radio *get_radio(unsigned char *radio_id)
+ {
+ 	struct wireless_radio *radio = NULL;
+ 	
+@@ -547,7 +547,7 @@
+ 	return radio;
+ }
+ 
+-struct wireless_radio *create_radio(struct radio_utilization *util, struct net_device *dev)
++static struct wireless_radio *create_radio(struct radio_utilization *util, struct net_device *dev)
+ {
+ 	struct wireless_radio *radio = NULL;
+ 
+@@ -645,14 +645,14 @@
+ }
+ 
+ 
+-u32 get_stream_hash(const u32 saddr, const u16 sport,
++static u32 get_stream_hash(const u32 saddr, const u16 sport,
+ 				  const u32 daddr, const u16 dport)
+ {
+ 	return jhash_3words(saddr, daddr, (u32)sport << 16 | (u32)dport, 16) & HASH_MASK ;
+ }
+ 
+ /*this API should be locked by RCU lock*/
+-struct session *get_session(struct session_context *ctx, u32 hash, u32 sip, u16 sport, 
++static struct session *get_session(struct session_context *ctx, u32 hash, u32 sip, u16 sport, 
+ 	u32 dip, u16 dport)
+ {
+ 	struct session *psession = NULL;
+@@ -733,7 +733,7 @@
+ 	}
+ }
+ 
+-u32 parse_skb_2_iptcp(struct sk_buff *skb, u32 *sip, u16 *sport, u32 *dip,
++static u32 parse_skb_2_iptcp(struct sk_buff *skb, u32 *sip, u16 *sport, u32 *dip,
+ 	u16 *dport, unsigned char direction)
+ {
+ 	const struct iphdr *iph;
+--- a/load_balance.c
++++ b/load_balance.c
+@@ -336 +336 @@
+-void distribute_new_session(struct session *psession);
++static void distribute_new_session(struct session *psession);
+@@ -589 +589 @@
+-struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
++static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len);
+@@ -669 +669 @@
+-struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
++static struct session *create_session(u32 sip, u16 sport, u32 dip, u16 dport, unsigned int len)
+@@ -708 +708 @@
+-void distribute_new_session(struct session *psession)
++static void distribute_new_session(struct session *psession)
