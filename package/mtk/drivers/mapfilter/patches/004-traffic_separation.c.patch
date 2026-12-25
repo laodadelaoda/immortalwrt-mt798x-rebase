@@ -85,11 +85,13 @@
  		return;
 @@ -359,7 +359,7 @@
  }
--unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
-+unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
+ unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
  
- static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
+-unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
++static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
  {
+ 	unsigned short vid = 0;
+ 	unsigned char vlan_in_header = 0;
 @@ -406,7 +406,7 @@
  	return NF_ACCEPT;
  }
@@ -171,17 +173,3 @@
  #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,1,0))
  	void *priv, struct sk_buff *skb, const struct nf_hook_state *state
  #else
---- a/traffic_separation.c
-+++ b/traffic_separation.c
-@@ -357,7 +357,7 @@
- 	skb_reset_transport_header(skb);
- 	skb_reset_mac_len(skb);
- }
--unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
-+unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
- 
- static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
- {
-@@ -496 +496 @@
--unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
-+unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
