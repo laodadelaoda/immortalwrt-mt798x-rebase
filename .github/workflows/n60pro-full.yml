@@ -116,6 +116,16 @@ jobs:
       - name: Download sources
         run: make -j"$(nproc)" download
 
+      - name: Replay MAPFILTER patch series with zero fuzz
+        id: mapfilter_patch_replay
+        shell: bash
+        env:
+          QUILT_PATCH_OPTS: --fuzz=0
+        run: |
+          set -euo pipefail
+          make package/mtk/drivers/mapfilter/prepare QUILT_PATCH_OPTS=--fuzz=0 V=s 2>&1 | tee mapfilter-patch-replay.log
+          echo "All MAPFILTER patches applied in native package order with fuzz=0 against the hash-pinned vendor source."
+
       - name: Replay MTK 7.6.7.3 patch series with zero fuzz
         id: patch_replay
         shell: bash
@@ -208,7 +218,7 @@ jobs:
           echo "Full Build failed. Inspect the first error in build.log and patch-diagnostics.md."
 
       - name: Preserve MapFilter patch failure context
-        if: always() && steps.build.outcome == 'failure'
+        if: always() && (steps.mapfilter_patch_replay.outcome == 'failure' || steps.build.outcome == 'failure')
         shell: bash
         continue-on-error: true
         run: |
@@ -290,6 +300,7 @@ jobs:
             mt-wifi-patch-failure-files.txt
             mt-wifi-source-dirs.list
             conninfra-patch-replay.log
+            mapfilter-patch-replay.log
             conninfra-patch-failure-context/
             conninfra-patch-failure-files.list
             conninfra-patch-failure-index.txt
