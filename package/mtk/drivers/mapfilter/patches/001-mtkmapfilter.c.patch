@@ -82,10 +82,10 @@
 -void recv_nlmsg(struct sk_buff *skb)
 +static void recv_nlmsg(struct sk_buff *skb)
 @@ -909 +910,0 @@
--\t.cb_mutex = NULL,
+-	.cb_mutex = NULL,
 @@ -944 +945 @@
--\t\tvoid __user *user, unsigned int len)
-+\t\tsockptr_t user, unsigned int len)
+-		void __user *user, unsigned int len)
++		sockptr_t user, unsigned int len)
 @@ -951 +952 @@
--\t\tif (copy_from_user(almac, user, ETH_ALEN) != 0) {
-+\t\tif (copy_from_sockptr(almac, user, ETH_ALEN) != 0) {
+-		if (copy_from_user(almac, user, ETH_ALEN) != 0) {
++		if (copy_from_sockptr(almac, user, ETH_ALEN) != 0) {
