@@ -1,7 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 # Keep the vendor MAPFILTER compatibility patch strict and reproducible.
-export PATCH := patch --fuzz=0 --strip-trailing-cr
+# --binary preserves CRLF patch/source bytes; --strip-trailing-cr is not a GNU patch option.
+export PATCH := patch --fuzz=0 --binary
 PATCH_DIR:=patches
 include $(INCLUDE_DIR)/kernel.mk
 
