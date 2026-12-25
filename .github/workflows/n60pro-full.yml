@@ -207,6 +207,25 @@ jobs:
           python3 scripts/patch-diagnostics.py build.log --build-exit-file build.exit
           echo "Full Build failed. Inspect the first error in build.log and patch-diagnostics.md."
 
+      - name: Preserve MapFilter patch failure context
+        if: always() && steps.build.outcome == 'failure'
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -u
+          mkdir -p mapfilter-patch-failure-context
+          find build_dir -type d -name mapfilter -print0 2>/dev/null > mapfilter-source-dirs.list || true
+          if [ -s mapfilter-source-dirs.list ]; then
+            tar --null -czf mapfilter-patch-failure-context/source-tree.tar.gz -T mapfilter-source-dirs.list
+          fi
+          find build_dir -type f \( -name 'traffic_separation.c' -o -name 'traffic_separation.c.rej' -o -name 'traffic_separation.c.orig' \) -print0 2>/dev/null > mapfilter-patch-failure-files.list || true
+          while IFS= read -r -d '' file; do
+            mkdir -p "mapfilter-patch-failure-context/$(dirname "$file")"
+            cp -a "$file" "mapfilter-patch-failure-context/$file"
+          done < mapfilter-patch-failure-files.list
+          find mapfilter-patch-failure-context -type f -print | sort > mapfilter-patch-failure-index.txt
+          echo "Preserved MapFilter source, traffic_separation.c and reject/original files for patch diagnosis."
+
       - name: Verify N60 Pro firmware and required components
         shell: bash
         run: |
@@ -275,6 +294,10 @@ jobs:
             conninfra-patch-failure-files.list
             conninfra-patch-failure-index.txt
             conninfra-source-dirs.list
+            mapfilter-patch-failure-context/
+            mapfilter-patch-failure-files.list
+            mapfilter-patch-failure-index.txt
+            mapfilter-source-dirs.list
             build.exit
             patch-diagnostics.md
             patch-diagnostics.json
