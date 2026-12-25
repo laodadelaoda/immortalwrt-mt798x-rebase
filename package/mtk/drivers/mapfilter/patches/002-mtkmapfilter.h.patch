@@ -1,0 +1,5 @@
+--- a/mtkmapfilter.h
++++ b/mtkmapfilter.h
+@@ -122 +122 @@
+-struct map_net_device *get_map_net_dev_by_mac(unsigned char *mac);
++struct map_net_device *get_map_net_dev_by_mac(const unsigned char *mac);
