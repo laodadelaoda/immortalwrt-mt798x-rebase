@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 # Keep the vendor MAPFILTER compatibility patch strict and reproducible.
-export PATCH := patch --fuzz=0 --binary
+export PATCH := patch --fuzz=0 --strip-trailing-cr
 PATCH_DIR:=patches
 include $(INCLUDE_DIR)/kernel.mk
 
