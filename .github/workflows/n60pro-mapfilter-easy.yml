@@ -97,6 +97,18 @@ jobs:
           test -x staging_dir/host/bin/sed
           echo "OpenWrt host tools are installed."
 
+      - name: Build target toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" toolchain/install V=s 2>&1 | tee toolchain-install.log
+          test -e staging_dir/toolchain-aarch64_cortex-a53_gcc-*/lib/libgcc_s.so* || {
+            find staging_dir/toolchain-aarch64_cortex-a53_gcc-* -name 'libgcc_s.so*' -print
+            echo "Target libgcc runtime is missing after toolchain installation." >&2
+            exit 1
+          }
+          echo "Target toolchain is installed."
+
       - name: Compile MAPFILTER kernel module
         id: mapfilter-compile
         shell: bash
