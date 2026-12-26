@@ -89,6 +89,14 @@ jobs:
           make package/mtk/drivers/mapfilter/prepare QUILT_PATCH_OPTS=--fuzz=0 V=s 2>&1 | tee mapfilter-prepare.log
           echo "MAPFILTER patch series replayed successfully with fuzz=0."
 
+      - name: Build OpenWrt host tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" tools/install V=s 2>&1 | tee host-tools.log
+          test -x staging_dir/host/bin/sed
+          echo "OpenWrt host tools are installed."
+
       - name: Compile MAPFILTER kernel module
         id: mapfilter-compile
         shell: bash
@@ -120,6 +128,7 @@ jobs:
           path: |
             .config
             mapfilter-prepare.log
+            host-tools.log
             mapfilter-compile.log
             mapfilter-failure-context/
             mapfilter-failure-files.list
