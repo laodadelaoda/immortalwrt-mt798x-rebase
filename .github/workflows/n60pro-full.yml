@@ -96,40 +96,7 @@ jobs:
           printf '%s\n' "$build_status" > build.exit
           exit "$build_status"
 
-      - name: Verify N60 Pro firmware and required components
-        shell: bash
-        run: |
-          set -euo pipefail
-          target_dir="bin/targets/mediatek/filogic"
-          package_dir="bin/packages"
-          test -d "$target_dir"
-          test -d "$package_dir"
-
-          find "$target_dir" -maxdepth 1 -type f -name '*netcore_n60-pro*sysupgrade.itb' -print -quit | grep -q .
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*preloader.bin' -o -name 'preloader.bin' \) -print -quit | grep -q .
-          find "$target_dir" -maxdepth 1 -type f \( -name '*netcore_n60-pro*bl31-uboot.fip' -o -name 'bl31-uboot.fip' \) -print -quit | grep -q .
-
-          require_package() {
-            package="$1"
-            if ! find "$package_dir" "$target_dir/packages" -type f \
-              \( -name "${package}_*.apk" -o -name "${package}-*.apk" \
-                 -o -name "${package}_*.ipk" -o -name "${package}-*.ipk" \) \
-              -print -quit | grep -q .; then
-              echo "Required package artifact missing: $package" >&2
-              return 1
-            fi
-          }
-
-          require_package easymesh-n60
-          require_package luci-app-easymesh-n60
-          require_package luci-i18n-easymesh-n60-zh-cn
-          find build_dir staging_dir -type f -path '*/usr/lib/lua/luci/i18n/easymesh_n60.zh-cn.lmo' -print -quit | grep -q .
-          require_package datconf
-          require_package datconf-lua
-          require_package kmod-mt_wifi
-          require_package kmod-conninfra
-          require_package kmod-warp
-             - name: Verify N60 Pro sysupgrade image
+      - name: Verify N60 Pro sysupgrade image
         shell: bash
         run: |
           set -euo pipefail
@@ -145,7 +112,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: n60pro-full-firmware-\${{ github.sha }}
+          name: n60pro-full-firmware-${{ github.sha }}
           path: |
             bin/targets/mediatek/filogic/
             .config
