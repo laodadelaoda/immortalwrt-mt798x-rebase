@@ -105,7 +105,7 @@ jobs:
         run: |
           set -u
           mkdir -p mapfilter-failure-context
-          find build_dir -type f \\( -name 'traffic_separation.c' -o -name '*.rej' -o -name '*.orig' \\) -print0 2>/dev/null > mapfilter-failure-files.list || true
+          find build_dir -type f \( -name 'traffic_separation.c' -o -name '*.rej' -o -name '*.orig' \) -print0 2>/dev/null > mapfilter-failure-files.list || true
           while IFS= read -r -d '' file; do
             mkdir -p "mapfilter-failure-context/$(dirname "$file")"
             cp -a "$file" "mapfilter-failure-context/$file"
