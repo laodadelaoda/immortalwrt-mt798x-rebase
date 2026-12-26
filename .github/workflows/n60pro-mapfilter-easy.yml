@@ -102,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           make -j"$(nproc)" toolchain/install V=s 2>&1 | tee toolchain-install.log
-          find staging_dir/toolchain-aarch64_cortex-a53_gcc-* \\\( -type f -o -type l \\\) -name 'libgcc_s.so*' -print -quit | grep -q . || {
+          find staging_dir/toolchain-aarch64_cortex-a53_gcc-* -name 'libgcc_s.so*' -print -quit | grep -q . || {
             find staging_dir/toolchain-aarch64_cortex-a53_gcc-* -name 'libgcc_s.so*' -print
             echo "Target libgcc runtime is missing after toolchain installation." >&2
             exit 1
