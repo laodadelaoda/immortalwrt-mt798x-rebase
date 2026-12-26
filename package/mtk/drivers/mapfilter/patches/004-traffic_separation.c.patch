@@ -32,7 +32,7 @@
 +static void RtmpOsSkbPullRcsum(struct sk_buff *skb, unsigned int len)
 @@ -360 +360 @@
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
-+static unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
 @@ -362 +362 @@
 -unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
 +static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
@@ -44,7 +44,7 @@
 +static unsigned int ts_local_in_process(struct sk_buff *skb)
 @@ -496 +496 @@
 -unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
-+static unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
 @@ -516 +516 @@
 -unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
 +static unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
