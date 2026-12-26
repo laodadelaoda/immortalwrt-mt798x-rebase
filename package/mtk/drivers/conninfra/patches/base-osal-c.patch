@@ -1,0 +1,141 @@
+--- a/base/osal.c
++++ b/base/osal.c
+@@ -31,6 +31,7 @@
+ ********************************************************************************
+ */
+ #include <linux/delay.h>
++#include <linux/errno.h>
+ #include <linux/sched.h>
+ #include <linux/sched/clock.h>
+ #include <linux/kallsyms.h>
+@@ -98,5 +98,20 @@
+-void FlashRead(char *name, unsigned char *value, unsigned long offset, unsigned long size)
++int FlashRead(char *name, unsigned char *value, unsigned long offset, unsigned long size)
+ {
+-	mt_eeprom_read_wifi(offset, size, value);
++	int ret;
++
++	if (!value && size)
++		return -EINVAL;
++	if (!size)
++		return 0;
++
++	memset(value, 0, size);
++	ret = mt_eeprom_read_wifi(offset, size, value);
++	if (ret) {
++		memset(value, 0, size);
++		pr_err("failed to read EEPROM name=%s offset=0x%lx size=0x%lx ret=%d\\n",
++		       name ? name : "(null)", offset, size, ret);
++	}
++
++	return ret;
+ }
+ 
+@@ -1486,8 +1488,14 @@
+ 			entry->param_2,
+ 			entry->param_3);
+ 	}
++	{
++		unsigned long flags;
++
++		spin_lock_irqsave(&log_history->lock, flags);
++		ring_buffer->base = NULL;
++		spin_unlock_irqrestore(&log_history->lock, flags);
++	}
+ 	kfree(queue);
+-	ring_buffer->base = NULL;
+ }
+ 
+ void osal_op_history_init(struct osal_op_history *log_history, int queue_size)
+@@ -1495,6 +1503,7 @@
+ 	int size = queue_size * sizeof(struct osal_op_history_entry);
+ 
+ 	spin_lock_init(&(log_history->lock));
++	INIT_WORK(&log_history->dump_work, osal_op_history_print_work);
+ 
+ 	log_history->queue = kzalloc(size, GFP_ATOMIC);
+ 	if (log_history->queue == NULL)
+@@ -1508,7 +1517,26 @@
+ 		0,
+ 		&log_history->ring_buffer);
+ 
+-	INIT_WORK(&log_history->dump_work, osal_op_history_print_work);
++}
++
++void osal_op_history_deinit(struct osal_op_history *log_history)
++{
++	struct osal_op_history_entry *queue;
++	unsigned long flags;
++
++	if (!log_history)
++		return;
++
++	spin_lock_irqsave(&log_history->lock, flags);
++	queue = log_history->queue;
++	log_history->queue = NULL;
++	log_history->ring_buffer.base = NULL;
++	spin_unlock_irqrestore(&log_history->lock, flags);
++
++	cancel_work_sync(&log_history->dump_work);
++	kfree(log_history->dump_ring_buffer.base);
++	log_history->dump_ring_buffer.base = NULL;
++	kfree(queue);
+ }
+ 
+ void osal_op_history_print(struct osal_op_history *log_history, char *name)
+@@ -1520,14 +1548,9 @@
+ 	struct work_struct *work = &log_history->dump_work;
+ 	spinlock_t *lock = &(log_history->lock);
+ 
+-	if (log_history->queue == NULL) {
+-		pr_info("Queue is NULL, name: %s\n", name);
+-		return;
+-	}
+-
+ 	ring_buffer = &log_history->ring_buffer;
+ 	queue_size = sizeof(struct osal_op_history_entry)
+-			 * RING_SIZE(ring_buffer);
++			 * ring_buffer->max_size;
+ 
+ 	/* Allocate memory before getting lock to save time of holding lock */
+ 	queue = kmalloc(queue_size, GFP_KERNEL);
+@@ -1537,6 +1560,11 @@
+ 	dump_ring_buffer = &log_history->dump_ring_buffer;
+ 
+ 	spin_lock_irqsave(lock, flags);
++	if (log_history->queue == NULL) {
++		spin_unlock_irqrestore(lock, flags);
++		kfree(queue);
++		return;
++	}
+ 	if (dump_ring_buffer->base != NULL) {
+ 		spin_unlock_irqrestore(lock, flags);
+ 		kfree(queue);
+@@ -1549,8 +1577,8 @@
+ 	osal_memcpy(dump_ring_buffer, ring_buffer, sizeof(struct ring));
+ 	/* assign value to base after memory copy */
+ 	dump_ring_buffer->base = queue;
++	schedule_work(work);
+ 	spin_unlock_irqrestore(lock, flags);
+-	schedule_work(work);
+ }
+ 
+ void osal_op_history_save(struct osal_op_history *log_history, P_OSAL_OP pOp)
+@@ -1562,12 +1590,16 @@
+ 	unsigned long usec = 0;
+ 	unsigned long flags;
+ 
+-	if (log_history->queue == NULL)
++	if (!log_history || !pOp)
+ 		return;
+ 
+ 	osal_get_local_time(&sec, &usec);
+ 
+ 	spin_lock_irqsave(&(log_history->lock), flags);
++	if (log_history->queue == NULL) {
++		spin_unlock_irqrestore(&(log_history->lock), flags);
++		return;
++	}
+ 	RING_OVERWRITE_FOR_EACH(1, seg, &log_history->ring_buffer) {
+ 		index = seg.ring_pt - log_history->ring_buffer.base;
+ 		entry = &log_history->queue[index];

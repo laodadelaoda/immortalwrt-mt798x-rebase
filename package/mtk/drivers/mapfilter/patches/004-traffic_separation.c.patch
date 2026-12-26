@@ -1,0 +1,68 @@
+--- a/traffic_separation.c
++++ b/traffic_separation.c
+@@ -72 +72 @@
+-struct client_db *create_client_db(unsigned char mac[], unsigned short vid,
++static struct client_db *create_client_db(unsigned char mac[], unsigned short vid,
+@@ -108 +108 @@
+-int update_client_db(unsigned char mac[], unsigned short vid,
++static int update_client_db(unsigned char mac[], unsigned short vid,
+@@ -160 +160 @@
+-void remove_client_db(unsigned char mac[])
++static void remove_client_db(unsigned char mac[])
+@@ -177 +177 @@
+-void clear_client_db(void)
++static void clear_client_db(void)
+@@ -205 +205 @@
+-unsigned char is_ts_enable(void)
++static unsigned char is_ts_enable(void)
+@@ -309 +309 @@
+-unsigned int is_vid_in_policy(unsigned short vid)
++static unsigned int is_vid_in_policy(unsigned short vid)
+@@ -314 +314 @@
+-unsigned char is_transparent_vlan_on(void)
++static unsigned char is_transparent_vlan_on(void)
+@@ -319 +319 @@
+-unsigned int is_transparent_vlan(unsigned short vid)
++static unsigned int is_transparent_vlan(unsigned short vid)
+@@ -327 +327 @@
+-unsigned int RtmpOsCsumAdd(unsigned int csum, unsigned int addend)
++static unsigned int RtmpOsCsumAdd(unsigned int csum, unsigned int addend)
+@@ -334 +334 @@
+-void RtmpOsSkbPullRcsum(struct sk_buff *skb, unsigned int len)
++static void RtmpOsSkbPullRcsum(struct sk_buff *skb, unsigned int len)
+@@ -360 +360 @@
+-unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp);
+@@ -362 +362 @@
+-unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
++static unsigned int ts_tx_process(struct sk_buff *skb, unsigned char wan_tag)
+@@ -409 +409 @@
+-unsigned int ts_rx_process(struct sk_buff *skb, unsigned char wan_tag)
++static unsigned int ts_rx_process(struct sk_buff *skb, unsigned char wan_tag)
+@@ -468 +468 @@
+-unsigned int ts_local_in_process(struct sk_buff *skb)
++static unsigned int ts_local_in_process(struct sk_buff *skb)
+@@ -496 +496 @@
+-unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
++unsigned char add_vlan_tag(struct sk_buff *skb, unsigned short vlan_id, unsigned char vlan_pcp)
+@@ -516 +516 @@
+-unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
++static unsigned int ts_local_out_process(struct sk_buff *skb, unsigned char out_type)
+@@ -576 +576 @@
+-unsigned int ts_ip_pre_routing_process(struct sk_buff *skb)
++static unsigned int ts_ip_pre_routing_process(struct sk_buff *skb)
+@@ -684 +684 @@
+-unsigned int ts_hook_fn_pre_rout(
++static unsigned int ts_hook_fn_pre_rout(
+@@ -736 +736 @@
+-unsigned int ts_hook_fn_local_in(
++static unsigned int ts_hook_fn_local_in(
+@@ -760 +760 @@
+-unsigned int ts_hook_fn_local_out(
++static unsigned int ts_hook_fn_local_out(
+@@ -798 +798 @@
+-unsigned int ts_hook_fn_local_out_post_routing(
++static unsigned int ts_hook_fn_local_out_post_routing(
+@@ -863 +863 @@
+-unsigned int ts_hook_fn_ip_pre_routing(
++static unsigned int ts_hook_fn_ip_pre_routing(

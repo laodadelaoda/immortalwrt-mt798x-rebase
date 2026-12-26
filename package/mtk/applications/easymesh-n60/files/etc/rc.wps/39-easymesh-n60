@@ -1,0 +1,20 @@
+#!/bin/sh
+# N60 Pro Mesh button: retain KEY_WPS_BUTTON and use MTK's native WAPP PBC.
+[ "${ACTION:-}" = "released" ] || exit 0
+
+if [ ! -S /tmp/wapp_ctrl ]; then
+    logger -t easymesh "Mesh button ignored: WAPP control socket is unavailable"
+    exit 0
+fi
+
+if wappctrl ra0 wps_pbc >/dev/null 2>&1; then
+    now="$(date +%s 2>/dev/null)"
+    case "$now" in ''|*[!0-9]*) now=0 ;; esac
+    echo "$((now + 120))" > /tmp/easymesh-n60-pairing
+    logger -t easymesh "MTK wireless onboarding PBC requested from Mesh button"
+else
+    logger -t easymesh "Mesh button PBC request failed"
+fi
+
+# Consume the event even on failure; never fall through to generic WPS.
+exit 0

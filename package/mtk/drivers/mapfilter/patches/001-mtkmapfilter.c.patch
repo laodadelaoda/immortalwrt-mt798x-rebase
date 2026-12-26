@@ -1,0 +1,91 @@
+--- a/mtkmapfilter.c
++++ b/mtkmapfilter.c
+@@ -15,0 +16,2 @@
++#include <linux/sockptr.h>
++#include <linux/uaccess.h>
+@@ -70 +72 @@
+-char *dev_type2str(unsigned char type)
++static char *dev_type2str(unsigned char type)
+@@ -84 +86 @@
+-char *primary_type2str(unsigned char primary)
++static char *primary_type2str(unsigned char primary)
+@@ -98 +100 @@
+-bool eth_addr_equal(unsigned char *addr1, unsigned char *addr2)
++static bool eth_addr_equal(unsigned char *addr1, unsigned char *addr2)
+@@ -109 +111 @@
+-bool is_zero_mac(unsigned char *mac)
++static bool is_zero_mac(unsigned char *mac)
+@@ -116 +118 @@
+-void hex_dump_all(char *str, unsigned char *pSrcBufVA, unsigned int SrcBufLen)
++static void __maybe_unused hex_dump_all(char *str, unsigned char *pSrcBufVA, unsigned int SrcBufLen)
+@@ -133 +135 @@
+-unsigned short get_1905_message_type(unsigned char *msg)
++static unsigned short get_1905_message_type(unsigned char *msg)
+@@ -147 +149 @@
+-int get_cmdu_tlv_length(unsigned char *buf)
++static int get_cmdu_tlv_length(unsigned char *buf)
+@@ -161 +163 @@
+-unsigned char is_vendor_specific_topology_discovery(struct sk_buff *skb)
++static unsigned char __maybe_unused is_vendor_specific_topology_discovery(struct sk_buff *skb)
+@@ -189 +191 @@
+-int add_discovery_inf_vstlv(struct sk_buff *skb, unsigned char *rmac)
++static int add_discovery_inf_vstlv(struct sk_buff *skb, const unsigned char *rmac)
+@@ -265 +267 @@
+-void nt_timeout_func(
++static void nt_timeout_func(
+@@ -293 +295 @@
+-void dp_timeout_func(
++static void dp_timeout_func(
+@@ -308 +310 @@
+-int nt_get_intf(char *addr)
++static int nt_get_intf(char *addr)
+@@ -325 +327 @@
+-unsigned int map_basic_hook_fn_pre_rout(
++static unsigned int map_basic_hook_fn_pre_rout(
+@@ -407 +409 @@
+-unsigned int map_auto_role_select_hook_fn_pre_rout(
++static unsigned int map_auto_role_select_hook_fn_pre_rout(
+@@ -440 +442 @@
+-unsigned int map_basic_hook_fn_forward(
++static unsigned int map_basic_hook_fn_forward(
+@@ -460 +462 @@
+-void send_msg(char *msg, int pid)
++static void __maybe_unused send_msg(char *msg, int pid)
+@@ -486 +488 @@
+-struct net_device *mt_dev_get_by_name(const char *name)
++static struct net_device *mt_dev_get_by_name(const char *name)
+@@ -500 +502 @@
+-struct map_net_device *get_map_net_dev_by_mac(unsigned char *mac)
++struct map_net_device *get_map_net_dev_by_mac(const unsigned char *mac)
+@@ -542 +544 @@
+-int clear_map_net_device(void)
++static int clear_map_net_device(void)
+@@ -570 +572 @@
+-int update_map_net_device(struct local_itfs *dev_cfg)
++static int update_map_net_device(struct local_itfs *dev_cfg)
+@@ -601 +603 @@
+-int update_map_wan_tag_flag(unsigned char *mac, unsigned char status)
++static int update_map_wan_tag_flag(unsigned char *mac, unsigned char status)
+@@ -620 +622 @@
+-int set_primary_map_net_device(struct local_interface *inf, unsigned char primary)
++static int set_primary_map_net_device(struct local_interface *inf, unsigned char primary)
+@@ -668 +670 @@
+-int set_uplink_path(struct local_interface *in, struct local_interface *out)
++static int set_uplink_path(struct local_interface *in, struct local_interface *out)
+@@ -700 +702 @@
+-void show_mapfilter_version(void)
++static void show_mapfilter_version(void)
+@@ -733 +735 @@
+-int handle_map_command(struct map_netlink_message *cmd)
++static int handle_map_command(struct map_netlink_message *cmd)
+@@ -893 +895 @@
+-void recv_nlmsg(struct sk_buff *skb)
++static void recv_nlmsg(struct sk_buff *skb)
+@@ -909 +910,0 @@
+-	.cb_mutex = NULL,
+@@ -944 +945 @@
+-		void __user *user, unsigned int len)
++		sockptr_t user, unsigned int len)
+@@ -951 +952 @@
+-		if (copy_from_user(almac, user, ETH_ALEN) != 0) {
++		if (copy_from_sockptr(almac, user, ETH_ALEN) != 0) {

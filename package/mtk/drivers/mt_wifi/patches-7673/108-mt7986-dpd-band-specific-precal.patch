@@ -1,0 +1,85 @@
+--- a/mt_wifi/chips/mt7986.c
++++ b/mt_wifi/chips/mt7986.c
+@@ -550,6 +550,7 @@
+ 	UINT8			i = 0;
+ 	UINT8			Band = 0;
+ 	UINT16			CentralFreq = 0;
++	UINT16			precal_mask = 0;
+ 	UINT8			sendNum = 0;
+ 	UINT8			ofst = 0;
+ 	UINT16			Freqofst = 0;
+@@ -568,11 +569,22 @@
+ 
+ 	chip_ops->eeread(pAd, PRECAL_INDICATION_BYTE, &doCal1);
+ 
+-	if ((((doCal1 & (1 << DPD5G_PRECAL_INDN_BIT)) != 0) ||
+-		((doCal1 & (1 << DPD6G_PRECAL_INDN_BIT)) != 0)) &&
+-		((doCal1 & (1 << DPD2G_PRECAL_INDN_BIT)) != 0)) {
+-		MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
+-			"DPD Pre-Cal finished, load DPD Pre-Cal data\n");
++	switch (SwChCfg.Channel_Band) {
++	case 0:
++		precal_mask = (1 << DPD2G_PRECAL_INDN_BIT);
++		break;
++	case 1:
++		precal_mask = (1 << DPD5G_PRECAL_INDN_BIT);
++		break;
++	default:
++		MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
++			"Unsupported channel band %u for MT7986 DPD pre-calibration\n", (UINT32)SwChCfg.Channel_Band);
++		return;
++	}
++
++	if ((doCal1 & precal_mask) == precal_mask) {
++		MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_INFO,
++			"DPD pre-cal data is available for band %u; loading data\n", (UINT32)SwChCfg.Channel_Band);
+ 		if (SwChCfg.CentralChannel == 14) {
+ 			MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_INFO,
+ 					 "CH 14 don't need DPD , return!!!\n");
+@@ -616,9 +627,9 @@
+ 			}
+ 		}
+ 	} else {
+-		MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
+-			"eeprom 0x%2x bit 0 is 0, do runtime cal\n",
+-			PRECAL_INDICATION_BYTE);
++		MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_DEBUG,
++			"No DPD pre-cal payload for band %u; continue channel switch without host preload\n",
++			(UINT32)SwChCfg.Channel_Band);
+ 		return;
+ 	}
+ 
+@@ -681,6 +693,12 @@
+ {
+ 	RTMP_CHIP_CAP *cap = hc_get_chip_cap(pAd->hdev_ctrl);
+ 
++	if (SwChCfg.Channel_Band == 2) {
++		MTWF_DBG(pAd, DBG_CAT_CHN, CATCHN_CHN, DBG_LVL_ERROR,
++			"Reject 6 GHz channel switch: MT7986 N60 Pro has no 6 GHz RF path\n");
++		return;
++	}
++
+ 	cap->channelbw = SwChCfg.Bw;
+ 	/* update power limit table */
+ 	MtPwrLimitTblChProc(pAd, SwChCfg.BandIdx, SwChCfg.Channel_Band, SwChCfg.ControlChannel, SwChCfg.CentralChannel);
+@@ -3751,6 +3769,12 @@
+ 		return FALSE;
+ 	}
+ 
++	if (op == PREK_DPD_6G_PROC) {
++		MTWF_DBG(pAd, DBG_CAT_ALL, DBG_SUBCAT_ALL, DBG_LVL_ERROR,
++			"Reject 6 GHz DPD calibration: MT7986 N60 Pro has no 6 GHz RF path\n");
++		return FALSE;
++	}
++
+ 	pAd->bPreCalMode = TRUE;
+ 
+ 	if (op == PREK_DPD_CLEAN) {
+@@ -12234,6 +12258,6 @@
+-	chip_cap->phy_caps = (fPHY_CAP_24G | fPHY_CAP_5G | fPHY_CAP_6G |
++	chip_cap->phy_caps = (fPHY_CAP_24G | fPHY_CAP_5G |
+ 			fPHY_CAP_HT | fPHY_CAP_VHT | fPHY_CAP_HE | \
+ 			fPHY_CAP_TXBF | fPHY_CAP_LDPC | \
+ 			fPHY_CAP_BW40 | fPHY_CAP_BW80 | fPHY_CAP_BW160C | \
+ 			fPHY_CAP_BW20_242TONE | fPHY_CAP_HE_SR | \
+ 			fPHY_CAP_HE_PPE_EXIST);

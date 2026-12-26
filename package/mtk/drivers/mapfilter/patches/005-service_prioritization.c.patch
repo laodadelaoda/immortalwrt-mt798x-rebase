@@ -1,0 +1,92 @@
+--- a/service_prioritization.c
++++ b/service_prioritization.c
+@@ -46 +46 @@
+-int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
++static int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
+@@ -48 +48 @@
+-int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask);
++static int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask);
+@@ -51 +51 @@
+-int dump_sp_debug_info(struct sp_context *ctx, char *buf);
++static int dump_sp_debug_info(struct sp_context *ctx, char *buf);
+@@ -73 +73 @@
+-ssize_t map_sp_config_set(struct kobject *kobj, struct kobj_attribute *attr,
++static ssize_t map_sp_config_set(struct kobject *kobj, struct kobj_attribute *attr,
+@@ -112 +112 @@
+-int sp_rule_insert(struct hlist_head *list, struct sp_rule_element *rule)
++static int sp_rule_insert(struct hlist_head *list, struct sp_rule_element *rule)
+@@ -149 +149 @@
+-int sp_rule_clear(struct hlist_head *list)
++static int sp_rule_clear(struct hlist_head *list)
+@@ -167 +167 @@
+-int sp_rule_del_one(struct hlist_head *list, struct sp_rule *rule)
++static int sp_rule_del_one(struct hlist_head *list, struct sp_rule *rule)
+@@ -188 +188 @@
+-struct sp_rule_element *create_rule_element(struct sp_rule *rule)
++static struct sp_rule_element *create_rule_element(struct sp_rule *rule)
+@@ -286 +286 @@
+-int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
++static int sp_set_conf(struct sp_context *ctx, unsigned char sp_enable,
+@@ -304 +304 @@
+-int modify_dscp_and_pcp_field(struct sk_buff *skb, unsigned char pcp)
++static int modify_dscp_and_pcp_field(struct sk_buff *skb, unsigned char pcp)
+@@ -347,3 +347,3 @@
+-void sp_period(struct timer_list *timer)
++static void sp_period(struct timer_list *timer)
+ #else
+-void sp_period(unsigned long _data)
++static void sp_period(unsigned long _data)
+@@ -401 +401 @@
+-unsigned int sp_tcpip_hash(const u32 saddr, const u16 sport,
++static unsigned int sp_tcpip_hash(const u32 saddr, const u16 sport,
+@@ -407 +407 @@
+-unsigned int sp_tcp_ip_hash_idx(const u8 *saddr,
++static unsigned int sp_tcp_ip_hash_idx(const u8 *saddr,
+@@ -431 +431 @@
+-struct tcpip_session_element *sp_create_session(const u8 *saddr, const u16 sport,
++static struct tcpip_session_element *sp_create_session(const u8 *saddr, const u16 sport,
+@@ -460 +460 @@
+-struct tcpip_session_element *sp_get_session(struct tcpip_hash_head *hash, const u8 *saddr,
++static struct tcpip_session_element *sp_get_session(struct tcpip_hash_head *hash, const u8 *saddr,
+@@ -490 +490 @@
+-int get_tuple_from_skb(struct sk_buff *skb, unsigned char data_dir,
++static int get_tuple_from_skb(struct sk_buff *skb, unsigned char data_dir,
+@@ -547 +547 @@
+-int rule_quick_match(struct sp_context *ctx, struct sk_buff *skb, unsigned char *pcp,
++static int rule_quick_match(struct sp_context *ctx, struct sk_buff *skb, unsigned char *pcp,
+@@ -574 +574 @@
+-int rule_slow_match(struct sp_context *ctx, struct sp_rule *r, struct sk_buff *skb, unsigned char *pcp,
++static int rule_slow_match(struct sp_context *ctx, struct sp_rule *r, struct sk_buff *skb, unsigned char *pcp,
+@@ -677 +677 @@
+-int sp_matching(struct sp_context *ctx, struct hlist_head *list,
++static int sp_matching(struct sp_context *ctx, struct hlist_head *list,
+@@ -743 +743 @@
+-int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
++static int sp_function(struct sp_context *ctx, struct sk_buff *skb, unsigned char dir)
+@@ -795 +795 @@
+-int dump_sp_debug_info(struct sp_context *ctx, char *buf)
++static int dump_sp_debug_info(struct sp_context *ctx, char *buf)
+@@ -990 +990 @@
+-unsigned int sp_learn_event_hash_idx(const u8 *saddr,
++static unsigned int sp_learn_event_hash_idx(const u8 *saddr,
+@@ -1014 +1014 @@
+-struct learn_comp_element *sp_get_learn_complete_event(struct learn_complete_hash_head *hash, const u8 *saddr,
++static struct learn_comp_element *sp_get_learn_complete_event(struct learn_complete_hash_head *hash, const u8 *saddr,
+@@ -1048 +1048 @@
+-struct learn_comp_element *sp_create_learn_complete_element(struct sp_learn_complete_event *event)
++static struct learn_comp_element *sp_create_learn_complete_element(struct sp_learn_complete_event *event)
+@@ -1080 +1080 @@
+-int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
++static int sp_notify(unsigned char up, unsigned char mask, unsigned char version, unsigned char *saddr,
+@@ -1155 +1155 @@
+-int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask)
++static int sp_notify_wrap(struct sk_buff *skb, unsigned char up, unsigned char mask)
+@@ -1202 +1202 @@
+-unsigned int sp_hook_fn_pre_rout(
++static unsigned int sp_hook_fn_pre_rout(
+@@ -1258 +1258 @@
+-unsigned int sp_hook_fn_local_out(
++static unsigned int sp_hook_fn_local_out(
+@@ -1273 +1273 @@
+-unsigned int sp_hook_fn_ip_pre_routing(
++static unsigned int sp_hook_fn_ip_pre_routing(

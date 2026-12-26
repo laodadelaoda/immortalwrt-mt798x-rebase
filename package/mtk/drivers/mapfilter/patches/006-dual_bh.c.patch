@@ -1,0 +1,13 @@
+--- a/dual_bh.c
++++ b/dual_bh.c
+@@ -26,0 +27 @@
++#include "dual_bh.h"
+@@ -28 +29 @@
+-unsigned int dual_bh_hook_fn_pre_rout(
++static unsigned int dual_bh_hook_fn_pre_rout(
+@@ -72 +73 @@
+-unsigned int  dual_bh_hook_fn_forward(
++static unsigned int  dual_bh_hook_fn_forward(
+@@ -154 +155 @@
+-unsigned int  dual_bh_hook_fn_local_out_post_routing(
++static unsigned int  dual_bh_hook_fn_local_out_post_routing(
